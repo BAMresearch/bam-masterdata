@@ -1,3 +1,9 @@
+# AUTO-GENERATED CLASS HIERARCHY — DO NOT EDIT
+#
+# RawData
+#
+# END AUTO-GENERATED CLASS HIERARCHY
+
 """Preliminary Dataset types for development."""
 
 from bam_masterdata.metadata.definitions import DatasetTypeDef, PropertyTypeAssignment
