@@ -27,8 +27,6 @@ class AFMTipBox(PhysicalObject):
         generated_code_prefix="ATB",
     )
 
-    # General
-
     responsible_persons = PropertyTypeAssignment(
         code="RESPONSIBLE_PERSON",
         data_type="OBJECT",
@@ -233,7 +231,7 @@ class AFMTipBox(PhysicalObject):
         section="Mechanical",
     )
 
-    # Sharp probes
+    # Sharp Probes
 
     tip_height_low = PropertyTypeAssignment(
         code="TIP_HEIGHT_LOW",
@@ -242,7 +240,7 @@ class AFMTipBox(PhysicalObject):
         description="Lower value of the tip height of sharp probes.",
         units="um",
         mandatory=False,
-        section="Sharp probes",
+        section="Sharp Probes",
     )
 
     tip_height_high = PropertyTypeAssignment(
@@ -252,7 +250,7 @@ class AFMTipBox(PhysicalObject):
         description="Upper value of the tip height of sharp probes.",
         units="um",
         mandatory=False,
-        section="Sharp probes",
+        section="Sharp Probes",
     )
 
     tip_radius_low = PropertyTypeAssignment(
@@ -262,7 +260,7 @@ class AFMTipBox(PhysicalObject):
         description="Lower value of the tip radius of sharp probes.",
         units="nm",
         mandatory=False,
-        section="Sharp probes",
+        section="Sharp Probes",
     )
 
     tip_radius_high = PropertyTypeAssignment(
@@ -272,10 +270,10 @@ class AFMTipBox(PhysicalObject):
         description="Upper value of the tip radius of sharp probes.",
         units="nm",
         mandatory=False,
-        section="Sharp probes",
+        section="Sharp Probes",
     )
 
-    # Colloidal probes
+    # Colloidal Probes
 
     particle_diameter = PropertyTypeAssignment(
         code="PARTICLE_DIAMETER",
@@ -284,7 +282,7 @@ class AFMTipBox(PhysicalObject):
         description="Particle diameter of colloidal probes.",
         units="um",
         mandatory=False,
-        section="Colloidal probes",
+        section="Colloidal Probes",
     )
 
     particle_diameter_tolerance = PropertyTypeAssignment(
@@ -294,7 +292,7 @@ class AFMTipBox(PhysicalObject):
         description="Absolute tolerance of the particle diameter of colloidal probes.",
         units="um",
         mandatory=False,
-        section="Colloidal probes",
+        section="Colloidal Probes",
     )
 
     particle_material = PropertyTypeAssignment(
@@ -303,10 +301,10 @@ class AFMTipBox(PhysicalObject):
         property_label="Particle material",
         description="Particle material of colloidal probes.",
         mandatory=False,
-        section="Colloidal probes",
+        section="Colloidal Probes",
     )
 
-    # Inventory
+    # Inventory Details
 
     lab = PropertyTypeAssignment(
         code="LAB",
