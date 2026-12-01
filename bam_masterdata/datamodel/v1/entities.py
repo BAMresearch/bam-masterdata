@@ -168,7 +168,8 @@ class Document(Context):
 class Method(Context):
     defs = ObjectTypeDef(
         code="METHOD",
-        description="A Method is a context specification of how an activity is carried out.",
+        description="A Method is a context that specifies a procedure or technique "
+        "for carrying out an activity",
         generated_code_prefix="METHO",
         prev_versions=["TEST_METHOD:v0"],
     )
@@ -265,8 +266,9 @@ class Organization(MaterialEntity):
 class BAMOrganization(Organization):
     defs = ObjectTypeDef(
         code="BAM_ORGANIZATION",
-        description="A BAM organization is an organization that forms an organizational "
-        "unit of the Bundesanstalt für Materialforschung und -prüfung (BAM)",
+        description="A BAM organization is an organization that constitutes an internal "
+        "organizational unit of the Bundesanstalt für Materialforschung "
+        "und -prüfung (BAM)",
         generated_code_prefix="BAM_ORGANIZ",
     )
 
