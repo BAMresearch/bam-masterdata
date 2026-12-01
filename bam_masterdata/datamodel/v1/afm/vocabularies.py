@@ -12,27 +12,27 @@ class PremountedType(VocabularyType):
     non_proprietary = VocabularyTerm(
         code="NON_PROPRIETARY",
         label="Non-proprietary",
-        description="Non-proprietary",
+        description="Standard probe design commonly compatible with AFMs from multiple manufacturers.",
     )
 
     nano_ta = VocabularyTerm(
         code="NANO_TA",
         label="NanoTA",
-        description="NanoTA",
+        description="Proprietary premounted probe for the TA mode of the compatible AFM system.",
     )
 
     nano_ir = VocabularyTerm(
         code="NANO_IR",
         label="NanoIR",
-        description="NanoIR",
+        description="Proprietary premounted probe for the IR mode of the compatible AFM system.",
     )
 
 
 class BaseShape(VocabularyType):
     defs = VocabularyTypeDef(
         code="BASE_SHAPE",
-        description="Cantilever base geometry.",
-        description_de="Geometrie des Cantilever-Grundkörpers.",
+        description="Geometry of the cantilever, for example rectangular or V-shaped.",
+        description_de="Geometrie des Cantilevers, zum Beispiel rechteckig oder V-förmig.",
     )
 
     rectangular = VocabularyTerm(

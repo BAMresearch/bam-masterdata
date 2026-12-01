@@ -75,8 +75,8 @@ class AFMTipBox(PhysicalObject):
         code="BASE_SHAPE",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="BASE_SHAPE",
-        property_label="Base shape",
-        description="Cantilever base geometry.",
+        property_label="Cantilever shape",
+        description="Geometry of the cantilever, for example rectangular or V-shaped.",
         mandatory=True,
         section="Geometry",
     )
@@ -95,7 +95,8 @@ class AFMTipBox(PhysicalObject):
         code="BASE_MATERIAL",
         data_type="VARCHAR",
         property_label="Base material",
-        description="Material of the probe base (cantilever or support chip).",
+        description="Material of the probe base. In monolithic probes, the chip, cantilever and "
+        "tip typically share this material; an attached or deposited tip may have a different material.",
         mandatory=False,
         section="Geometry",
     )
@@ -143,8 +144,8 @@ class AFMTipBox(PhysicalObject):
     cantilever_thickness_error = PropertyTypeAssignment(
         code="CANTILEVER_THICKNESS_ERROR",
         data_type="REAL",
-        property_label="Thickness error",
-        description="Error of the cantilever thickness.",
+        property_label="Thickness tolerance",
+        description="Manufacturer-specified tolerance of the cantilever thickness.",
         units="um",
         mandatory=False,
         section="Dimensions",
@@ -163,8 +164,8 @@ class AFMTipBox(PhysicalObject):
     cantilever_length_error = PropertyTypeAssignment(
         code="CANTILEVER_LENGTH_ERROR",
         data_type="REAL",
-        property_label="Length error",
-        description="Error of the cantilever length.",
+        property_label="Length tolerance",
+        description="Manufacturer-specified tolerance of the cantilever length.",
         units="um",
         mandatory=False,
         section="Dimensions",
@@ -183,8 +184,8 @@ class AFMTipBox(PhysicalObject):
     cantilever_width_error = PropertyTypeAssignment(
         code="CANTILEVER_WIDTH_ERROR",
         data_type="REAL",
-        property_label="Width error",
-        description="Error of the cantilever width.",
+        property_label="Width tolerance",
+        description="Manufacturer-specified tolerance of the cantilever width.",
         units="um",
         mandatory=False,
         section="Dimensions",
@@ -290,7 +291,8 @@ class AFMTipBox(PhysicalObject):
         code="PARTICLE_DIAMETER_TOLERANCE",
         data_type="REAL",
         property_label="Particle diameter tolerance",
-        description="Tolerance of the particle diameter of colloidal probes.",
+        description="Absolute tolerance of the particle diameter of colloidal probes, "
+        "expressed in micrometres.",
         units="um",
         mandatory=False,
         section="Colloidal Probes",
@@ -328,8 +330,8 @@ class AFMTipBox(PhysicalObject):
     number_of_tips = PropertyTypeAssignment(
         code="NUMBER_OF_TIPS",
         data_type="INTEGER",
-        property_label="Number of tips",
-        description="Number of AFM tips in the box.",
+        property_label="Number of tips delivered",
+        description="Number of individual AFM probes originally supplied in this box or package.",
         mandatory=True,
         section="Inventory",
     )
