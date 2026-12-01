@@ -43,7 +43,7 @@ class AFMTipBox(PhysicalObject):
         code="MANUFACTURER_INFO",
         data_type="VARCHAR",
         property_label="Manufacturer info",
-        description="Additional information provided by the manufacturer.",
+        description="Product name or model designation assigned by the manufacturer.",
         mandatory=True,
         section="General Information",
     )
