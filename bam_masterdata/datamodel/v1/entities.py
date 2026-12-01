@@ -204,12 +204,86 @@ class MaterialEntity(Entity):
     )
 
 
+class GentechFacility(MaterialEntity):
+    defs = ObjectTypeDef(
+        code="GENTECH_FACILITY",
+        description="A GentechFacility is a material entity equipped for "
+        "genetic engineering work in a contained system and provided with "
+        "measures to contain the organisms used in that work",
+        generated_code_prefix="GENT_FAC",
+        prev_versions=["BAM_GENTECH_FACILITY:v0"],
+    )
+
+    gentech_safety_level = PropertyTypeAssignment(
+        code="GENTECH_SAFETY_LEVEL",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="GENTECH_SAFETY_LEVEL",
+        property_label="Genetic engineering safety level",
+        description="""Safety level applicable to genetic engineering work carried out in this facility""",
+        mandatory=True,
+        section="Location Details",
+        prev_versions=["GENTECH_SAFETY_LEVEL:v0"],
+    )
+
+    gentech_project_lead = PropertyTypeAssignment(
+        code="GENTECH_PROJECT_LEAD",
+        data_type="OBJECT",
+        object_code="PERSON",
+        property_label="Genetic engineering project leader",
+        description="""Person appointed to plan, direct or supervise genetic engineering work carried out in this facility""",
+        mandatory=True,
+        section="Location Details",
+        prev_versions=["GENTECH_PROJECT_LEAD:v0"],
+    )
+
+    gentech_biosafety_officer = PropertyTypeAssignment(
+        code="GENTECH_BIOSAFETY_OFFICER",
+        data_type="OBJECT",
+        object_code="PERSON",
+        property_label="Biosafety officer",
+        description="""Person appointed to oversee the project leader's biosafety duties and advise the operator on biological safety""",
+        mandatory=True,
+        section="Location Details",
+        prev_versions=["GENTECH_BIOSAFETY_OFFICER:v0"],
+    )
+
+
+class Organization(MaterialEntity):
+    defs = ObjectTypeDef(
+        code="ORGANIZATION",
+        description="An Organization is a material entity whose members are people or "
+        "other organizations acting together under shared rules and roles "
+        "to pursue common objectives",
+        generated_code_prefix="ORGANIZ",
+    )
+
+
+class BAMOrganization(Organization):
+    defs = ObjectTypeDef(
+        code="BAM_ORGANIZATION",
+        description="A BAM organization is an organization that forms an organizational "
+        "unit of the Bundesanstalt für Materialforschung und -prüfung (BAM)",
+        generated_code_prefix="BAM_ORGANIZ",
+    )
+
+    bam_oe = PropertyTypeAssignment(  # ! not in bam-masterdata
+        code="BAM_OE",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="BAM_OE",
+        property_label="BAM organizational entity",
+        description="""BAM organizational entity (OE)""",
+        mandatory=True,
+        section="BAM Information",
+        prev_versions=["BAM_OE:v0"],
+    )
+
+
 class Organism(MaterialEntity):
     defs = ObjectTypeDef(
         code="ORGANISM",
         description="An Organism is a material entity that is a living system, capable of growth, reproduction, "
         "and response to stimuli.",
-        generated_code_prefix="ORGANI",
+        generated_code_prefix="ORGANIS",
         prev_versions=["ORGANISM:v0"],
     )
 
@@ -319,14 +393,14 @@ class BAMPerson(Person):
         generated_code_prefix="BAM_PERSON",
     )
 
-    bam_oe = PropertyTypeAssignment(
-        code="BAM_OE",
-        data_type="VARCHAR",
-        property_label="BAM Organizational Unit",
+    bam_organization = PropertyTypeAssignment(
+        code="BAM_ORGANIZATION",
+        data_type="OBJECT",
+        object_code="BAM_ORGANIZATION",
+        property_label="BAM organizational entity",
         description="The organizational unit of the person within BAM.",
         mandatory=False,
         section="Personal Details",
-        prev_versions=["BAM_OE:v0"],
     )
 
     bam_username = PropertyTypeAssignment(
@@ -594,7 +668,11 @@ class Sample(PhysicalObject):
         description="Date on which the sample was produced or prepared.",
         mandatory=False,
         section="Sample Details",
-        prev_versions=["PRODUCTION_DATE:v0", "DATE_OF_PRODUCTION:v0"],
+        prev_versions=[
+            "PRODUCTION_DATE:v0",
+            "DATE_OF_PRODUCTION:v0",
+            "GMO_PRODUCTION_DATE:v0",
+        ],
     )
 
     sample_status = PropertyTypeAssignment(

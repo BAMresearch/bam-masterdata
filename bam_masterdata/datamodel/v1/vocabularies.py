@@ -525,3 +525,35 @@ class SampleStatus(VocabularyType):
         label="Disposed",
         description="""Sample disposed""",
     )
+
+
+class GentechSafetyLevel(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="GENTECH_SAFETY_LEVEL",
+        description="""Safety Levels according to the Genetic Engineering Act (GenTG).""",
+        prev_versions=["GENTECH_SAFETY_LEVEL:v0"],
+    )
+
+    s1 = VocabularyTerm(
+        code="S1",
+        label="Safety Level 1",
+        description="""Safety level 1 includes genetic engineering work that, based on the current state of science, is not expected to pose a risk to human health or the environment""",
+    )
+
+    s2 = VocabularyTerm(
+        code="S2",
+        label="Safety Level 2",
+        description="""Safety level 2 includes genetic engineering work that, according to the current state of science, poses a low risk to human health or the environment""",
+    )
+
+    s3 = VocabularyTerm(
+        code="S3",
+        label="Safety Level 3",
+        description="""Safety level 3 includes genetic engineering work that, according to the current state of science, poses a moderate risk to human health or the environment""",
+    )
+
+    s4 = VocabularyTerm(
+        code="S4",
+        label="Safety Level 4",
+        description="""Safety level 4 includes genetic engineering work in which, according to the current state of science, there is a high risk or there is a reasonable suspicion of such a risk to human health or the environment""",
+    )
