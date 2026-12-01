@@ -1,8 +1,8 @@
 # AUTO-GENERATED CLASS HIERARCHY — DO NOT EDIT
 #
-# AFMTipBox
-#
-# AFMTip
+# PhysicalObject*
+# ├── AFMTipBox
+# └── AFMTip
 #
 # END AUTO-GENERATED CLASS HIERARCHY
 
@@ -33,7 +33,7 @@ class AFMTipBox(PhysicalObject):
         code="RESPONSIBLE_PERSON",
         data_type="OBJECT",
         object_code="PERSON",
-        property_label="Responsible person",
+        property_label="Responsible persons",
         description="Responsible persons.",
         mandatory=True,
         multivalued=True,
