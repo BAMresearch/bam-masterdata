@@ -9,6 +9,9 @@
 # │   └── Method
 # ├── Location
 # └── MaterialEntity
+#     ├── GentechFacility
+#     ├── Organization
+#     │   └── BAMOrganization
 #     ├── Organism
 #     │   └── Animal
 #     │       └── Person
