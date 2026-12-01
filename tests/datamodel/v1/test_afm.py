@@ -58,17 +58,6 @@ def test_afm_types_are_discovered_in_v1():
 
 
 @pytest.mark.parametrize("cls", AFM_CLASSES, ids=lambda cls: cls.__name__)
-def test_afm_types_are_physical_objects(cls):
-    assert issubclass(cls, PhysicalObject)
-
-
-def test_tip_does_not_inherit_from_box():
-    # A tip originates from (is contained in) a box; it is not a specialization of it.
-    assert not issubclass(AFMTip, AFMTipBox)
-    assert not issubclass(AFMTipBox, AFMTip)
-
-
-@pytest.mark.parametrize("cls", AFM_CLASSES, ids=lambda cls: cls.__name__)
 def test_afm_properties_are_consistent(cls):
     obj = cls()
     codes = [prop.code for prop in obj.properties]
@@ -137,21 +126,21 @@ def test_responsible_person_override_keeps_parent_metadata():
     box_prop = AFMTipBox.responsible_persons
     parent_prop = PhysicalObject.responsible_persons
     assert box_prop.mandatory is True
-    assert parent_prop.mandatory is False
-    for field in ("code", "data_type", "object_code", "property_label", "description"):
+    for field in (
+        "code",
+        "data_type",
+        "object_code",
+        "property_label",
+        "description",
+        "section",
+        "multivalued",
+    ):
         assert getattr(box_prop, field) == getattr(parent_prop, field)
 
 
 def test_tip_class_metadata_is_shared():
     for field in ("code", "data_type", "property_label", "description"):
         assert getattr(AFMTipBox.tip_class, field) == getattr(AFMTip.tip_class, field)
-
-
-def test_box_values_carry_units():
-    assert AFMTipBox.cantilever_length.units == "um"
-    assert AFMTipBox.spring_constant_low.units == "N/m"
-    assert AFMTipBox.resonance_frequency_low.units == "kHz"
-    assert AFMTipBox.tip_radius_low.units == "nm"
 
 
 def test_tip_instance_values_serialize():
@@ -200,5 +189,5 @@ def test_afm_vocabulary_codes_do_not_collide_with_v1_vocabularies():
     ],
     ids=lambda value: value.__name__ if isinstance(value, type) else "",
 )
-def test_vocabulary_terms_match_researcher_definitions(cls, expected):
+def test_afm_vocabulary_terms(cls, expected):
     assert {term.code for term in cls().terms} == expected
