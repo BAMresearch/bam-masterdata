@@ -16,6 +16,7 @@
 #
 # END AUTO-GENERATED CLASS HIERARCHY
 
+"""Processing subtypes: experiments that alter the structure, composition or form of a material."""
 
 from bam_masterdata.datamodel.v1.activities import Processing
 from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
@@ -744,7 +745,7 @@ class RazorbladeNotching(Processing):
 
     razor_strokecount = PropertyTypeAssignment(
         code="RAZOR_STROKECOUNT",
-        data_type="REAL",
+        data_type="INTEGER",
         property_label="Stroke Count",
         description="Stroke Count",
         mandatory=False,

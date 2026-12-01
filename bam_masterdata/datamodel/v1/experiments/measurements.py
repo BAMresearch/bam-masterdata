@@ -16,7 +16,7 @@
 # ├── SEM
 # ├── TEM
 # ├── XRD
-# │   └── PXRD
+# │   └── PowderXRD
 # ├── UVVis
 # ├── SAXSMeasurement
 # │   └── MouseMeasurement
@@ -1238,9 +1238,12 @@ class SIMS(Measurement):
         prev_versions=["EXPERIMENTAL_STEP.SIMS:v0"],
     )
 
+    # Changed from VARCHAR (v0) to a PERSON reference. Migration note: v0 stores free-text
+    # names; each must be matched to a v1 Person object, unmatched names need manual handling.
     customer = PropertyTypeAssignment(
         code="CUSTOMER",
-        data_type="VARCHAR",
+        data_type="OBJECT",
+        object_code="PERSON",
         property_label="Customer",
         description="Name of the person for whom the measurement is performed",
         mandatory=False,
@@ -1985,12 +1988,15 @@ class XRD(Measurement):
         generated_code_prefix="XRD",
     )
 
+    # OPEN: most PowderXRD properties (tube settings, wavelength, goniometer, 2Theta
+    # range, step size, time per step) apply to any XRD and could move up here.
 
-class PXRD(XRD):
+
+class PowderXRD(XRD):
     defs = ObjectTypeDef(
-        code="PXRD",
-        description="A PXRD is an XRD that records the X-ray diffraction pattern of a "
-        "powder sample.",
+        code="POWDER_XRD",
+        description="A PowderXRD is an XRD that records the X-ray diffraction pattern "
+        "of a powder sample.",
         generated_code_prefix="PXRD",
         prev_versions=["EXPERIMENTAL_STEP.PXRD_MEASUREMENT:v0"],
     )
@@ -2055,8 +2061,8 @@ class PXRD(XRD):
         property_label="X-ray wavelength",
         units="angstrom",
         description="Wavelength of the X-ray radiation in Angstrom (Å). This "
-        "wavelength is associated\n        with the tube, and it can refer "
-        "to alpha 1 or to the average depending on the tube configuration",
+        "wavelength is associated with the tube, and it can refer to alpha "
+        "1 or to the average depending on the tube configuration",
         mandatory=False,
         section="Experimental Details",
         prev_versions=["XRAY_WAVELENGTH:v0"],
