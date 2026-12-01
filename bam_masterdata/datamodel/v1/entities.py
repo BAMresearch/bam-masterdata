@@ -255,6 +255,7 @@ class Organization(MaterialEntity):
         "other organizations acting together under shared rules and roles "
         "to pursue common objectives",
         generated_code_prefix="ORGANIZ",
+        iri=["http://purl.obolibrary.org/obo/OBI_0000245"],
     )
 
 
