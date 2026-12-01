@@ -260,6 +260,10 @@ class Processing(Experiment):
         prev_versions=["SAMPLE_PRETREATMENT:v0"],
     )
 
+    # Properties from v0 intentionally not migrated (from SAMPLE_PRETREATMENT:v0):
+    # DURATION_IN_SECONDS  (Processing is broader in v1; time is covered by the
+    #                       inherited START_DATE and END_DATE, not a mandatory duration)
+
 
 class Measurement(Experiment):
     defs = ObjectTypeDef(
@@ -291,6 +295,8 @@ class Calibration(Experiment):
         prev_versions=["CALIBRATION_DATE:v0"],
     )
 
+    # v0 CALIBRATION_PROVIDER was a controlled vocabulary (terms BAM_FB8_1, MPA_KALIBRIERDIENST_GMBH).
+    # When migrating v0 data, write the term label (e.g. "BAM FB 8.1"), not the term code.
     calibration_provider = PropertyTypeAssignment(
         code="CALIBRATION_PROVIDER",
         data_type="VARCHAR",
@@ -314,7 +320,7 @@ class Calibration(Experiment):
     )
 
     accredited_calibration_lab = PropertyTypeAssignment(
-        code="ACCREDITATED_CALIBRATION_LAB",
+        code="ACCREDITED_CALIBRATION_LAB",
         data_type="BOOLEAN",
         property_label="Accredited calibration laboratory",
         description="Whether the calibration was performed by an accredited calibration laboratory",
@@ -334,7 +340,8 @@ class Calibration(Experiment):
     )
 
     # Properties from v0 that need to be migrated to v1 (from CALIBRATION:v0):
-    # INSTRUMENT
+    # INSTRUMENT  (mandatory OBJECT in v0: the calibrated device. OPEN, under discussion:
+    #              link it via the inherited INPUT, or add an OBJECT property to INSTRUMENT)
 
 
 class Synthesis(Experiment):
@@ -343,13 +350,13 @@ class Synthesis(Experiment):
         description="A Synthesis is an experiment that creates or assembles materials through chemical "
         "or physical means.",
         generated_code_prefix="SYNTH",
+        iri=["https://w3id.org/wcso/WCSO_0000020"],
     )
 
 
 class Test(Experiment):  # needs clarification # do we need test and measurement
     defs = ObjectTypeDef(
         code="TEST",
-        description="A Test is an experiment that evaluates the behavior or performance of a system under "
-        "specified conditions.",
+        description="A Test is an experiment that subjects materials to specific conditions to evaluate their performance, reliability, or compliance with certain standards.",
         generated_code_prefix="TEST",
     )

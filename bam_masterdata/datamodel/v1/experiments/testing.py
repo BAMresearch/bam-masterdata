@@ -112,6 +112,10 @@ class FCGTest(Test):
         prev_versions=["FCG_RESULT_CYCLICR_B:v0"],
     )
 
+    # Related v0 types not yet migrated to v1 (decide where they belong in the tree):
+    # EXPERIMENTAL_STEP.FCG_STEP        (35 properties)
+    # EXPERIMENTAL_STEP.FCG_EVALUATION  (1 property)
+
 
 class MechanicalTest(Test):
     defs = ObjectTypeDef(
