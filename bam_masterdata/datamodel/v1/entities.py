@@ -478,6 +478,8 @@ class PhysicalObject(MaterialEntity):
         mandatory=False,
         section="Inventory Details",
     )
+    # v0 BAM_HOUSE, BAM_FLOOR, BAM_ROOM, BAM_LOCATION and BAM_LOCATION_COMPLETE (e.g. on
+    # INSTRUMENT:v0) are represented by the LOCATION object; migration maps them to a Location.
 
     responsible_persons = PropertyTypeAssignment(
         code="RESPONSIBLE_PERSON",
@@ -488,7 +490,7 @@ class PhysicalObject(MaterialEntity):
         mandatory=False,
         multivalued=True,
         section="Inventory Details",
-        prev_versions=["RESPONSIBLE_PERSON:v0"],
+        prev_versions=["RESPONSIBLE_PERSON:v0", "CO_RESPONSIBLE_PERSON:v0"],
     )
 
 
@@ -527,7 +529,38 @@ class Device(PhysicalObject):
         description="Inventory number.",
         mandatory=False,
         section="Device Details",
-        prev_versions=["BAM_INVENTORY_NUMBER:v0"],
+        # INVENTORY_NO:v0 was an INTEGER; its values convert to text without loss.
+        prev_versions=["BAM_INVENTORY_NUMBER:v0", "INVENTORY_NO:v0"],
+    )
+
+    alias = PropertyTypeAssignment(
+        code="ALIAS",
+        data_type="VARCHAR",
+        property_label="Alternative name",
+        description="Alternative name of the device, for example an abbreviation or nickname.",
+        mandatory=False,
+        section="Device Details",
+        prev_versions=["ALIAS:v0"],
+    )
+
+    firmware_version = PropertyTypeAssignment(
+        code="FIRMWARE_VERSION",
+        data_type="VARCHAR",
+        property_label="Firmware version",
+        description="Firmware version currently installed on the device.",
+        mandatory=False,
+        section="Device Details",
+        prev_versions=["FIRMWARE_VERSION:v0"],
+    )
+
+    last_systemcheck = PropertyTypeAssignment(
+        code="LAST_SYSTEMCHECK",
+        data_type="DATE",
+        property_label="Last system check",
+        description="Date of the last system check of the device.",
+        mandatory=False,
+        section="Device Details",
+        prev_versions=["LAST_SYSTEMCHECK:v0"],
     )
 
     mac_address = PropertyTypeAssignment(
@@ -569,9 +602,17 @@ class Instrument(Device):
         description="Date on which the device was last calibrated.",
         mandatory=False,
         section="Calibration Details",
-        prev_versions=["LAST_CALIBRATION:v0"],
+        prev_versions=[
+            "LAST_CALIBRATION:v0",
+            "CALIBRATION_DATE:v0",
+            "TENSILE_TEST_CALIBRATION_DATE:v0",
+        ],
     )
 
+    # Migration mapping: CREEP_TEST_CALIBRATION_STATUS terms Calibrated -> VALID,
+    # Not calibrated -> NOT_CALIBRATED, Expired -> EXPIRED, Unknown -> UNKNOWN,
+    # Not applicable -> NOT_REQUIRED. TENSILE_TEST_CALIBRATION_STATUS (BOOLEAN):
+    # true -> VALID, false -> NOT_CALIBRATED.
     calibration_status = PropertyTypeAssignment(
         code="CALIBRATION_STATUS",
         data_type="CONTROLLEDVOCABULARY",
@@ -580,12 +621,127 @@ class Instrument(Device):
         description="Current calibration status of the device.",
         mandatory=False,
         section="Calibration Details",
+        prev_versions=[
+            "CREEP_TEST_CALIBRATION_STATUS:v0",
+            "TENSILE_TEST_CALIBRATION_STATUS:v0",
+        ],
     )
 
-    # Properties from v0 that need to be migrated to v1 (from DEVICE:v0):
-    # DFG_DEVICE_CODE
-    # INVENTORY_NO
-    # INVENTORY_NO_ADD
+    # Migration note: CALIBRATION_INTERVAL:v0 is in months (INTEGER).
+    # CREEP_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0 is a REAL without unit (OPEN: confirm
+    # it is months). TENSILE_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0 is free text and must
+    # be converted to a number of months.
+    calibration_interval = PropertyTypeAssignment(
+        code="CALIBRATION_INTERVAL",
+        data_type="REAL",
+        property_label="Calibration interval",
+        units="month",
+        description="Time for which a calibration of the instrument stays valid.",
+        mandatory=False,
+        section="Calibration Details",
+        prev_versions=[
+            "CALIBRATION_INTERVAL:v0",
+            "CREEP_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0",
+            "TENSILE_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0",
+        ],
+    )
+
+    calibration_certificate_number = PropertyTypeAssignment(
+        code="CALIBRATION_CERTIFICATE_NUMBER",
+        data_type="VARCHAR",
+        property_label="Calibration certificate number",
+        description="Unique identifier assigned to the calibration certificate documenting the "
+        "calibration results.",
+        mandatory=False,
+        section="Calibration Details",
+        prev_versions=["CALIBRATION_CERTIFICATE_NUMBER:v0"],
+    )
+
+    calibration_certificate = PropertyTypeAssignment(
+        code="CALIBRATION_CERTIFICATE",
+        data_type="MULTILINE_VARCHAR",
+        property_label="Calibration certificate",
+        description="Link or reference to the calibration certificate, preferably with "
+        "machine-readable metadata.",
+        mandatory=False,
+        section="Calibration Details",
+        prev_versions=["TENSILE_TEST_CALIBRATION_CERTIFICATE:v0"],
+    )
+
+    gpib = PropertyTypeAssignment(
+        code="GPIB",
+        data_type="BOOLEAN",
+        property_label="GPIB interface",
+        description="Whether the instrument can be controlled via a GPIB interface.",
+        mandatory=False,
+        section="Command Interfaces",
+        prev_versions=["GPIB:v0"],
+    )
+
+    rs232 = PropertyTypeAssignment(
+        code="RS232",
+        data_type="BOOLEAN",
+        property_label="RS232 interface",
+        description="Whether the instrument can be controlled via an RS232 interface.",
+        mandatory=False,
+        section="Command Interfaces",
+        prev_versions=["RS232:v0"],
+    )
+
+    ethernet = PropertyTypeAssignment(
+        code="ETHERNET",
+        data_type="BOOLEAN",
+        property_label="Ethernet interface",
+        description="Whether the instrument can be controlled via an Ethernet interface.",
+        mandatory=False,
+        section="Command Interfaces",
+        prev_versions=["ETHERNET:v0"],
+    )
+
+    usb = PropertyTypeAssignment(
+        code="USB",
+        data_type="BOOLEAN",
+        property_label="USB interface",
+        description="Whether the instrument can be controlled via a USB interface.",
+        mandatory=False,
+        section="Command Interfaces",
+        prev_versions=["USB:v0"],
+    )
+
+    inventory_no_add = PropertyTypeAssignment(
+        code="INVENTORY_NO_ADD",
+        data_type="INTEGER",
+        property_label="Inventory number addition",
+        description="Addition to the PARFIS inventory number of the instrument.",
+        mandatory=False,
+        section="BAM Information",
+        prev_versions=["INVENTORY_NO_ADD:v0"],
+    )
+
+    # OPEN: the DFG_DEVICE_CODE vocabulary (4428 terms in v0) is not yet migrated to v1.
+    dfg_device_code = PropertyTypeAssignment(
+        code="DFG_DEVICE_CODE",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="DFG_DEVICE_CODE",
+        property_label="DFG device code",
+        description="DFG device group code (Gerätegruppenschlüssel) of the instrument.",
+        mandatory=False,
+        section="BAM Information",
+        prev_versions=["DFG_DEVICE_CODE:v0"],
+    )
+
+    # BAM_OE:v0 was a vocabulary; v1 models BAM units as BAM_ORGANIZATION objects
+    # (as BAMPerson does), so migration maps each v0 term to a BAMOrganization.
+    bam_organization = PropertyTypeAssignment(
+        code="BAM_ORGANIZATION",
+        data_type="OBJECT",
+        object_code="BAM_ORGANIZATION",
+        property_label="BAM organizational entity",
+        description="BAM organizational unit responsible for the instrument.",
+        mandatory=False,
+        section="BAM Information",
+        prev_versions=["BAM_OE:v0"],
+    )
 
 
 class Sensor(Device):

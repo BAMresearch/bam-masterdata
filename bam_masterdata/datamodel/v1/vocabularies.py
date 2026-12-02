@@ -312,6 +312,18 @@ class CalibrationStatus(VocabularyType):
         description="The device does not require calibration.",
     )
 
+    not_calibrated = VocabularyTerm(
+        code="NOT_CALIBRATED",
+        label="Not calibrated",
+        description="The device has not been calibrated.",
+    )
+
+    unknown = VocabularyTerm(
+        code="UNKNOWN",
+        label="Unknown",
+        description="The calibration status of the device is unknown.",
+    )
+
 
 class WindDirection(VocabularyType):
     defs = VocabularyTypeDef(
