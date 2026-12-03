@@ -5,6 +5,7 @@ import pytest
 
 from bam_masterdata.checker.schema_validator import get_object_types
 from bam_masterdata.datamodel import v1
+from bam_masterdata.datamodel.v1 import vocabularies
 from bam_masterdata.datamodel.v1.activities import (
     Computation,
     EquationOfStateFit,
@@ -15,9 +16,14 @@ from bam_masterdata.datamodel.v1.activities import (
 )
 from bam_masterdata.datamodel.v1.entities import (
     CalculationDatum,
+    ComputationalMethod,
+    DFTMethod,
+    ElectronicStructureMethod,
     ElectronicStructureParameters,
     EquationOfStateFitParameters,
     GeometryOptimizationParameters,
+    InteratomicPotentialMethod,
+    Method,
     MolecularDynamicsParameters,
     ParameterSet,
 )
@@ -80,10 +86,9 @@ COMPUTATION_MODULES = (
 
 def _computation_types():
     """Object types of the computation schema: computations and the entities they use."""
-    used = (Computation, ParameterSet, CalculationDatum)
+    used = (Computation, ComputationalMethod, ParameterSet, CalculationDatum)
     names = {
         "SIMULATED_SYSTEM",
-        "COMPUTATIONAL_METHOD",
         "HPC",
         "DATA_ITEM",
         "MEASUREMENT_DATUM",
@@ -205,3 +210,104 @@ def test_classes_without_defs_are_private_mixins():
             if not has_defs:
                 offending.append(f"{path.name}:{node.name}")
     assert not offending, offending
+
+
+ELECTRONIC_STRUCTURE_PROPERTIES = {
+    "IS_SPIN_POLARIZED",
+    "NON_COLLINEAR_MAGNETISM",
+    "RELATIVITY_LEVEL",
+    "RELATIVITY_APPROXIMATION",
+}
+
+DISPERSION_PROPERTIES = {"DISPERSION_MODEL", "DISPERSION_DAMPING"}
+
+DFT_PROPERTIES = {
+    "XC_FUNCTIONAL",
+    "XC_COMPONENTS",
+    "JACOBS_LADDER",
+    "GLOBAL_EXACT_EXCHANGE",
+    "HUBBARD_CORRECTION",
+    "HUBBARD_PARAMETERS",
+    "DOUBLE_COUNTING_CORRECTION",
+    "NONLOCAL_CORRELATION",
+}
+
+
+def test_computational_method_is_a_generic_method():
+    assert issubclass(ComputationalMethod, Method)
+    codes = {prop.code for prop in ComputationalMethod().properties}
+    assert codes == {prop.code for prop in Method().properties}
+    assert not codes & (
+        ELECTRONIC_STRUCTURE_PROPERTIES
+        | DFT_PROPERTIES
+        | DISPERSION_PROPERTIES
+        | {"INTERATOMIC_POTENTIAL", "METHOD_TYPE"}
+    )
+
+
+@pytest.mark.parametrize(
+    "method, bases, code, prefix, own_properties",
+    [
+        (
+            ElectronicStructureMethod,
+            (ComputationalMethod,),
+            "ELECTRONIC_STRUCTURE_METHOD",
+            "EL_STRUCT_METH",
+            ELECTRONIC_STRUCTURE_PROPERTIES | DISPERSION_PROPERTIES,
+        ),
+        (
+            DFTMethod,
+            (ElectronicStructureMethod,),
+            "DFT_METHOD",
+            "DFT_METH",
+            DFT_PROPERTIES,
+        ),
+        (
+            InteratomicPotentialMethod,
+            (ComputationalMethod,),
+            "INTERATOMIC_POTENTIAL_METHOD",
+            "IAP_METH",
+            {"INTERATOMIC_POTENTIAL"},
+        ),
+    ],
+)
+def test_computational_method_subtypes(method, bases, code, prefix, own_properties):
+    assert method.__bases__ == bases
+    parent = bases[-1]
+    assert method.defs.code == code
+    assert method.defs.generated_code_prefix == prefix
+    assert not method.defs.iri
+    assert method.get_hierarchy() == parent.get_hierarchy() + [code]
+    inherited = {prop.code for prop in parent().properties}
+    assert {prop.code for prop in method().properties} == inherited | own_properties
+
+
+def test_method_type_vocabulary_is_removed():
+    codes = {
+        cls.defs.code
+        for cls in vars(vocabularies).values()
+        if isinstance(cls, type) and hasattr(cls, "defs")
+    }
+    assert "METHOD_TYPE" not in codes
+    assert "PSEUDOPOTENTIAL_TYPE" in codes
+
+
+@pytest.mark.parametrize(
+    "property_name", ["is_spin_polarized", "non_collinear_magnetism"]
+)
+def test_spin_properties_use_electronic_structure_section(property_name):
+    assert (
+        ElectronicStructureMethod()._property_metadata[property_name].section
+        == "Electronic Structure Details"
+    )
+
+
+def test_dispersion_is_declared_on_electronic_structure_method():
+    assert (
+        ElectronicStructureMethod.__dict__["dispersion_model"].code
+        == "DISPERSION_MODEL"
+    )
+    assert (
+        ElectronicStructureMethod.__dict__["dispersion_damping"].code
+        == "DISPERSION_DAMPING"
+    )

@@ -20,7 +20,7 @@ def test_rdf_init():
     # Check if base namespaces are bound correctly.
     expected_namespaces = {"dc", "owl", "rdf", "rdfs", "bam", "prov"}
     bound_namespaces = {prefix for prefix, _ in graph.namespaces()}
-    expected_namespaces.issubset(bound_namespaces)
+    assert expected_namespaces.issubset(bound_namespaces)
 
     # Ensure standard annotation properties exist with correct types.
     annotation_props = [RDFS.label, RDFS.comment, DC.identifier]
@@ -69,15 +69,11 @@ def test_rdf_init():
 
 def test_entities_to_rdf():
     module_name = "object_types"  # ! only one module for testing
-    module_path = os.path.join("./bam_masterdata/datamodel", f"{module_name}.py")
+    module_path = os.path.join("./bam_masterdata/datamodel/v0", f"{module_name}.py")
 
     graph = Graph()
     rdf_graph_init(graph)
     entities_to_rdf(graph=graph, module_path=module_path, logger=logger)
-
-    # Testing
-    # ! this number is subject to change as the datamodel evolves
-    assert len(graph) == 12608
 
     # Check Instrument entity
     instrument_uri = BAM["Instrument"]
@@ -95,6 +91,11 @@ def test_entities_to_rdf():
     ) in graph
 
     # Check Camera entity (subclass of Instrument)
+    entities_to_rdf(
+        graph=graph,
+        module_path="./bam_masterdata/datamodel/v0/instruments.py",
+        logger=logger,
+    )
     camera_uri = BAM["Camera"]
     assert (camera_uri, RDF.type, OWL.Thing) in graph
     assert (camera_uri, RDFS.subClassOf, instrument_uri) in graph

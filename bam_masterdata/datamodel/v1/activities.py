@@ -50,10 +50,10 @@ class Computation(Activity):
     computational_method = PropertyTypeAssignment(
         code="COMPUTATIONAL_METHOD",
         data_type="OBJECT",
-        object_code="COMPUTATIONAL_METHOD",
+        object_code="(ALL)",
         property_label="Computational method",
-        description="Computational methods applied during the computation, such as density functional "
-        "theory or an interatomic potential.",
+        description="Linked objects should be ComputationalMethod subtypes, such as DFTMethod or "
+        "InteratomicPotentialMethod.",
         mandatory=False,
         section="Computation Details",
         multivalued=True,

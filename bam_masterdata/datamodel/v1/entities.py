@@ -13,8 +13,11 @@
 # │   ├── Classification
 # │   ├── Document
 # │   ├── Method
+# │   │   └── ComputationalMethod
+# │   │       ├── ElectronicStructureMethod
+# │   │       │   └── DFTMethod
+# │   │       └── InteratomicPotentialMethod
 # │   ├── SimulatedSystem
-# │   ├── ComputationalMethod
 # │   └── DataItem
 # │       ├── CalculationDatum
 # │       │   ├── SinglePointResults
@@ -1542,23 +1545,41 @@ class SimulatedSystem(Context):
     )
 
 
-class ComputationalMethod(Context):
+class ComputationalMethod(Method):
     defs = ObjectTypeDef(
         code="COMPUTATIONAL_METHOD",
-        description="A ComputationalMethod is a context that specifies the model solved in a computation, such as "
-        "density functional theory or an interatomic potential.",
+        description="A ComputationalMethod is a method that specifies the model solved in a computation. "
+        "Its subtypes hold the properties of each kind of method.",
         generated_code_prefix="COMP_METH",
         iri=["https://w3id.org/pmd/co/PMD_0000931"],
     )
 
-    method_type = PropertyTypeAssignment(
-        code="METHOD_TYPE",
+
+class ElectronicStructureMethod(ComputationalMethod):
+    defs = ObjectTypeDef(
+        code="ELECTRONIC_STRUCTURE_METHOD",
+        description="An ElectronicStructureMethod is a computational method that solves for the electronic structure of a system.",
+        generated_code_prefix="EL_STRUCT_METH",
+    )
+
+    dispersion_model = PropertyTypeAssignment(
+        code="DISPERSION_MODEL",
         data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="METHOD_TYPE",
-        property_label="Method type",
-        description="Kind of computational method, such as density functional theory or an interatomic potential.",
+        vocabulary_code="DISPERSION_MODEL",
+        property_label="Dispersion model",
+        description="Empirical dispersion correction added to the functional.",
         mandatory=False,
-        section="Method Details",
+        section="Dispersion",
+    )
+
+    dispersion_damping = PropertyTypeAssignment(
+        code="DISPERSION_DAMPING",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="DISPERSION_DAMPING",
+        property_label="Dispersion damping",
+        description="Short-range damping function of the dispersion correction.",
+        mandatory=False,
+        section="Dispersion",
     )
 
     is_spin_polarized = PropertyTypeAssignment(
@@ -1567,7 +1588,7 @@ class ComputationalMethod(Context):
         property_label="Spin-polarized",
         description="Whether the two spin channels are treated separately.",
         mandatory=False,
-        section="DFT Details",
+        section="Electronic Structure Details",
         prev_versions=["ATOM_SPIN_POLARIZED:v0"],
     )
 
@@ -1577,8 +1598,36 @@ class ComputationalMethod(Context):
         property_label="Non-collinear magnetism",
         description="Whether the magnetic moments are allowed to point in arbitrary directions.",
         mandatory=False,
-        section="DFT Details",
+        section="Electronic Structure Details",
         prev_versions=["ATOM_NON_COLL_MAG:v0"],
+    )
+
+    relativity_level = PropertyTypeAssignment(
+        code="RELATIVITY_LEVEL",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="RELATIVITY_LEVEL",
+        property_label="Relativity level",
+        description="Relativistic treatment of the valence electrons.",
+        mandatory=False,
+        section="Relativity",
+    )
+
+    relativity_approximation = PropertyTypeAssignment(
+        code="RELATIVITY_APPROXIMATION",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="RELATIVITY_APPROXIMATION",
+        property_label="Relativity approximation",
+        description="Approximation or decoupling scheme of the relativistic treatment.",
+        mandatory=False,
+        section="Relativity",
+    )
+
+
+class DFTMethod(ElectronicStructureMethod):
+    defs = ObjectTypeDef(
+        code="DFT_METHOD",
+        description="A DFTMethod is a computational method based on density functional theory.",
+        generated_code_prefix="DFT_METH",
     )
 
     xc_functional = PropertyTypeAssignment(
@@ -1621,26 +1670,6 @@ class ComputationalMethod(Context):
         section="XC Functional",
     )
 
-    relativity_level = PropertyTypeAssignment(
-        code="RELATIVITY_LEVEL",
-        data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="RELATIVITY_LEVEL",
-        property_label="Relativity level",
-        description="Relativistic treatment of the valence electrons.",
-        mandatory=False,
-        section="Relativity",
-    )
-
-    relativity_approximation = PropertyTypeAssignment(
-        code="RELATIVITY_APPROXIMATION",
-        data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="RELATIVITY_APPROXIMATION",
-        property_label="Relativity approximation",
-        description="Approximation or decoupling scheme of the relativistic treatment.",
-        mandatory=False,
-        section="Relativity",
-    )
-
     hubbard_correction = PropertyTypeAssignment(
         code="HUBBARD_CORRECTION",
         data_type="BOOLEAN",
@@ -1669,26 +1698,6 @@ class ComputationalMethod(Context):
         section="Hubbard Interactions",
     )
 
-    dispersion_model = PropertyTypeAssignment(
-        code="DISPERSION_MODEL",
-        data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="DISPERSION_MODEL",
-        property_label="Dispersion model",
-        description="Empirical dispersion correction added to the functional.",
-        mandatory=False,
-        section="Dispersion",
-    )
-
-    dispersion_damping = PropertyTypeAssignment(
-        code="DISPERSION_DAMPING",
-        data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="DISPERSION_DAMPING",
-        property_label="Dispersion damping",
-        description="Short-range damping function of the dispersion correction.",
-        mandatory=False,
-        section="Dispersion",
-    )
-
     nonlocal_correlation = PropertyTypeAssignment(
         code="NONLOCAL_CORRELATION",
         data_type="CONTROLLEDVOCABULARY",
@@ -1697,6 +1706,14 @@ class ComputationalMethod(Context):
         description="Kernel-based nonlocal correlation term added to the functional.",
         mandatory=False,
         section="Dispersion",
+    )
+
+
+class InteratomicPotentialMethod(ComputationalMethod):
+    defs = ObjectTypeDef(
+        code="INTERATOMIC_POTENTIAL_METHOD",
+        description="An InteratomicPotentialMethod is a computational method that uses an interatomic potential.",
+        generated_code_prefix="IAP_METH",
     )
 
     interatomic_potential = PropertyTypeAssignment(
@@ -1811,7 +1828,7 @@ class ElectronicStructureParameters(ParameterSet):
         "applicable, occupations, and self-consistent field convergence. Basis definitions and code-specific "
         "settings without dedicated properties are stored in GENERIC_PARAMETERS. Pseudopotential or PAW datasets "
         "also affect the physical approximation, not only the numerics. The physical model itself (functional, "
-        "spin treatment, DFT+U) is a ComputationalMethod.",
+        "spin treatment, DFT+U) is a DFTMethod.",
         generated_code_prefix="EL_PARAM",
     )
 

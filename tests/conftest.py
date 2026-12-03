@@ -362,6 +362,7 @@ def mock_openbis_sync():
     return openbis, obj_type
 
 
+@pytest.fixture
 def openbis_runner_mock():
     """Stateful openBIS mock for RunParsers integration tests."""
     openbis = MagicMock()
@@ -394,10 +395,13 @@ def openbis_runner_mock():
 
     def new_object(**kwargs):
         code = kwargs["code"]
-        if kwargs.get("collection") is not None:
-            identifier = f"/{space.code}/{project.code}/{collection.code}/{code}"
-        else:
-            identifier = f"/{space.code}/{project.code}/{code}"
+        target_space = kwargs["space"]
+        target_project = kwargs["project"]
+        target_collection = kwargs.get("collection")
+        identifier = f"/{target_space.code}/{target_project.code}"
+        if target_collection is not None:
+            identifier += f"/{target_collection.code}"
+        identifier += f"/{code}"
 
         obj = MagicMock()
         obj.identifier = identifier

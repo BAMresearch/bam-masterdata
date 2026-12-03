@@ -767,25 +767,6 @@ class PotentialStyle(VocabularyType):
     )
 
 
-class MethodType(VocabularyType):
-    defs = VocabularyTypeDef(
-        code="METHOD_TYPE",
-        description="Kind of computational method",
-    )
-
-    dft = VocabularyTerm(
-        code="DFT",
-        label="DFT",
-        description="Density functional theory",
-    )
-
-    interatomic_potential = VocabularyTerm(
-        code="INTERATOMIC_POTENTIAL",
-        label="Interatomic potential",
-        description="Classical or machine-learned interatomic potential",
-    )
-
-
 class PseudopotentialType(VocabularyType):
     defs = VocabularyTypeDef(
         code="PSEUDOPOTENTIAL_TYPE",

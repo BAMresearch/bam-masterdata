@@ -95,7 +95,7 @@ def test_inherited_properties_are_available(cls):
 def test_computations_inherit_computation_metadata(cls):
     props = cls()._property_metadata
     assert props["software"].object_code == "SOFTWARE"
-    assert props["computational_method"].object_code == "COMPUTATIONAL_METHOD"
+    assert props["computational_method"].object_code == "(ALL)"
     assert props["computational_method"].multivalued is True
 
 

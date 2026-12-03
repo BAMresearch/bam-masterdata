@@ -44,7 +44,6 @@ def test_inherited_properties_are_available(cls):
     [
         (Software, Computation, "software"),
         (SimulatedSystem, Simulation, "simulated_system"),
-        (ComputationalMethod, Computation, "computational_method"),
         (HPC, Computation, "executed_on"),
     ],
 )

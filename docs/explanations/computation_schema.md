@@ -8,7 +8,7 @@ This page describes how computations are modelled in `datamodel/v1`, how the mod
 |-|-|-|-|
 | The run | `Simulation` | `SIMULATION` and one subtype per task | simulation process (PMD_0000933), a computing process (PMD_0000583) |
 | Kind of task | workflow classes `SinglePoint`, `GeometryOptimization`, `MolecularDynamics`, `EquationOfState` | `SINGLE_POINT_CALCULATION`, `GEOMETRY_OPTIMIZATION`, `MOLECULAR_DYNAMICS`, `MONTE_CARLO_SIMULATION`, `NUDGED_ELASTIC_BAND`, `EQUATION_OF_STATE_FIT` | Monte Carlo simulation (PMD_0000862); the other subtypes have no IRI |
-| Physics | `ModelMethod` (`DFT`, force fields, `contributions`) | `COMPUTATIONAL_METHOD` | simulation method specification (PMD_0000931) |
+| Physics | `ModelMethod` (`DFT`, force fields, `contributions`) | `DFT_METHOD` under `ELECTRONIC_STRUCTURE_METHOD`, and `INTERATOMIC_POTENTIAL_METHOD`, under `COMPUTATIONAL_METHOD` | simulation method specification (PMD_0000931) on the base type; subtypes have no IRI |
 | Numerics | `numerical_settings` (`KMesh`, `Smearing`, `SelfConsistency`, `Pseudopotential`) and the workflow `method` | `ParameterSet` subtypes | part of the plan specification |
 | Structure | `ModelSystem` | `SIMULATED_SYSTEM` | information content entity (IAO_0000030); CMSO computational sample |
 | Material it models | (not modelled) | `REPRESENTED_MATERIAL` on `SIMULATED_SYSTEM` | is about (IAO_0000136); CMSO `hasMaterial` |
@@ -18,7 +18,9 @@ This page describes how computations are modelled in `datamodel/v1`, how the mod
 | Where it ran | (not modelled) | `HPC`, linked by `EXECUTED_ON` | computing device (PMD_0000582), has participant (RO_0000057) |
 | Chaining runs | workflow tasks | openBIS parent-child | process chain pattern (precedes, preceded by) |
 
-`COMPUTATIONAL_METHOD` is one flat type with a `METHOD_TYPE` vocabulary instead of subtypes such as `DFT` and force fields. In openBIS an OBJECT property accepts only the exact type it names, so subtypes would break the `COMPUTATIONAL_METHOD` link on `Computation`.
+The hierarchy is `Method` > `ComputationalMethod` > `ElectronicStructureMethod` > `DFTMethod`, with `InteratomicPotentialMethod` as another direct subtype of `ComputationalMethod`. `ComputationalMethod` has no properties of its own. `ElectronicStructureMethod` holds the shared spin and relativity settings. `DFTMethod` adds the exchange-correlation, Hubbard and nonlocal correlation settings, and `InteratomicPotentialMethod` links to an interatomic potential. `DISPERSION_MODEL` and `DISPERSION_DAMPING` are declared directly on `ElectronicStructureMethod` and inherited by `DFTMethod`. `InteratomicPotentialMethod` has no dispersion properties. Hubbard settings and `NONLOCAL_CORRELATION` remain directly on `DFTMethod`. New kinds of methods, for example for engineering, can be added later as further subtypes by the people who need them.
+
+The object type records the kind of method. `METHOD_TYPE` was removed because it would repeat that information and could contradict the object type. In openBIS an OBJECT property accepts only the exact type it names, so the `COMPUTATIONAL_METHOD` link on `Computation` uses `object_code="(ALL)"` to allow the subtypes. Linked objects should be `ComputationalMethod` subtypes, but openBIS then does not check the type of the linked object.
 
 ### ModelSystem and SimulatedSystem
 
@@ -47,7 +49,8 @@ This page describes how computations are modelled in `datamodel/v1`, how the mod
 | `DESCRIBED_SYSTEM` | results | `SIMULATED_SYSTEM` | the system the results are about | is about (IAO_0000136) |
 | `REPRESENTED_MATERIAL` | `SIMULATED_SYSTEM` | `MATERIAL` or `SAMPLE` (unrestricted) | the material the system is a model of | is about (IAO_0000136) |
 | `EXECUTED_ON` | computation | `HPC` | the cluster the computation ran on | has participant (RO_0000057) |
-| `COMPUTATIONAL_METHOD`, `*_PARAMETERS` | computation | method or parameter set | the plan the computation followed | (no single relation: the process realizes a plan that the specification describes; left to an exporter) |
+| `COMPUTATIONAL_METHOD` | computation | `ELECTRONIC_STRUCTURE_METHOD` and its subtypes such as `DFT_METHOD`, or `INTERATOMIC_POTENTIAL_METHOD` (unrestricted link) | the physical model used; openBIS does not check the linked object type | (no single relation: the process realizes a plan that the specification describes; left to an exporter) |
+| `*_PARAMETERS` | computation | parameter set | the numerical settings used | (no single relation: the process realizes a plan that the specification describes; left to an exporter) |
 
 Rules:
 
