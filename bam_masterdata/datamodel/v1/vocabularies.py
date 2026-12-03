@@ -741,7 +741,7 @@ class InteratomicPotentialType(VocabularyType):
     mlip = VocabularyTerm(
         code="MLIP",
         label="Machine-learned potential",
-        description="Machine-learned interatomic potential fitted to a specific system",
+        description="Machine-learned interatomic potential fitted to reference calculations",
         prev_versions=["POT_STYLE_MLIP:v0", "POT_STYLE_UMLIP:v0"],
     )
 
