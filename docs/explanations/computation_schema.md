@@ -49,7 +49,7 @@ The object type records the kind of method. `METHOD_TYPE` was removed because it
 | `SIMULATED_SYSTEM` | simulation | `SimulatedSystem` subtypes, such as `ATOMIC_SCALE_SYSTEM` (unrestricted link) | all systems involved | (none) |
 | `*_RESULTS` | computation | its results type | the results of this computation | has specified output (OBI_0000299) |
 | `DESCRIBED_SYSTEM` | results | `SimulatedSystem` subtypes, such as `ATOMIC_SCALE_SYSTEM` (unrestricted link) | the system the results are about | is about (IAO_0000136) |
-| `REPRESENTED_MATERIAL` | `SIMULATED_SYSTEM` | `MATERIAL` or `SAMPLE` (unrestricted) | the material the system is a model of | is about (IAO_0000136) |
+| `REPRESENTED_MATERIAL` | `SIMULATED_SYSTEM` | `MATERIAL` or `SAMPLE` (unrestricted link) | the material the system is a model of | is about (IAO_0000136) |
 | `EXECUTED_ON` | computation | `HPC` | the cluster the computation ran on | has participant (RO_0000057) |
 | `COMPUTATIONAL_METHOD` | computation | `ELECTRONIC_STRUCTURE_METHOD` and its subtypes such as `DFT_METHOD`, or `INTERATOMIC_POTENTIAL_METHOD` (unrestricted link) | the physical model used; openBIS does not check the linked object type | (no single relation: the process realizes a plan that the specification describes; left to an exporter) |
 | `*_PARAMETERS` | computation | parameter set | the numerical settings used | (no single relation: the process realizes a plan that the specification describes; left to an exporter) |
@@ -60,7 +60,7 @@ Rules:
 - When a simulation continues from another, its `INITIAL_SYSTEM` is the same SimulatedSystem object as the previous run's `FINAL_SYSTEM`, not a copy, and the previous run is its openBIS parent.
 - Parents are used for data dependency instead of a typed property because the upstream computations are of several types, and a typed OBJECT property accepts only one exact type.
 - The physical model of an upstream calculation is not copied to an analysis. It is reached through the parents.
-- `REPRESENTED_MATERIAL` is unrestricted (`object_code=None`) because `MATERIAL` and `SAMPLE` have subtypes, which a typed reference would not accept.
+- `REPRESENTED_MATERIAL` also uses `object_code="(ALL)"`, because `MATERIAL` and `SAMPLE` have subtypes, which a typed reference would not accept.
 
 ### Notes on specific types
 
