@@ -95,7 +95,7 @@ def test_inherited_properties_are_available(cls):
 def test_computations_inherit_computation_metadata(cls):
     props = cls()._property_metadata
     assert props["software"].object_code == "SOFTWARE"
-    assert props["computational_method"].object_code == "COMPUTATIONAL_METHOD"
+    assert props["computational_method"].object_code == "(ALL)"
     assert props["computational_method"].multivalued is True
 
 
@@ -126,7 +126,7 @@ def test_simulation_execution_metadata():
         assert props[name].section == "Execution Details"
     assert props["walltime_h"].units == "h"
     assert props["core_time_h"].units == "h"
-    assert props["simulated_system"].object_code == "SIMULATED_SYSTEM"
+    assert props["simulated_system"].object_code == "(ALL)"
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -334,7 +335,26 @@ class RunParsers:
         Returns:
             str: The generated content hash.
         """
-        serialized_payload = object_instance.to_json()
+
+        def reference_identity(value):
+            if isinstance(value, ObjectType):
+                # References identify another record; do not recursively hash its content.
+                return {"type": value.defs.code, "code": value.code}
+            raise TypeError(
+                f"Object of type {type(value).__name__} is not JSON serializable"
+            )
+
+        payload = {}
+        for name in object_instance._property_metadata:
+            try:
+                value = getattr(object_instance, name)
+            except AttributeError:
+                continue
+            if not isinstance(value, PropertyTypeAssignment):
+                payload[name] = value
+        serialized_payload = json.dumps(
+            payload, sort_keys=True, default=reference_identity
+        )
         return hashlib.sha256(serialized_payload.encode("utf-8")).hexdigest()[:length]
 
     def _identifier_from_code(self, code: str, destination: ResolvedDestination) -> str:
