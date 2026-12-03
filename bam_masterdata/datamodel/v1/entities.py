@@ -1557,8 +1557,8 @@ class AtomicScaleSystem(SimulatedSystem):
 class ComputationalMethod(Method):
     defs = ObjectTypeDef(
         code="COMPUTATIONAL_METHOD",
-        description="A ComputationalMethod is a method that specifies the model solved in a computation. "
-        "Its subtypes hold the properties of each kind of method.",
+        description="A ComputationalMethod is a method that specifies the scientific or "
+        "mathematical approach used to carry out a computation.",
         generated_code_prefix="COMP_METH",
         iri=["https://w3id.org/pmd/co/PMD_0000931"],
     )
@@ -1720,7 +1720,7 @@ class InteratomicPotentialMethod(ComputationalMethod):
         data_type="OBJECT",
         object_code="INTERATOMIC_POTENTIAL",
         property_label="Interatomic potential",
-        description="Interatomic potential used, if the method type is an interatomic potential.",
+        description="Interatomic potential used by the method.",
         mandatory=False,
         section="Interatomic Potential",
     )
@@ -1822,12 +1822,8 @@ class HPC(Device):
 class ElectronicStructureParameters(ParameterSet):
     defs = ObjectTypeDef(
         code="ELECTRONIC_STRUCTURE_PARAMETERS",
-        description="ElectronicStructureParameters is a parameter set for electronic-structure calculations, "
-        "including basis settings, pseudopotential or PAW datasets where used, Brillouin-zone sampling where "
-        "applicable, occupations, and self-consistent field convergence. Basis definitions and code-specific "
-        "settings without dedicated properties are stored in GENERIC_PARAMETERS. Pseudopotential or PAW datasets "
-        "also affect the physical approximation, not only the numerics. The physical model itself (functional, "
-        "spin treatment, DFT+U) is a DFTMethod.",
+        description="ElectronicStructureParameters is a parameter set that specifies "
+        "the settings used in an electronic-structure calculation.",
         generated_code_prefix="EL_PARAM",
     )
 
