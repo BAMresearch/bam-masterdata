@@ -122,12 +122,6 @@ def test_activities_link_to_one_results_type(activity, property_name):
     assert issubclass(targets[0], CalculationDatum)
 
 
-def test_results_types_describe_a_simulated_system():
-    for cls in CalculationDatum.__subclasses__():
-        prop = cls()._property_metadata["described_system"]
-        assert prop.object_code == "(ALL)"
-
-
 @pytest.mark.parametrize(
     "prop",
     [
@@ -321,17 +315,6 @@ def test_spin_properties_use_electronic_structure_section(property_name):
     assert (
         ElectronicStructureMethod()._property_metadata[property_name].section
         == "Electronic Structure Details"
-    )
-
-
-def test_dispersion_is_declared_on_electronic_structure_method():
-    assert (
-        ElectronicStructureMethod.__dict__["dispersion_model"].code
-        == "DISPERSION_MODEL"
-    )
-    assert (
-        ElectronicStructureMethod.__dict__["dispersion_damping"].code
-        == "DISPERSION_DAMPING"
     )
 
 

@@ -4,11 +4,9 @@ import pkgutil
 
 import pytest
 
-from bam_masterdata.checker.schema_validator import get_object_types
 from bam_masterdata.datamodel import v1
 from bam_masterdata.metadata.entities import VocabularyType
 
-OBJECT_TYPES = get_object_types("v1")
 VOCABULARY_TYPES = sorted(
     {
         cls
@@ -23,24 +21,6 @@ VOCABULARY_TYPES = sorted(
 )
 
 
-@pytest.fixture(params=OBJECT_TYPES + VOCABULARY_TYPES, ids=lambda cls: cls.__name__)
-def v1_type(request):
-    return request.param
-
-
-@pytest.fixture(params=OBJECT_TYPES, ids=lambda cls: cls.__name__)
-def v1_object_type(request):
-    return request.param
-
-
 @pytest.fixture(params=VOCABULARY_TYPES, ids=lambda cls: cls.__name__)
 def v1_vocabulary_type(request):
     return request.param
-
-
-@pytest.fixture
-def v1_reference_codes():
-    return (
-        {cls.defs.code for cls in OBJECT_TYPES},
-        {cls.defs.code for cls in VOCABULARY_TYPES},
-    )

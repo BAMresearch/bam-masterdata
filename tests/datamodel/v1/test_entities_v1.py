@@ -4,30 +4,48 @@ import pytest
 
 from bam_masterdata.datamodel.v1.base_objects import Entity, Root
 from bam_masterdata.datamodel.v1.entities import (
+    HPC,
     Animal,
+    AtomicScaleSystem,
     BAMPerson,
+    CalculationDatum,
     Chemical,
     Classification,
+    ComputationalMethod,
     Context,
+    DataItem,
     Device,
     Document,
     Equipment,
     Instrument,
+    InteratomicPotential,
     Location,
     Material,
     MaterialEntity,
+    MeasurementDatum,
     Organism,
     ParameterSet,
     Person,
     PhysicalObject,
+    Pseudopotential,
     Sample,
     Sensor,
+    SimulatedSystem,
     Software,
 )
 from bam_masterdata.metadata.definitions import DataType, ObjectTypeDef
 from bam_masterdata.metadata.entities import ObjectType
 
 ENTITY_CLASSES = [
+    Pseudopotential,
+    InteratomicPotential,
+    SimulatedSystem,
+    AtomicScaleSystem,
+    ComputationalMethod,
+    HPC,
+    DataItem,
+    CalculationDatum,
+    MeasurementDatum,
     Context,
     Software,
     ParameterSet,

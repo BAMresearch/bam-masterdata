@@ -1217,7 +1217,7 @@ class SimulatedSystem(Context):
     represented_material = PropertyTypeAssignment(
         code="REPRESENTED_MATERIAL",
         data_type="OBJECT",
-        object_code=None,
+        object_code="(ALL)",
         property_label="Represented material",
         description="Material or sample that this simulated system is a model of.",
         mandatory=False,
