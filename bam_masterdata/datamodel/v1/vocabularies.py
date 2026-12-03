@@ -422,6 +422,41 @@ class XcFunctional(VocabularyType):
         prev_versions=["XC_FUNC_SCAN0:v0"],
     )
 
+    vdw_df = VocabularyTerm(
+        code="VDW_DF",
+        label="vdW-DF",
+        description="LibXC components of the semilocal part: XC_GGA_X_PBE_R, XC_LDA_C_PW. Includes "
+        "the vdW-DF1 nonlocal kernel, which is not part of LibXC.",
+    )
+
+    vdw_df2 = VocabularyTerm(
+        code="VDW_DF2",
+        label="vdW-DF2",
+        description="LibXC components of the semilocal part: XC_GGA_X_RPW86, XC_LDA_C_PW. Includes "
+        "the vdW-DF2 nonlocal kernel, which is not part of LibXC.",
+    )
+
+    optb88_vdw = VocabularyTerm(
+        code="OPTB88_VDW",
+        label="optB88-vdW",
+        description="LibXC components of the semilocal part: XC_GGA_X_OPTB88_VDW, XC_LDA_C_PW. Includes "
+        "the vdW-DF1 nonlocal kernel, which is not part of LibXC.",
+    )
+
+    optb86b_vdw = VocabularyTerm(
+        code="OPTB86B_VDW",
+        label="optB86b-vdW",
+        description="LibXC components of the semilocal part: XC_GGA_X_OPTB86B_VDW, XC_LDA_C_PW. Includes "
+        "the vdW-DF1 nonlocal kernel, which is not part of LibXC.",
+    )
+
+    vdw_df_cx = VocabularyTerm(
+        code="VDW_DF_CX",
+        label="vdW-DF-cx",
+        description="LibXC components of the semilocal part: XC_GGA_X_LV_RPW86, XC_LDA_C_PW. Includes "
+        "the vdW-DF1 nonlocal kernel, which is not part of LibXC.",
+    )
+
 
 class JacobsLadder(VocabularyType):
     defs = VocabularyTypeDef(
@@ -658,55 +693,6 @@ class DispersionDamping(VocabularyType):
         label="rational",
         description="Rational damping, as used for example by XDM; Becke-Johnson damping is a rational form but is "
         "recorded as BJ",
-    )
-
-
-class NonlocalCorrelation(VocabularyType):
-    defs = VocabularyTypeDef(
-        code="NONLOCAL_CORRELATION",
-        description="Kernel-based nonlocal correlation term added to an exchange-correlation functional",
-    )
-
-    vv10 = VocabularyTerm(
-        code="VV10",
-        label="VV10",
-        description="Vydrov-Van Voorhis nonlocal correlation",
-    )
-
-    rvv10 = VocabularyTerm(
-        code="RVV10",
-        label="rVV10",
-        description="Revised Vydrov-Van Voorhis nonlocal correlation",
-    )
-
-    vdw_df = VocabularyTerm(
-        code="VDW_DF",
-        label="vdW-DF",
-        description="van der Waals density functional",
-    )
-
-    vdw_df2 = VocabularyTerm(
-        code="VDW_DF2",
-        label="vdW-DF2",
-        description="Second version of the van der Waals density functional",
-    )
-
-    vdw_df_cx = VocabularyTerm(
-        code="VDW_DF_CX",
-        label="vdW-DF-cx",
-        description="Consistent-exchange van der Waals density functional",
-    )
-
-    optb88_vdw = VocabularyTerm(
-        code="OPTB88_VDW",
-        label="optB88-vdW",
-        description="van der Waals density functional with optB88 exchange",
-    )
-
-    optb86b_vdw = VocabularyTerm(
-        code="OPTB86B_VDW",
-        label="optB86b-vdW",
-        description="van der Waals density functional with optB86b exchange",
     )
 
 

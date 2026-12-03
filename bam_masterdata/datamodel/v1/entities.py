@@ -1709,16 +1709,6 @@ class DFTMethod(ElectronicStructureMethod):
         section="Hubbard Interactions",
     )
 
-    nonlocal_correlation = PropertyTypeAssignment(
-        code="NONLOCAL_CORRELATION",
-        data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="NONLOCAL_CORRELATION",
-        property_label="Nonlocal correlation",
-        description="Kernel-based nonlocal correlation term added to the functional.",
-        mandatory=False,
-        section="Dispersion",
-    )
-
 
 class InteratomicPotentialMethod(ComputationalMethod):
     defs = ObjectTypeDef(

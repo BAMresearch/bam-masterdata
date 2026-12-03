@@ -252,7 +252,6 @@ DFT_PROPERTIES = {
     "HUBBARD_CORRECTION",
     "HUBBARD_PARAMETERS",
     "DOUBLE_COUNTING_CORRECTION",
-    "NONLOCAL_CORRELATION",
 }
 
 
@@ -334,3 +333,44 @@ def test_dispersion_is_declared_on_electronic_structure_method():
         ElectronicStructureMethod.__dict__["dispersion_damping"].code
         == "DISPERSION_DAMPING"
     )
+
+
+def test_xc_functional_contains_existing_and_named_vdw_functionals():
+    existing_codes = {
+        "LDA",
+        "PBE",
+        "PBESOL",
+        "RPBE",
+        "REVPBE",
+        "PW91",
+        "AM05",
+        "SCAN",
+        "R2SCAN",
+        "MBJ",
+        "PBE0",
+        "HSE03",
+        "HSE06",
+        "B3LYP",
+        "SCAN0",
+    }
+    new_labels = {
+        "VDW_DF": "vdW-DF",
+        "VDW_DF2": "vdW-DF2",
+        "OPTB88_VDW": "optB88-vdW",
+        "OPTB86B_VDW": "optB86b-vdW",
+        "VDW_DF_CX": "vdW-DF-cx",
+    }
+    terms = {term.code: term for term in vocabularies.XcFunctional().terms}
+    assert set(terms) == existing_codes | new_labels.keys()
+    assert {code: terms[code].label for code in new_labels} == new_labels
+    assert all(not terms[code].prev_versions for code in new_labels)
+
+
+def test_nonlocal_correlation_is_not_recorded():
+    assert "NONLOCAL_CORRELATION" not in {prop.code for prop in DFTMethod().properties}
+    codes = {
+        cls.defs.code
+        for cls in vars(vocabularies).values()
+        if isinstance(cls, type) and hasattr(cls, "defs")
+    }
+    assert "NONLOCAL_CORRELATION" not in codes
