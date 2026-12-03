@@ -1858,3 +1858,101 @@ class SampleOrigin(VocabularyType):
         label="Structure//Bauwerk",
         description="""Structure""",
     )
+
+
+class EquipmentPurpose(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="EQUIPMENT_PURPOSE",
+        description="""Tool Purpose//Verwendungszweck des Werkzeugs""",
+        prev_versions=["TOOL_PURPOSE:v0"],
+    )
+
+    cut = VocabularyTerm(
+        code="CUT",
+        label="Schneiden",
+        description="""Cutting//Schneiden""",
+    )
+
+    drill = VocabularyTerm(
+        code="DRILL",
+        label="Bohren",
+        description="""Drilling//Bohren""",
+    )
+
+    scan = VocabularyTerm(
+        code="SCAN",
+        label="Scannen",
+        description="""Scanning//Scannen""",
+    )
+
+
+class DataPackageKind(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="DATA_PACKAGE_KIND",
+        description="Data package kind",
+        prev_versions=["DATA_PACKAGE_KIND:v0"],
+    )
+
+    raw = VocabularyTerm(
+        code="RAW",
+        label="Raw Data",
+        description="Raw data",
+    )
+
+    processed = VocabularyTerm(
+        code="PROCESSED",
+        label="Processed Data",
+        description="Processed Data",
+    )
+
+
+class SampleStatus(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="SAMPLE_STATUS",
+        description="""Sample status""",
+        prev_versions=["TEST_OBJECT_STATUS:v0"],
+    )
+
+    available = VocabularyTerm(
+        code="AVAILABLE",
+        label="Available",
+        description="""Sample available""",
+    )
+
+    disposed = VocabularyTerm(
+        code="DISPOSED",
+        label="Disposed",
+        description="""Sample disposed""",
+    )
+
+
+class GentechSafetyLevel(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="GENTECH_SAFETY_LEVEL",
+        description="""Safety Levels according to the Genetic Engineering Act (GenTG).""",
+        prev_versions=["GENTECH_SAFETY_LEVEL:v0"],
+    )
+
+    s1 = VocabularyTerm(
+        code="S1",
+        label="Safety Level 1",
+        description="""Safety level 1 includes genetic engineering work that, based on the current state of science, is not expected to pose a risk to human health or the environment""",
+    )
+
+    s2 = VocabularyTerm(
+        code="S2",
+        label="Safety Level 2",
+        description="""Safety level 2 includes genetic engineering work that, according to the current state of science, poses a low risk to human health or the environment""",
+    )
+
+    s3 = VocabularyTerm(
+        code="S3",
+        label="Safety Level 3",
+        description="""Safety level 3 includes genetic engineering work that, according to the current state of science, poses a moderate risk to human health or the environment""",
+    )
+
+    s4 = VocabularyTerm(
+        code="S4",
+        label="Safety Level 4",
+        description="""Safety level 4 includes genetic engineering work in which, according to the current state of science, there is a high risk or there is a reasonable suspicion of such a risk to human health or the environment""",
+    )
