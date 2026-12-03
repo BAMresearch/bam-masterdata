@@ -29,8 +29,8 @@ from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssig
 class Computation(Activity):
     defs = ObjectTypeDef(
         code="COMPUTATION",
-        description="A Computation is an activity that executes computational methods to process information "
-        "or perform calculations.",
+        description="A Computation is an activity in which software is run on a computer to perform "
+        "simulations, analyses, or data transformations.",
         generated_code_prefix="COMPUT",
         prev_versions=["COMPUTATIONAL_ANALYSIS:v0"],
         iri=["https://w3id.org/pmd/co/PMD_0000583"],
@@ -52,8 +52,7 @@ class Computation(Activity):
         data_type="OBJECT",
         object_code="(ALL)",
         property_label="Computational method",
-        description="Linked objects should be ComputationalMethod subtypes, such as DFTMethod or "
-        "InteratomicPotentialMethod.",
+        description="Computational methods that specify the model solved in the computation.",
         mandatory=False,
         section="Computation Details",
         multivalued=True,
