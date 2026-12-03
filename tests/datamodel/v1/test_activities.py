@@ -126,7 +126,7 @@ def test_simulation_execution_metadata():
         assert props[name].section == "Execution Details"
     assert props["walltime_h"].units == "h"
     assert props["core_time_h"].units == "h"
-    assert props["simulated_system"].object_code == "SIMULATED_SYSTEM"
+    assert props["simulated_system"].object_code == "(ALL)"
 
 
 @pytest.mark.parametrize(

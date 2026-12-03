@@ -226,10 +226,11 @@ class Simulation(Computation):
     simulated_system = PropertyTypeAssignment(
         code="SIMULATED_SYSTEM",
         data_type="OBJECT",
-        object_code="SIMULATED_SYSTEM",
+        object_code="(ALL)",
         property_label="Simulated system",
         description="All systems involved in the simulation, with INITIAL_SYSTEM and FINAL_SYSTEM "
-        "identifying which of them is the start and the end.",
+        "identifying which of them is the start and the end. "
+        "Linked objects should be SimulatedSystem subtypes, such as AtomicScaleSystem.",
         mandatory=False,
         section="Simulation Details",
         multivalued=True,
@@ -243,9 +244,10 @@ class Simulation(Computation):
 INITIAL_SYSTEM = PropertyTypeAssignment(
     code="INITIAL_SYSTEM",
     data_type="OBJECT",
-    object_code="SIMULATED_SYSTEM",
+    object_code="(ALL)",
     property_label="Initial system",
-    description="Simulated system at the start of the simulation.",
+    description="Simulated system at the start of the simulation. "
+    "Linked objects should be SimulatedSystem subtypes, such as AtomicScaleSystem.",
     mandatory=False,
     section="Simulated Systems",
     iri=["http://purl.obolibrary.org/obo/OBI_0000293"],
@@ -254,10 +256,11 @@ INITIAL_SYSTEM = PropertyTypeAssignment(
 FINAL_SYSTEM = PropertyTypeAssignment(
     code="FINAL_SYSTEM",
     data_type="OBJECT",
-    object_code="SIMULATED_SYSTEM",
+    object_code="(ALL)",
     property_label="Final system",
     description="Simulated system at the end of the simulation, such as the relaxed structure or the last "
-    "configuration of a molecular dynamics run.",
+    "configuration of a molecular dynamics run. "
+    "Linked objects should be SimulatedSystem subtypes, such as AtomicScaleSystem.",
     mandatory=False,
     section="Simulated Systems",
     iri=["http://purl.obolibrary.org/obo/OBI_0000299"],

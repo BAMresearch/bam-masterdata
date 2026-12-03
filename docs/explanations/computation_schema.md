@@ -10,7 +10,7 @@ This page describes how computations are modelled in `datamodel/v1`, how the mod
 | Kind of task | workflow classes `SinglePoint`, `GeometryOptimization`, `MolecularDynamics`, `EquationOfState` | `SINGLE_POINT_CALCULATION`, `GEOMETRY_OPTIMIZATION`, `MOLECULAR_DYNAMICS`, `MONTE_CARLO_SIMULATION`, `NUDGED_ELASTIC_BAND`, `EQUATION_OF_STATE_FIT` | Monte Carlo simulation (PMD_0000862); the other subtypes have no IRI |
 | Physics | `ModelMethod` (`DFT`, force fields, `contributions`) | `DFT_METHOD` under `ELECTRONIC_STRUCTURE_METHOD`, and `INTERATOMIC_POTENTIAL_METHOD`, under `COMPUTATIONAL_METHOD` | simulation method specification (PMD_0000931) on the base type; subtypes have no IRI |
 | Numerics | `numerical_settings` (`KMesh`, `Smearing`, `SelfConsistency`, `Pseudopotential`) and the workflow `method` | `ParameterSet` subtypes | part of the plan specification |
-| Structure | `ModelSystem` | `SIMULATED_SYSTEM` | information content entity (IAO_0000030); CMSO computational sample |
+| Structure | `ModelSystem` | `ATOMIC_SCALE_SYSTEM` | CMSO atomic scale sample, a subclass of computational sample |
 | Material it models | (not modelled) | `REPRESENTED_MATERIAL` on `SIMULATED_SYSTEM` | is about (IAO_0000136); CMSO `hasMaterial` |
 | Results | workflow `results`, `Outputs` | `*_RESULTS` types under `CALCULATION_DATUM` | calculation datum (PMD_0025035) |
 | System the results describe | `Outputs.model_system_ref` | `DESCRIBED_SYSTEM` | is about (IAO_0000136) |
@@ -22,9 +22,11 @@ The hierarchy is `Method` > `ComputationalMethod` > `ElectronicStructureMethod` 
 
 The object type records the kind of method. `METHOD_TYPE` was removed because it would repeat that information and could contradict the object type. In openBIS an OBJECT property accepts only the exact type it names, so the `COMPUTATIONAL_METHOD` link on `Computation` uses `object_code="(ALL)"` to allow the subtypes. Linked objects should be `ComputationalMethod` subtypes, but openBIS then does not check the type of the linked object.
 
-### ModelSystem and SimulatedSystem
+### ModelSystem, SimulatedSystem and AtomicScaleSystem
 
-| nomad-simulations `ModelSystem` | v1 `SIMULATED_SYSTEM` |
+`SimulatedSystem` is the general parent for models of materials at any length scale, following CMSO's `ComputationalSample`. Its only own property is `REPRESENTED_MATERIAL`. `AtomicScaleSystem` is its atomic-scale subtype, following CMSO's `AtomicScaleSample`, and holds the particle, chemical formula, cell and symmetry properties. nomad-simulations' `ModelSystem` maps to `AtomicScaleSystem`. Systems at other length scales can be added later as further subtypes by the people who need them.
+
+| nomad-simulations `ModelSystem` | v1 `ATOMIC_SCALE_SYSTEM` |
 |-|-|
 | `type` | `SYSTEM_TYPE` |
 | `dimensionality` | `DIMENSIONALITY` |
@@ -35,18 +37,18 @@ The object type records the kind of method. `METHOD_TYPE` was removed because it
 | `symmetry` (`GlobalCrystalSymmetry`) | the properties in the section "Symmetry Details" |
 | `lattice_type` `r - trigonal` | `LATTICE_TYPE` = `HEXAGONAL` with `LATTICE_CENTERING` = `RHOMBOHEDRAL` |
 | `positions`, `velocities`, `particle_states`, `sub_systems`, `representations` | not properties: the structure is attached as a file to the object |
-| `is_representative`, `time_step`, `branch_label`, `branch_depth` | not needed: each SimulatedSystem object is one system, and its role in a run is given by the link that points to it |
+| `is_representative`, `time_step`, `branch_label`, `branch_depth` | not needed: each AtomicScaleSystem object is one system, and its role in a run is given by the link that points to it |
 
 ## How objects are linked
 
 | Link | From | To | Meaning | PMDco relation |
 |-|-|-|-|-|
 | openBIS parents | a computation | earlier computations | the computations whose outputs this computation used | process chain |
-| `INITIAL_SYSTEM` | simulation | `SIMULATED_SYSTEM` | system at the start | has specified input (OBI_0000293) |
-| `FINAL_SYSTEM` | simulation | `SIMULATED_SYSTEM` | system at the end | has specified output (OBI_0000299) |
-| `SIMULATED_SYSTEM` | simulation | `SIMULATED_SYSTEM` | all systems involved | (none) |
+| `INITIAL_SYSTEM` | simulation | `SimulatedSystem` subtypes, such as `ATOMIC_SCALE_SYSTEM` (unrestricted link) | system at the start | has specified input (OBI_0000293) |
+| `FINAL_SYSTEM` | simulation | `SimulatedSystem` subtypes, such as `ATOMIC_SCALE_SYSTEM` (unrestricted link) | system at the end | has specified output (OBI_0000299) |
+| `SIMULATED_SYSTEM` | simulation | `SimulatedSystem` subtypes, such as `ATOMIC_SCALE_SYSTEM` (unrestricted link) | all systems involved | (none) |
 | `*_RESULTS` | computation | its results type | the results of this computation | has specified output (OBI_0000299) |
-| `DESCRIBED_SYSTEM` | results | `SIMULATED_SYSTEM` | the system the results are about | is about (IAO_0000136) |
+| `DESCRIBED_SYSTEM` | results | `SimulatedSystem` subtypes, such as `ATOMIC_SCALE_SYSTEM` (unrestricted link) | the system the results are about | is about (IAO_0000136) |
 | `REPRESENTED_MATERIAL` | `SIMULATED_SYSTEM` | `MATERIAL` or `SAMPLE` (unrestricted) | the material the system is a model of | is about (IAO_0000136) |
 | `EXECUTED_ON` | computation | `HPC` | the cluster the computation ran on | has participant (RO_0000057) |
 | `COMPUTATIONAL_METHOD` | computation | `ELECTRONIC_STRUCTURE_METHOD` and its subtypes such as `DFT_METHOD`, or `INTERATOMIC_POTENTIAL_METHOD` (unrestricted link) | the physical model used; openBIS does not check the linked object type | (no single relation: the process realizes a plan that the specification describes; left to an exporter) |
@@ -54,6 +56,7 @@ The object type records the kind of method. `METHOD_TYPE` was removed because it
 
 Rules:
 
+- `SIMULATED_SYSTEM`, `INITIAL_SYSTEM`, `FINAL_SYSTEM` and `DESCRIBED_SYSTEM` use `object_code="(ALL)"`, like `COMPUTATIONAL_METHOD`, so openBIS does not check the type of the linked object. Linked objects should be `SimulatedSystem` subtypes, such as `AtomicScaleSystem`.
 - When a simulation continues from another, its `INITIAL_SYSTEM` is the same SimulatedSystem object as the previous run's `FINAL_SYSTEM`, not a copy, and the previous run is its openBIS parent.
 - Parents are used for data dependency instead of a typed property because the upstream computations are of several types, and a typed OBJECT property accepts only one exact type.
 - The physical model of an upstream calculation is not copied to an analysis. It is reached through the parents.
@@ -172,7 +175,7 @@ Each rule gives the v0 source, the v1 target, the condition, and what to do when
 
 **R11. Final energies.** `ATOM_FIN_TOT_ENG_IN_EV:v0` and `ATOM_FIN_POT_ENG_IN_EV:v0` were shared by the VASP and LAMMPS job types. For LAMMPS, the potential energy is `FINAL_POTENTIAL_ENERGY` for every calculation type, and the total energy is `FINAL_TOTAL_ENERGY` of `MOLECULAR_DYNAMICS_RESULTS`. For VASP, pyiron (`vasp/base.py`, `_vasp_generic_energy_free_affected`) checks HDF version 0.1.0 (also assumed when the version is absent) for a mismatch between `output/generic/energy_pot` and the final SCF free energies. Check the HDF version, the stored energy fields, and the raw OUTCAR per job before choosing the v1 energy property.
 
-**R12. Final volume and periodicity.** `ATOM_FIN_VOL_IN_A3:v0` becomes `CELL_VOLUME` of the SimulatedSystem referenced by `FINAL_SYSTEM`. `PERIODIC_BOUNDARY_X/Y/Z:v0` become `PERIODIC_A/B/C` of the SimulatedSystem. x/y/z and a/b/c only coincide for orthogonal cells aligned with the axes, so check the cell first.
+**R12. Final volume and periodicity.** `ATOM_FIN_VOL_IN_A3:v0` becomes `CELL_VOLUME` of the AtomicScaleSystem referenced by `FINAL_SYSTEM`. `PERIODIC_BOUNDARY_X/Y/Z:v0` become `PERIODIC_A/B/C` of the AtomicScaleSystem. x/y/z and a/b/c only coincide for orthogonal cells aligned with the axes, so check the cell first.
 
 **R13. Cell vectors.** `SIM_CELL_VECTORS:v0` stores text. Parse a numeric 3x3 matrix and check the row ordering and units before writing `LATTICE_VECTORS`.
 

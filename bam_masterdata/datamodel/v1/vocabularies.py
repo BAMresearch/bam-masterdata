@@ -836,7 +836,7 @@ class PseudizationScheme(VocabularyType):
 class SystemType(VocabularyType):
     defs = VocabularyTypeDef(
         code="SYSTEM_TYPE",
-        description="Physical kind of a simulated system, independent of the boundary conditions used in the "
+        description="Physical kind of an atomic-scale simulated system, independent of the boundary conditions used in the "
         "calculation",
     )
 

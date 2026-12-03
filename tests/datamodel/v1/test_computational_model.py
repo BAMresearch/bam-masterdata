@@ -7,6 +7,8 @@ from bam_masterdata.checker.schema_validator import get_object_types
 from bam_masterdata.datamodel import v1
 from bam_masterdata.datamodel.v1 import vocabularies
 from bam_masterdata.datamodel.v1.activities import (
+    FINAL_SYSTEM,
+    INITIAL_SYSTEM,
     Computation,
     EquationOfStateFit,
     GeometryOptimization,
@@ -26,6 +28,7 @@ from bam_masterdata.datamodel.v1.entities import (
     Method,
     MolecularDynamicsParameters,
     ParameterSet,
+    SimulatedSystem,
 )
 
 RESULT_SECTIONS = {"Results", "Electronic Structure Results"}
@@ -64,6 +67,7 @@ ALLOWED_NEW_IRIS = {
     "http://purl.obolibrary.org/obo/OBI_0000299",
     "http://purl.obolibrary.org/obo/RO_0000057",
     "http://purls.helmholtz-metadaten.de/cmso/ComputationalSample",
+    "http://purls.helmholtz-metadaten.de/cmso/AtomicScaleSample",
 }
 # IRIs that were already in datamodel/v1 on dev and are inherited by the computation types.
 PREEXISTING_IRIS = {
@@ -86,9 +90,14 @@ COMPUTATION_MODULES = (
 
 def _computation_types():
     """Object types of the computation schema: computations and the entities they use."""
-    used = (Computation, ComputationalMethod, ParameterSet, CalculationDatum)
+    used = (
+        Computation,
+        ComputationalMethod,
+        ParameterSet,
+        CalculationDatum,
+        SimulatedSystem,
+    )
     names = {
-        "SIMULATED_SYSTEM",
         "HPC",
         "DATA_ITEM",
         "MEASUREMENT_DATUM",
@@ -116,7 +125,21 @@ def test_activities_link_to_one_results_type(activity, property_name):
 def test_results_types_describe_a_simulated_system():
     for cls in CalculationDatum.__subclasses__():
         prop = cls()._property_metadata["described_system"]
-        assert prop.object_code == "SIMULATED_SYSTEM"
+        assert prop.object_code == "(ALL)"
+
+
+@pytest.mark.parametrize(
+    "prop",
+    [
+        Simulation.simulated_system,
+        INITIAL_SYSTEM,
+        FINAL_SYSTEM,
+        CalculationDatum.described_system,
+    ],
+    ids=lambda prop: prop.code,
+)
+def test_system_links_allow_simulated_system_subtypes(prop):
+    assert prop.object_code == "(ALL)"
 
 
 def test_results_types_hold_only_results():

@@ -18,6 +18,7 @@
 # │   │       │   └── DFTMethod
 # │   │       └── InteratomicPotentialMethod
 # │   ├── SimulatedSystem
+# │   │   └── AtomicScaleSystem
 # │   └── DataItem
 # │       ├── CalculationDatum
 # │       │   ├── SinglePointResults
@@ -1193,15 +1194,37 @@ class InteratomicPotential(ParameterSet):
     )
 
 
-# Particle positions, velocities, species, and sub-systems are not properties: they are attached as a structure
-# file to the SimulatedSystem object.
 class SimulatedSystem(Context):
     defs = ObjectTypeDef(
         code="SIMULATED_SYSTEM",
         description="A SimulatedSystem is a context that specifies the model of a material used in or produced by a "
-        "computation: a set of particles, such as atoms, with their positions, cell, and periodicity.",
+        "computation, at any length scale. Its subtypes hold the properties of each kind of system.",
         generated_code_prefix="SIM_SYS",
         iri=["http://purls.helmholtz-metadaten.de/cmso/ComputationalSample"],
+    )
+
+    represented_material = PropertyTypeAssignment(
+        code="REPRESENTED_MATERIAL",
+        data_type="OBJECT",
+        object_code=None,
+        property_label="Represented material",
+        description="Material or sample that this simulated system is a model of.",
+        mandatory=False,
+        section="System Details",
+        multivalued=True,
+        iri=["http://purl.obolibrary.org/obo/IAO_0000136"],
+    )
+
+
+# Particle positions, velocities, species, and sub-systems are not properties: they are attached as a structure
+# file to the AtomicScaleSystem object.
+class AtomicScaleSystem(SimulatedSystem):
+    defs = ObjectTypeDef(
+        code="ATOMIC_SCALE_SYSTEM",
+        description="An AtomicScaleSystem is a simulated system at the atomic length scale: a set of particles, "
+        "such as atoms, with their positions, cell, and periodicity.",
+        generated_code_prefix="AT_SC_SYS",
+        iri=["http://purls.helmholtz-metadaten.de/cmso/AtomicScaleSample"],
         prev_versions=[
             "MAT_SIM_STRUCTURE:v0",
             "MAT_SIM_STRUCTURE.CRYSTAL:v0",
@@ -1228,18 +1251,6 @@ class SimulatedSystem(Context):
         description="Long-range order of the atomic arrangement, as asserted by the author. Not applicable to atoms and molecules.",
         mandatory=False,
         section="System Details",
-    )
-
-    represented_material = PropertyTypeAssignment(
-        code="REPRESENTED_MATERIAL",
-        data_type="OBJECT",
-        object_code=None,
-        property_label="Represented material",
-        description="Material or sample that this simulated system is a model of.",
-        mandatory=False,
-        section="System Details",
-        multivalued=True,
-        iri=["http://purl.obolibrary.org/obo/IAO_0000136"],
     )
 
     n_particles = PropertyTypeAssignment(
@@ -2368,9 +2379,10 @@ class CalculationDatum(DataItem):
     described_system = PropertyTypeAssignment(
         code="DESCRIBED_SYSTEM",
         data_type="OBJECT",
-        object_code="SIMULATED_SYSTEM",
+        object_code="(ALL)",
         property_label="Described system",
-        description="Simulated system whose properties these results describe.",
+        description="Simulated system whose properties these results describe. "
+        "Linked objects should be SimulatedSystem subtypes, such as AtomicScaleSystem.",
         mandatory=False,
         section="Results",
         iri=["http://purl.obolibrary.org/obo/IAO_0000136"],
