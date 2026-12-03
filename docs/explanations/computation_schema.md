@@ -29,7 +29,7 @@ The object type records the kind of method. `METHOD_TYPE` was removed because it
 | nomad-simulations `ModelSystem` | v1 `ATOMIC_SCALE_SYSTEM` |
 |-|-|
 | `type` | `SYSTEM_TYPE` |
-| `dimensionality` | `DIMENSIONALITY` |
+| `dimensionality` | not needed: it follows from `SYSTEM_TYPE` |
 | `n_particles` | `N_PARTICLES` |
 | `total_charge`, `total_spin_multiplicity` | `TOTAL_CHARGE`, `TOTAL_SPIN_MULTIPLICITY` |
 | `chemical_formula` (descriptive, reduced, iupac, hill, anonymous) | `CHEMICAL_FORMULA_*` |

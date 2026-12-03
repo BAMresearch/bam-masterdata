@@ -52,7 +52,8 @@ class Computation(Activity):
         data_type="OBJECT",
         object_code="(ALL)",
         property_label="Computational method",
-        description="Computational methods that specify the model solved in the computation.",
+        description="Computational methods that specify the model solved in the computation. Linked objects should "
+        "be ComputationalMethod subtypes, such as DFTMethod or InteratomicPotentialMethod.",
         mandatory=False,
         section="Computation Details",
         multivalued=True,
