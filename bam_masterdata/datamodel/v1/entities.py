@@ -1153,17 +1153,6 @@ class InteratomicPotential(ParameterSet):
         prev_versions=["ATOM_POTENTIAL_STYLE:v0"],
     )
 
-    is_general_purpose_model = PropertyTypeAssignment(
-        code="IS_GENERAL_PURPOSE_MODEL",
-        data_type="BOOLEAN",
-        property_label="General-purpose model",
-        description="Whether the potential is a machine-learned model trained to cover most of "
-        "the periodic table, such as a foundation model. Only applies to machine-learned "
-        "potentials.",
-        mandatory=False,
-        section="Interatomic Potential Details",
-    )
-
     kim_id = PropertyTypeAssignment(
         code="KIM_ID",
         data_type="VARCHAR",

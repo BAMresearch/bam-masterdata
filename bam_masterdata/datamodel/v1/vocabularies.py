@@ -741,32 +741,15 @@ class InteratomicPotentialType(VocabularyType):
     mlip = VocabularyTerm(
         code="MLIP",
         label="Machine-learned potential",
-        description="Machine-learned interatomic potential fitted to reference calculations",
-        prev_versions=["POT_STYLE_MLIP:v0", "POT_STYLE_UMLIP:v0"],
+        description="Machine-learned interatomic potential fitted to a specific system",
+        prev_versions=["POT_STYLE_MLIP:v0"],
     )
 
-    tersoff = VocabularyTerm(
-        code="TERSOFF",
-        label="Tersoff",
-        description="Tersoff bond-order potential",
-    )
-
-    reaxff = VocabularyTerm(
-        code="REAXFF",
-        label="ReaxFF",
-        description="Reactive bond-order force field in which bonds can form and break during the simulation",
-    )
-
-    buckingham = VocabularyTerm(
-        code="BUCKINGHAM",
-        label="Buckingham",
-        description="Buckingham exp-6 pair potential, often combined with Coulomb terms for ionic solids",
-    )
-
-    morse = VocabularyTerm(
-        code="MORSE",
-        label="Morse",
-        description="Morse pair potential",
+    universal_mlip = VocabularyTerm(
+        code="UNIVERSAL_MLIP",
+        label="Universal machine-learned potential",
+        description="Machine-learned interatomic potential trained across the periodic table",
+        prev_versions=["POT_STYLE_UMLIP:v0"],
     )
 
 
