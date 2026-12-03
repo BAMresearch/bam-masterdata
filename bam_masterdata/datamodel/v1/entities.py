@@ -1230,15 +1230,6 @@ class SimulatedSystem(Context):
         section="System Details",
     )
 
-    dimensionality = PropertyTypeAssignment(
-        code="DIMENSIONALITY",
-        data_type="INTEGER",
-        property_label="Dimensionality",
-        description="Number of directions in which the system is extended: 0, 1, 2, or 3.",
-        mandatory=False,
-        section="System Details",
-    )
-
     represented_material = PropertyTypeAssignment(
         code="REPRESENTED_MATERIAL",
         data_type="OBJECT",
