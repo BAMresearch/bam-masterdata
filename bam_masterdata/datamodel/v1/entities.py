@@ -1327,7 +1327,6 @@ class AtomicScaleSystem(SimulatedSystem):
         section="Chemical Formula",
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R13.
     lattice_vectors = PropertyTypeAssignment(
         code="LATTICE_VECTORS",
         data_type="JSON",
@@ -1451,7 +1450,6 @@ class AtomicScaleSystem(SimulatedSystem):
         section="Symmetry Details",
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R14.
     space_group_symbol = PropertyTypeAssignment(
         code="SPACE_GROUP_SYMBOL",
         data_type="VARCHAR",
@@ -1857,7 +1855,6 @@ class ElectronicStructureParameters(ParameterSet):
         prev_versions=["ATOM_E_CUTOFF_IN_EV:v0"],
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R2.
     kpoint_mesh_type = PropertyTypeAssignment(
         code="KPOINT_MESH_TYPE",
         data_type="CONTROLLEDVOCABULARY",
@@ -1870,7 +1867,6 @@ class ElectronicStructureParameters(ParameterSet):
         iri=["https://purls.helmholtz-metadaten.de/asmo/KPointMesh"],
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R3.
     kpoint_mesh_b1 = PropertyTypeAssignment(
         code="KPOINT_MESH_B1",
         data_type="INTEGER",
@@ -1880,7 +1876,6 @@ class ElectronicStructureParameters(ParameterSet):
         section="Brillouin Zone Sampling",
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R3.
     kpoint_mesh_b2 = PropertyTypeAssignment(
         code="KPOINT_MESH_B2",
         data_type="INTEGER",
@@ -1890,7 +1885,6 @@ class ElectronicStructureParameters(ParameterSet):
         section="Brillouin Zone Sampling",
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R3.
     kpoint_mesh_b3 = PropertyTypeAssignment(
         code="KPOINT_MESH_B3",
         data_type="INTEGER",
@@ -2025,7 +2019,6 @@ class GeometryOptimizationParameters(ParameterSet):
         generated_code_prefix="GEO_OPT_PARAM",
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R16.
     relaxation_degrees_of_freedom = PropertyTypeAssignment(
         code="RELAXATION_DEGREES_OF_FREEDOM",
         data_type="CONTROLLEDVOCABULARY",
@@ -2050,7 +2043,6 @@ class GeometryOptimizationParameters(ParameterSet):
         prev_versions=["ATOM_IONIC_MIN_ALGO:v0"],
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R4.
     force_convergence = PropertyTypeAssignment(
         code="FORCE_CONVERGENCE",
         data_type="REAL",
@@ -2073,7 +2065,6 @@ class GeometryOptimizationParameters(ParameterSet):
         section="Convergence",
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R5.
     ionic_energy_convergence = PropertyTypeAssignment(
         code="IONIC_ENERGY_CONVERGENCE",
         data_type="REAL",
@@ -2129,7 +2120,6 @@ class MolecularDynamicsParameters(ParameterSet):
         prev_versions=["ATOM_MD_ENSEMBLE:v0"],
     )
 
-    # Migration of the MD targets: see docs/explanations/computation_schema.md, rule R6.
     velocity_initialization_temperature = PropertyTypeAssignment(
         code="VELOCITY_INITIALIZATION_TEMPERATURE",
         data_type="REAL",
@@ -2293,7 +2283,6 @@ class EquationOfStateFitParameters(ParameterSet):
         prev_versions=["MURN_EQN_OF_STATE:v0"],
     )
 
-    # Migration: see docs/explanations/computation_schema.md, rule R15.
     equation_of_state_order = PropertyTypeAssignment(
         code="EQUATION_OF_STATE_ORDER",
         data_type="INTEGER",
@@ -2401,7 +2390,6 @@ MAX_FORCE_NORM = PropertyTypeAssignment(
     section="Results",
 )
 
-# Migration: see docs/explanations/computation_schema.md, rule R8.
 MAX_FORCE_COMPONENT = PropertyTypeAssignment(
     code="MAX_FORCE_COMPONENT",
     data_type="REAL",
@@ -2437,7 +2425,6 @@ FINAL_PRESSURE = PropertyTypeAssignment(
     prev_versions=["ATOM_FIN_PRESS_IN_GPA:v0"],
 )
 
-# Migration of the v0 final energies: see docs/explanations/computation_schema.md, rule R11.
 FINAL_POTENTIAL_ENERGY = PropertyTypeAssignment(
     code="FINAL_POTENTIAL_ENERGY",
     data_type="REAL",
@@ -2511,7 +2498,6 @@ FERMI_ENERGY = PropertyTypeAssignment(
     section="Electronic Structure Results",
 )
 
-# Migration: see docs/explanations/computation_schema.md, rule R10.
 TOTAL_MAGNETIC_MOMENT = PropertyTypeAssignment(
     code="TOTAL_MAGNETIC_MOMENT",
     data_type="REAL",

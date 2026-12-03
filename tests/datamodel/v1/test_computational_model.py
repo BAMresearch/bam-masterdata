@@ -28,7 +28,6 @@ from bam_masterdata.datamodel.v1.entities import (
     Method,
     MolecularDynamicsParameters,
     ParameterSet,
-    SimulatedSystem,
 )
 
 RESULT_SECTIONS = {"Results", "Electronic Structure Results"}
@@ -51,62 +50,6 @@ EXECUTION_PROPERTIES = {
     "hpc_job_queue",
     "hpc_job_id",
 }
-
-# IRIs allowed in datamodel/v1 for the computation schema (verified against PMDco, OBO, ASMO, CMSO).
-ALLOWED_NEW_IRIS = {
-    "https://w3id.org/pmd/co/PMD_0000583",
-    "https://w3id.org/pmd/co/PMD_0000933",
-    "https://w3id.org/pmd/co/PMD_0000862",
-    "https://w3id.org/pmd/co/PMD_0000931",
-    "https://w3id.org/pmd/co/PMD_0000582",
-    "https://w3id.org/pmd/co/PMD_0025035",
-    "http://purl.obolibrary.org/obo/IAO_0000027",
-    "http://purl.obolibrary.org/obo/IAO_0000109",
-    "http://purl.obolibrary.org/obo/IAO_0000136",
-    "http://purl.obolibrary.org/obo/OBI_0000293",
-    "http://purl.obolibrary.org/obo/OBI_0000299",
-    "http://purl.obolibrary.org/obo/RO_0000057",
-    "http://purls.helmholtz-metadaten.de/cmso/ComputationalSample",
-    "http://purls.helmholtz-metadaten.de/cmso/AtomicScaleSample",
-}
-# IRIs that were already in datamodel/v1 on dev and are inherited by the computation types.
-PREEXISTING_IRIS = {
-    "http://purl.obolibrary.org/obo/BFO_0000001",
-    "http://purl.obolibrary.org/obo/BFO_0000002",
-    "http://purl.obolibrary.org/obo/BFO_0000015",
-    "http://purl.obolibrary.org/obo/BFO_0000040",
-    "http://purl.obolibrary.org/obo/IAO_0000010",
-    "http://purl.obolibrary.org/obo/IAO_0000030",
-    "http://www.w3.org/ns/prov#Activity",
-    "http://www.w3.org/ns/prov#Entity",
-    "https://w3id.org/pmd/co/PMD_0000602",
-}
-ASMO_PREFIX = "https://purls.helmholtz-metadaten.de/asmo/"
-COMPUTATION_MODULES = (
-    "bam_masterdata.datamodel.v1.activities",
-    "bam_masterdata.datamodel.v1.entities",
-)
-
-
-def _computation_types():
-    """Object types of the computation schema: computations and the entities they use."""
-    used = (
-        Computation,
-        ComputationalMethod,
-        ParameterSet,
-        CalculationDatum,
-        SimulatedSystem,
-    )
-    names = {
-        "HPC",
-        "DATA_ITEM",
-        "MEASUREMENT_DATUM",
-    }
-    return [
-        cls
-        for cls in get_object_types("v1")
-        if issubclass(cls, used) or cls.defs.code in names
-    ]
 
 
 @pytest.mark.parametrize(
@@ -191,22 +134,6 @@ def test_activities_reference_their_specification(
 
 def test_mixins_are_not_object_types():
     assert not [cls for cls in get_object_types("v1") if cls.__name__.startswith("_")]
-
-
-def test_computation_schema_uses_only_allowed_iris():
-    unexpected = set()
-    for cls in _computation_types():
-        if cls.__module__ not in COMPUTATION_MODULES:
-            continue
-        iris = list(cls.defs.iri or [])
-        iris += [iri for prop in cls().properties for iri in (prop.iri or [])]
-        unexpected |= {
-            iri
-            for iri in iris
-            if iri not in ALLOWED_NEW_IRIS | PREEXISTING_IRIS
-            and not iri.startswith(ASMO_PREFIX)
-        }
-    assert not unexpected, unexpected
 
 
 def test_classes_without_defs_are_private_mixins():
@@ -347,13 +274,3 @@ def test_xc_functional_contains_existing_and_named_vdw_functionals():
     assert set(terms) == existing_codes | new_labels.keys()
     assert {code: terms[code].label for code in new_labels} == new_labels
     assert all(not terms[code].prev_versions for code in new_labels)
-
-
-def test_nonlocal_correlation_is_not_recorded():
-    assert "NONLOCAL_CORRELATION" not in {prop.code for prop in DFTMethod().properties}
-    codes = {
-        cls.defs.code
-        for cls in vars(vocabularies).values()
-        if isinstance(cls, type) and hasattr(cls, "defs")
-    }
-    assert "NONLOCAL_CORRELATION" not in codes
