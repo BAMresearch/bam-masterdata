@@ -100,8 +100,17 @@ class Software(Context):
         prev_versions=["SOURCE_LINK:v0"],
     )
 
+    software_name = PropertyTypeAssignment(
+        code="SOFTWARE_NAME",
+        data_type="VARCHAR",
+        property_label="Software name",
+        description="Name of the program without its version, such as VASP or LAMMPS.",
+        mandatory=False,
+        section="Software Details",
+        prev_versions=["SOFTWARE_NAME:v0"],
+    )
+
     # Properties from v0 that need to be migrated to v1 (from SOFTWARE_CODE:v0):
-    # SOFTWARE_NAME
     # REFERENCE
 
 
