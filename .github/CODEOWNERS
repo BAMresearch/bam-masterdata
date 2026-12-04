@@ -13,3 +13,6 @@
 /bam_masterdata/datamodel/v0/building_materials/ @DSSt-BM
 /bam_masterdata/datamodel/v0/ellipsometry/ @AndreasHertwig
 /bam_masterdata/datamodel/v0/tensile_test/ @MarkusSchilling
+
+# v1 datamodels
+/bam_masterdata/datamodel/v0/welding/ @CagtayFabry
