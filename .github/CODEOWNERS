@@ -15,4 +15,4 @@
 /bam_masterdata/datamodel/v0/tensile_test/ @MarkusSchilling
 
 # v1 datamodels
-/bam_masterdata/datamodel/v0/welding/ @CagtayFabry
+/bam_masterdata/datamodel/v1/welding/ @CagtayFabry
