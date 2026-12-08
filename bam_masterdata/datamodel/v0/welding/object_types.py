@@ -191,7 +191,8 @@ class GmawWeldingPowerSource(WeldingEquipment):
     welding_arc_current_min = PropertyTypeAssignment(
         code="WELDING.ARC_CURRENT_MIN",
         data_type="REAL",
-        property_label="Arc current minimum [A]",
+        property_label="Arc current minimum",
+        units="A",
         description="""Minimum arc current//Minimaler Schweißstrom""",
         mandatory=False,
         section="Power Source Information",
@@ -200,7 +201,8 @@ class GmawWeldingPowerSource(WeldingEquipment):
     welding_arc_current_max = PropertyTypeAssignment(
         code="WELDING.ARC_CURRENT_MAX",
         data_type="REAL",
-        property_label="Arc current maximum [A]",
+        property_label="Arc current maximum",
+        units="A",
         description="""Maximum arc current//Maximaler Schweißstrom""",
         mandatory=False,
         section="Power Source Information",
@@ -209,7 +211,8 @@ class GmawWeldingPowerSource(WeldingEquipment):
     welding_arc_current_continuous = PropertyTypeAssignment(
         code="WELDING.ARC_CURRENT_CONTINUOUS",
         data_type="REAL",
-        property_label="Maximum continuous arc current [A]",
+        property_label="Maximum continuous arc current",
+        units="A",
         description="""Maximum continuous arc current at 100% duty cycle//Maximaler Schweißstrom bei 100% Einschaltdauer""",
         mandatory=False,
         section="Power Source Information",
@@ -254,7 +257,8 @@ class Positioner(WeldingEquipment):
     positioner_payload_max = PropertyTypeAssignment(
         code="POSITIONER_PAYLOAD_MAX",
         data_type="REAL",
-        property_label="Maximum payload [kg]",
+        property_label="Maximum payload",
+        units="kg",
         description="""The maximum payload to be handled by the positioner//Maximal zulässige Traglast""",
         mandatory=False,
         section="Positioner Information",
@@ -316,7 +320,8 @@ class Robot(WeldingEquipment):
     robot_payload_max = PropertyTypeAssignment(
         code="ROBOT_PAYLOAD_MAX",
         data_type="INTEGER",
-        property_label="Robot maximum payload [kg]",
+        property_label="Robot maximum payload",
+        units="kg",
         description="""The maximum allowable payload of the robot//Die maximal zulässig Traglast des Roboters""",
         mandatory=False,
         section="Robot Information",
@@ -325,7 +330,8 @@ class Robot(WeldingEquipment):
     robot_working_range = PropertyTypeAssignment(
         code="ROBOT_WORKING_RANGE",
         data_type="REAL",
-        property_label="Maximum working range [mm]",
+        property_label="Maximum working range",
+        units="mm",
         description="""The maximum specified working range of the robot (in mm)//Größe des maximal angegegebenen Arbeitsbereiches (in mm)""",
         mandatory=False,
         section="Robot Information",
@@ -427,7 +433,8 @@ class GmawBase(Weldment):
     experimental_step_weldment_workpiece_thickness = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.WORKPIECE_THICKNESS",
         data_type="REAL",
-        property_label="Thickness of the workpiece [mm]",
+        property_label="Thickness of the workpiece",
+        units="mm",
         description="""Workpiece thickness//Bauteildicke""",
         mandatory=False,
         section="Workpiece Parameters",
@@ -445,7 +452,8 @@ class GmawBase(Weldment):
     experimental_step_weldment_weld_travel_speed = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.WELD_TRAVEL_SPEED",
         data_type="REAL",
-        property_label="Welding travel speed [cm/min]",
+        property_label="Welding travel speed",
+        units="cm/min",
         description="""Welding travel speed//Schweißgeschwindigkeit""",
         mandatory=False,
         section="Welding Parameters",
@@ -454,7 +462,8 @@ class GmawBase(Weldment):
     experimental_step_weldment_shielding_gas_flow = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.SHIELDING_GAS_FLOW",
         data_type="REAL",
-        property_label="Shielding gas flowrate [l/min]",
+        property_label="Shielding gas flowrate",
+        units="l/min",
         description="""Shielding gas flowrate//Schutzgasflussgeschwindigkeit""",
         mandatory=False,
         section="Welding Parameters",
@@ -472,7 +481,8 @@ class GmawBase(Weldment):
     experimental_step_weldment_arc_voltage = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.ARC_VOLTAGE",
         data_type="REAL",
-        property_label="Arc voltage [V]",
+        property_label="Arc voltage",
+        units="V",
         description="""Welding arc voltage//Lichtbogenspannung""",
         mandatory=False,
         section="Arc Welding Parameters",
@@ -481,7 +491,8 @@ class GmawBase(Weldment):
     experimental_step_weldment_arc_current = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.ARC_CURRENT",
         data_type="REAL",
-        property_label="Arc current [A]",
+        property_label="Arc current",
+        units="A",
         description="""Welding arc current//Schweißstrom""",
         mandatory=False,
         section="Arc Welding Parameters",
@@ -490,7 +501,8 @@ class GmawBase(Weldment):
     experimental_step_weldment_wire_stickout_length = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.WIRE_STICKOUT_LENGTH",
         data_type="REAL",
-        property_label="Wire stickout [mm]",
+        property_label="Wire stickout",
+        units="mm",
         description="""Length of the wire stickout//Stickoutlänge des Schweißdrahtes""",
         mandatory=False,
         section="Arc Welding Parameters",
@@ -499,7 +511,8 @@ class GmawBase(Weldment):
     experimental_step_weldment_wire_feed_rate = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.WIRE_FEED_RATE",
         data_type="REAL",
-        property_label="Wire feed rate [m/min]",
+        property_label="Wire feed rate",
+        units="m/min",
         description="""Welding wire feed rate//Drahtvorschubrate""",
         mandatory=False,
         section="Arc Welding Parameters",
@@ -516,7 +529,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_workpiece_thickness = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.WORKPIECE_THICKNESS",
         data_type="REAL",
-        property_label="Thickness of the workpiece [mm]",
+        property_label="Thickness of the workpiece",
+        units="mm",
         description="""Workpiece thickness//Bauteildicke""",
         mandatory=False,
         section="Workpiece Parameters",
@@ -534,7 +548,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_weld_travel_speed = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.WELD_TRAVEL_SPEED",
         data_type="REAL",
-        property_label="Welding travel speed [cm/min]",
+        property_label="Welding travel speed",
+        units="cm/min",
         description="""Welding travel speed//Schweißgeschwindigkeit""",
         mandatory=False,
         section="Welding Parameters",
@@ -543,7 +558,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_shielding_gas_flow = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.SHIELDING_GAS_FLOW",
         data_type="REAL",
-        property_label="Shielding gas flowrate [l/min]",
+        property_label="Shielding gas flowrate",
+        units="l/min",
         description="""Shielding gas flowrate//Schutzgasflussgeschwindigkeit""",
         mandatory=False,
         section="Welding Parameters",
@@ -552,7 +568,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_laser_wire_offset = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.LASER_WIRE_OFFSET",
         data_type="REAL",
-        property_label="Laser distance to wire [mm]",
+        property_label="Laser distance to wire",
+        units="mm",
         description="""Distance from laser spot to wire feed//Abstand zwischen Laser und Draht""",
         mandatory=False,
         section="Laser Parameters",
@@ -561,7 +578,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_laser_power = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.LASER_POWER",
         data_type="REAL",
-        property_label="Laser power [kW]",
+        property_label="Laser power",
+        units="kW",
         description="""Laser power//Laserleistung""",
         mandatory=False,
         section="Laser Parameters",
@@ -570,7 +588,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_laser_focus = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.LASER_FOCUS",
         data_type="REAL",
-        property_label="Laser focus [mm]",
+        property_label="Laser focus",
+        units="mm",
         description="""Laser focus position//Laser Fokuslage""",
         mandatory=False,
         section="Laser Parameters",
@@ -579,7 +598,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_magnet_capacitance = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.MAGNET_CAPACITANCE",
         data_type="REAL",
-        property_label="Capacitance C [µF]",
+        property_label="Capacitance C",
+        units="µF",
         description="""Capacitance//Kapazität""",
         mandatory=False,
         section="Magnet Parameters",
@@ -588,7 +608,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_magnet_frequency = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.MAGNET_FREQUENCY",
         data_type="REAL",
-        property_label="Frequency F [Hz]",
+        property_label="Frequency F",
+        units="Hz",
         description="""Frequency//Frequenz""",
         mandatory=False,
         section="Magnet Parameters",
@@ -597,7 +618,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_current_transformer = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.CURRENT_TRANSFORMER",
         data_type="REAL",
-        property_label="Current transformer HAS 50-S [mV/A]",
+        property_label="Current transformer HAS 50-S",
+        units="mV/A",
         description="""Current transformer HAS 50-S//Stromwandler HAS 50-S""",
         mandatory=False,
         section="Magnet Parameters",
@@ -606,7 +628,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_magnet_u_1 = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.MAGNET_U_1",
         data_type="REAL",
-        property_label="U_1 [mV]",
+        property_label="U_1",
+        units="mV",
         description="""Magnet U_1 value//Magnet U_1 Wert""",
         mandatory=False,
         section="Magnet Parameters",
@@ -615,7 +638,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_magnet_i_1 = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.MAGNET_I_1",
         data_type="REAL",
-        property_label="I_1 [A]",
+        property_label="I_1",
+        units="A",
         description="""Magnet I_1 value//Magnet I_1 Wert""",
         mandatory=False,
         section="Magnet Parameters",
@@ -633,7 +657,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_arc_voltage = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.ARC_VOLTAGE",
         data_type="REAL",
-        property_label="Arc voltage [V]",
+        property_label="Arc voltage",
+        units="V",
         description="""Welding arc voltage//Lichtbogenspannung""",
         mandatory=False,
         section="Arc Welding Parameters",
@@ -642,7 +667,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_arc_current = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.ARC_CURRENT",
         data_type="REAL",
-        property_label="Arc current [A]",
+        property_label="Arc current",
+        units="A",
         description="""Welding arc current//Schweißstrom""",
         mandatory=False,
         section="Arc Welding Parameters",
@@ -651,7 +677,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_wire_stickout_length = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.WIRE_STICKOUT_LENGTH",
         data_type="REAL",
-        property_label="Wire stickout [mm]",
+        property_label="Wire stickout",
+        units="mm",
         description="""Length of the wire stickout//Stickoutlänge des Schweißdrahtes""",
         mandatory=False,
         section="Arc Welding Parameters",
@@ -660,7 +687,8 @@ class LaserHybridMagnet(Weldment):
     experimental_step_weldment_wire_feed_rate = PropertyTypeAssignment(
         code="EXPERIMENTAL_STEP.WELDMENT.WIRE_FEED_RATE",
         data_type="REAL",
-        property_label="Wire feed rate [m/min]",
+        property_label="Wire feed rate",
+        units="m/min",
         description="""Welding wire feed rate//Drahtvorschubrate""",
         mandatory=False,
         section="Arc Welding Parameters",
@@ -965,7 +993,8 @@ class WireSolid(Welding):
     welding_wire_diameter = PropertyTypeAssignment(
         code="WELDING_WIRE.DIAMETER",
         data_type="REAL",
-        property_label="Diameter [mm]",
+        property_label="Diameter",
+        units="mm",
         description="""Diameter in mm//Durchmesser in mm""",
         mandatory=True,
         section="Wire Information",
@@ -1010,7 +1039,8 @@ class WireSolid(Welding):
     welding_wire_weight = PropertyTypeAssignment(
         code="WELDING_WIRE.WEIGHT",
         data_type="REAL",
-        property_label="Weight [kg]",
+        property_label="Weight",
+        units="kg",
         description="""Weight of the wire package as delivered//Gesamtgewicht des Drahtes bei Lieferung""",
         mandatory=False,
         section="Wire Information",
