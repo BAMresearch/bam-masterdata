@@ -16,3 +16,8 @@
 
 # v1 datamodels
 /bam_masterdata/datamodel/v1/welding/ @CagtayFabry
+/bam_masterdata/datamodel/v1/creep_test/ @MarkusSchilling
+/bam_masterdata/datamodel/v1/mass_spectrometry/ @janlisec @caro-demi @elisabethjohn
+/bam_masterdata/datamodel/v1/building_materials/ @DSSt-BM @sieversjosua 
+/bam_masterdata/datamodel/v1/ellipsometry/ @AndreasHertwig @elisabethjohn 
+/bam_masterdata/datamodel/v1/tensile_test/ @MarkusSchilling
