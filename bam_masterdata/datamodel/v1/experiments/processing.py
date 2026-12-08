@@ -9,14 +9,13 @@
 # │   ├── Debinding
 # │   └── Sintering
 # ├── Welding
-# │   ├── GMAWBase
-# │   ├── LaserHybridMagnet
+# │   ├── ArcWelding
+# │   │   ├── GMAWBase
+# │   │   └── LaserHybridMagnet
 # │   └── LaserMagnet
 # └── RazorbladeNotching
 #
 # END AUTO-GENERATED CLASS HIERARCHY
-
-"""Processing subtypes: experiments that alter the structure, composition or form of a material."""
 
 from bam_masterdata.datamodel.v1.activities import Processing
 from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
@@ -101,6 +100,8 @@ class Welding(Processing):
 
     # Properties shared by all welding subtypes in v0 are defined here once.
 
+    # TODO: describes the workpiece, not the welding; move to a workpiece/sample entity
+    # once it exists.
     workpiece_thickness = PropertyTypeAssignment(
         code="WORKPIECE_THICKNESS",
         data_type="REAL",
@@ -156,16 +157,6 @@ class Welding(Processing):
         ],
     )
 
-    uuid = PropertyTypeAssignment(
-        code="UUID",
-        data_type="VARCHAR",
-        property_label="UUID",
-        description="A Universally Unique IDentifier (UUID/GUID) according to RFC 4122",
-        mandatory=False,
-        section="Identifiers",
-        prev_versions=["UUID:v0"],
-    )
-
     weld_joint_number = PropertyTypeAssignment(
         code="WELD_JOINT_NUMBER",
         data_type="INTEGER",
@@ -218,15 +209,15 @@ class Welding(Processing):
     )
 
 
-class GMAWBase(Welding):
+class ArcWelding(Welding):
     defs = ObjectTypeDef(
-        code="GMAW_BASE",
-        description="A GMAWBase is a welding that uses a simple gas metal arc welding "
-        "(GMAW) setup.",
-        generated_code_prefix="GMAW",
-        prev_versions=["EXPERIMENTAL_STEP.WELDMENT.GMAW_BASE:v0"],
+        code="ARC_WELDING",
+        description="An ArcWelding is a welding that uses an electric arc, alone or combined with "
+        "a laser, to melt the joint.",
+        generated_code_prefix="ARC_WELD",
     )
 
+    # Moved up from GMAWBase and LaserHybridMagnet (same v0 codes in both).
     arc_process = PropertyTypeAssignment(
         code="ARC_PROCESS",
         data_type="VARCHAR",
@@ -282,7 +273,17 @@ class GMAWBase(Welding):
     )
 
 
-class LaserHybridMagnet(Welding):
+class GMAWBase(ArcWelding):
+    defs = ObjectTypeDef(
+        code="GMAW_BASE",
+        description="A GMAWBase is a welding that uses a simple gas metal arc welding "
+        "(GMAW) setup.",
+        generated_code_prefix="GMAW",
+        prev_versions=["EXPERIMENTAL_STEP.WELDMENT.GMAW_BASE:v0"],
+    )
+
+
+class LaserHybridMagnet(ArcWelding):
     defs = ObjectTypeDef(
         code="LASER_HYBRID_MAGNET",
         description="A LaserHybridMagnet is a welding that combines laser beam and arc "
@@ -379,60 +380,6 @@ class LaserHybridMagnet(Welding):
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.MAGNET_I_1:v0"],
     )
 
-    arc_process = PropertyTypeAssignment(
-        code="ARC_PROCESS",
-        data_type="VARCHAR",
-        property_label="Arc welding process",
-        description="Name of the selected arc welding process",
-        mandatory=False,
-        section="Arc Welding Parameters",
-        prev_versions=["EXPERIMENTAL_STEP.WELDMENT.ARC_PROCESS:v0"],
-    )
-
-    arc_voltage = PropertyTypeAssignment(
-        code="ARC_VOLTAGE",
-        data_type="REAL",
-        property_label="Arc voltage",
-        units="V",
-        description="Welding arc voltage",
-        mandatory=False,
-        section="Arc Welding Parameters",
-        prev_versions=["EXPERIMENTAL_STEP.WELDMENT.ARC_VOLTAGE:v0"],
-    )
-
-    arc_current = PropertyTypeAssignment(
-        code="ARC_CURRENT",
-        data_type="REAL",
-        property_label="Arc current",
-        units="A",
-        description="Welding arc current",
-        mandatory=False,
-        section="Arc Welding Parameters",
-        prev_versions=["EXPERIMENTAL_STEP.WELDMENT.ARC_CURRENT:v0"],
-    )
-
-    wire_stickout_length = PropertyTypeAssignment(
-        code="WIRE_STICKOUT_LENGTH",
-        data_type="REAL",
-        property_label="Wire stickout",
-        units="mm",
-        description="Length of the wire stickout",
-        mandatory=False,
-        section="Arc Welding Parameters",
-        prev_versions=["EXPERIMENTAL_STEP.WELDMENT.WIRE_STICKOUT_LENGTH:v0"],
-    )
-
-    wire_feed_rate = PropertyTypeAssignment(
-        code="WIRE_FEED_RATE",
-        data_type="REAL",
-        property_label="Wire feed rate",
-        units="m/min",
-        description="Welding wire feed rate",
-        mandatory=False,
-        section="Arc Welding Parameters",
-        prev_versions=["EXPERIMENTAL_STEP.WELDMENT.WIRE_FEED_RATE:v0"],
-    )
-
 
 class LaserMagnet(Welding):
     defs = ObjectTypeDef(
@@ -443,6 +390,9 @@ class LaserMagnet(Welding):
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.LASER_MAGNET:v0"],
     )
 
+    # TODO: WORKPIECE_MATERIAL, WORKPIECE_MATERIAL_TREATMENTS, WORKPIECE_WIDTH, WORKPIECE_LENGTH
+    # and SURFACE_PREPARATION describe the workpiece, not the welding; move them to a
+    # workpiece/sample entity once it exists.
     workpiece_material = PropertyTypeAssignment(
         code="WORKPIECE_MATERIAL",
         data_type="VARCHAR",

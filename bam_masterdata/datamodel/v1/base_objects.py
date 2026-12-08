@@ -113,6 +113,7 @@ class Activity(Root):
         ],
     )
 
+    # MEASUREMENT_DATE:v0 (SAXS measurements) was a DATE; migrated values get the time 00:00.
     start_date = PropertyTypeAssignment(
         code="START_DATE",
         data_type="TIMESTAMP",
@@ -120,6 +121,7 @@ class Activity(Root):
         description="Date and time when the activity started.",
         mandatory=False,
         section="Activity Details",
+        prev_versions=["MEASUREMENT_DATE:v0"],
     )
 
     end_date = PropertyTypeAssignment(

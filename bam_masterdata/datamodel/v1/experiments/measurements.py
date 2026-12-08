@@ -2,7 +2,9 @@
 #
 # Measurement*
 # ├── MicroscopyFractureSurface
-# ├── VideoRecording
+# ├── ImagingMeasurement
+# │   ├── VideoRecording
+# │   └── ImageSeries
 # ├── ProfileScan
 # ├── LaserDiffPSD
 # ├── MSBatch
@@ -12,9 +14,9 @@
 # ├── SIMS
 # ├── NMR
 # ├── ThermographicMeasurement
-# ├── ImageSeries
-# ├── SEM
-# ├── TEM
+# ├── ElectronMicroscopy
+# │   ├── SEM
+# │   └── TEM
 # ├── XRD
 # │   └── PowderXRD
 # ├── UVVis
@@ -76,33 +78,23 @@ class MicroscopyFractureSurface(Measurement):
     )
 
 
-class VideoRecording(Measurement):
+class ImagingMeasurement(Measurement):
     defs = ObjectTypeDef(
-        code="VIDEO_RECORDING",
-        description="A VideoRecording is a measurement that records a sequence of "
-        "images as a video.",
-        generated_code_prefix="VIDEO_REC",
-        prev_versions=["EXPERIMENTAL_STEP.VIDEO_RECORDING:v0"],
+        code="IMAGING_MEASUREMENT",
+        description="An ImagingMeasurement is a measurement that records one or more images, "
+        "such as still images or video.",
+        generated_code_prefix="IMAGING",
     )
 
-    uuid = PropertyTypeAssignment(
-        code="UUID",
-        data_type="VARCHAR",
-        property_label="UUID",
-        description="A Universally Unique IDentifier (UUID/GUID) according to RFC 4122",
-        mandatory=False,
-        section="Identifiers",
-        prev_versions=["UUID:v0"],
-    )
-
+    # Moved up from ImageSeries and VideoRecording (same v0 codes in both).
     image_horizontal_resolution = PropertyTypeAssignment(
         code="IMAGE_HORIZONTAL_RESOLUTION",
         data_type="INTEGER",
         property_label="Horizontal resolution",
         units="pixels",
-        description="Horizontal resolution of the image [pixel]",
+        description="Horizontal resolution of the images in pixels.",
         mandatory=False,
-        section="Video Information",
+        section="Image Information",
         prev_versions=["IMAGE_HORIZONTAL_RESOLUTION:v0"],
     )
 
@@ -111,10 +103,20 @@ class VideoRecording(Measurement):
         data_type="INTEGER",
         property_label="Vertical resolution",
         units="pixels",
-        description="Vertical resolution of the image [pixel]",
+        description="Vertical resolution of the images in pixels.",
         mandatory=False,
-        section="Video Information",
+        section="Image Information",
         prev_versions=["IMAGE_VERTICAL_RESOLUTION:v0"],
+    )
+
+
+class VideoRecording(ImagingMeasurement):
+    defs = ObjectTypeDef(
+        code="VIDEO_RECORDING",
+        description="A VideoRecording is a measurement that records a sequence of "
+        "images as a video.",
+        generated_code_prefix="VIDEO_REC",
+        prev_versions=["EXPERIMENTAL_STEP.VIDEO_RECORDING:v0"],
     )
 
     video_frame_per_seconds = PropertyTypeAssignment(
@@ -168,16 +170,6 @@ class ProfileScan(Measurement):
         prev_versions=["EXPERIMENTAL_STEP.PROFILE_SCAN:v0"],
     )
 
-    uuid = PropertyTypeAssignment(
-        code="UUID",
-        data_type="VARCHAR",
-        property_label="UUID",
-        description="A Universally Unique IDentifier (UUID/GUID) according to RFC 4122",
-        mandatory=False,
-        section="Identifiers",
-        prev_versions=["UUID:v0"],
-    )
-
     scan_line_count = PropertyTypeAssignment(
         code="SCAN_LINE_COUNT",
         data_type="INTEGER",
@@ -207,16 +199,6 @@ class LaserDiffPSD(Measurement):
         "distribution (PSD) of a sample by laser diffraction.",
         generated_code_prefix="LD_PSD",
         prev_versions=["EXPERIMENTAL_STEP.LASER_DIFF_PSD_MEASUREMENT:v0"],
-    )
-
-    measurement_id = PropertyTypeAssignment(
-        code="MEASUREMENT_ID",
-        data_type="INTEGER",
-        property_label="Measurement ID",
-        description="Div. internal measurement ID",
-        mandatory=False,
-        section="General Information",
-        prev_versions=["MEASUREMENT_ID:v0"],
     )
 
     dispersing_medium = PropertyTypeAssignment(
@@ -341,17 +323,6 @@ class LaserDiffPSD(Measurement):
         mandatory=False,
         section="Results",
         prev_versions=["ABSOLUTE_DEVIATION:v0"],
-    )
-
-    meas_medium_temperature = PropertyTypeAssignment(
-        code="MEAS_MEDIUM_TEMPERATURE",
-        data_type="REAL",
-        property_label="Temperature of dispersing medium",
-        units="celsius",
-        description="Temperature of measurement medium in °C",
-        mandatory=False,
-        section="Results",
-        prev_versions=["MEAS_MEDIUM_TEMPERATURE_IN_CELSIUS:v0"],
     )
 
     d_10 = PropertyTypeAssignment(
@@ -486,16 +457,6 @@ class FTIR(Measurement):
         prev_versions=["EXPERIMENTAL_STEP.FTIR:v0"],
     )
 
-    ftir_instrument = PropertyTypeAssignment(
-        code="FTIR_INSTRUMENT",
-        data_type="VARCHAR",
-        property_label="Instrument",
-        description="FT-IR Instrument",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["FTIR.INSTRUMENT:v0"],
-    )
-
     ftir_start_wavenumber = PropertyTypeAssignment(
         code="FTIR_START_WAVENUMBER",
         data_type="REAL",
@@ -529,11 +490,11 @@ class FTIR(Measurement):
         prev_versions=["FTIR.RESOLUTION:v0"],
     )
 
-    ftir_scans = PropertyTypeAssignment(
-        code="FTIR_SCANS",
+    number_of_scans = PropertyTypeAssignment(
+        code="NUMBER_OF_SCANS",
         data_type="INTEGER",
-        property_label="Number of Scans",
-        description="Number of FTIR Scans",
+        property_label="Number of scans",
+        description="Number of scans accumulated for the measurement.",
         mandatory=False,
         section="Measurement Parameters",
         prev_versions=["FTIR.SCANS:v0"],
@@ -571,6 +532,7 @@ class DLS(Measurement):
         prev_versions=["EXPERIMENTAL_STEP.DLS:v0"],
     )
 
+    # TODO: describes the sample, not the measurement; move to the sample entity once it exists.
     dls_material = PropertyTypeAssignment(
         code="DLS_MATERIAL",
         data_type="VARCHAR",
@@ -589,17 +551,6 @@ class DLS(Measurement):
         mandatory=False,
         section="Measurement Parameters",
         prev_versions=["DLS.DISPERSANT:v0"],
-    )
-
-    dls_temperature = PropertyTypeAssignment(
-        code="DLS_TEMPERATURE",
-        data_type="REAL",
-        property_label="Temperature",
-        units="celsius",
-        description="Temperature [°C]",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["DLS.TEMPERATURE:v0"],
     )
 
     dls_celldescription = PropertyTypeAssignment(
@@ -1462,16 +1413,6 @@ class NMR(Measurement):
         prev_versions=["EXPERIMENTAL_STEP.NMR:v0"],
     )
 
-    nmr_instrument = PropertyTypeAssignment(
-        code="NMR_INSTRUMENT",
-        data_type="VARCHAR",
-        property_label="Instrument",
-        description="NMR Instrument",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["NMR.INSTRUMENT:v0"],
-    )
-
     nmr_nucleus_direct = PropertyTypeAssignment(
         code="NMR_NUCLEUS_DIRECT",
         data_type="CONTROLLEDVOCABULARY",
@@ -1527,11 +1468,11 @@ class NMR(Measurement):
         prev_versions=["NMR.EXPERIMENT:v0"],
     )
 
-    nmr_scans = PropertyTypeAssignment(
-        code="NMR_SCANS",
+    number_of_scans = PropertyTypeAssignment(
+        code="NUMBER_OF_SCANS",
         data_type="INTEGER",
-        property_label="Number of Scans",
-        description="Number of NMR Scans",
+        property_label="Number of scans",
+        description="Number of scans accumulated for the measurement.",
         mandatory=False,
         section="Measurement Parameters",
         prev_versions=["NMR.SCANS:v0"],
@@ -1617,45 +1558,13 @@ class ThermographicMeasurement(Measurement):
     # ASSOCIATED_PROJECT  (OBJECT reference to PROJECT, which has no v1 object type yet)
 
 
-class ImageSeries(Measurement):
+class ImageSeries(ImagingMeasurement):
     defs = ObjectTypeDef(
         code="IMAGE_SERIES",
         description="An ImageSeries is a measurement that records a series of one or "
         "more still images.",
         generated_code_prefix="IMG_SERIES",
         prev_versions=["EXPERIMENTAL_STEP.IMAGE_SERIES:v0"],
-    )
-
-    uuid = PropertyTypeAssignment(
-        code="UUID",
-        data_type="VARCHAR",
-        property_label="UUID",
-        description="A Universally Unique IDentifier (UUID/GUID) according to RFC 4122",
-        mandatory=False,
-        section="Identifiers",
-        prev_versions=["UUID:v0"],
-    )
-
-    image_horizontal_resolution = PropertyTypeAssignment(
-        code="IMAGE_HORIZONTAL_RESOLUTION",
-        data_type="INTEGER",
-        property_label="Horizontal resolution",
-        units="pixels",
-        description="Horizontal resolution of the image [pixel]",
-        mandatory=False,
-        section="Image Series Information",
-        prev_versions=["IMAGE_HORIZONTAL_RESOLUTION:v0"],
-    )
-
-    image_vertical_resolution = PropertyTypeAssignment(
-        code="IMAGE_VERTICAL_RESOLUTION",
-        data_type="INTEGER",
-        property_label="Vertical resolution",
-        units="pixels",
-        description="Vertical resolution of the image [pixel]",
-        mandatory=False,
-        section="Image Series Information",
-        prev_versions=["IMAGE_VERTICAL_RESOLUTION:v0"],
     )
 
     image_series_count = PropertyTypeAssignment(
@@ -1669,113 +1578,113 @@ class ImageSeries(Measurement):
     )
 
 
-class SEM(Measurement):
+class ElectronMicroscopy(Measurement):
+    defs = ObjectTypeDef(
+        code="ELECTRON_MICROSCOPY",
+        description="An ElectronMicroscopy is a measurement that images or analyses a sample "
+        "with an electron beam.",
+        generated_code_prefix="EM",
+    )
+
+    # Shared by SEM and TEM; each field links both v0 codes. Kept as text, as in v0.
+    image_size_x = PropertyTypeAssignment(
+        code="IMAGE_SIZE_X",
+        data_type="VARCHAR",
+        property_label="Image size X",
+        description="Image size in X direction.",
+        mandatory=False,
+        section="Measurement Parameters",
+        prev_versions=["SEM.IMAGESIZEX:v0", "TEM.IMAGESIZEX:v0"],
+    )
+
+    image_size_y = PropertyTypeAssignment(
+        code="IMAGE_SIZE_Y",
+        data_type="VARCHAR",
+        property_label="Image size Y",
+        description="Image size in Y direction.",
+        mandatory=False,
+        section="Measurement Parameters",
+        prev_versions=["SEM.IMAGESIZEY:v0", "TEM.IMAGESIZEY:v0"],
+    )
+
+    operating_mode = PropertyTypeAssignment(
+        code="OPERATING_MODE",
+        data_type="VARCHAR",
+        property_label="Operating mode",
+        description="Operating mode of the electron microscope.",
+        mandatory=False,
+        section="Measurement Parameters",
+        prev_versions=["SEM.OPERATINGMODE:v0", "TEM.OPERATINGMODE:v0"],
+    )
+
+    detector = PropertyTypeAssignment(
+        code="DETECTOR",
+        data_type="VARCHAR",
+        property_label="Detector",
+        description="Detector used to record the signal.",
+        mandatory=False,
+        section="Measurement Parameters",
+        prev_versions=["SEM.DETECTOR:v0", "TEM.DETECTOR:v0"],
+    )
+
+    projector_mode = PropertyTypeAssignment(
+        code="PROJECTOR_MODE",
+        data_type="VARCHAR",
+        property_label="Projector mode",
+        description="Projector mode of the electron microscope.",
+        mandatory=False,
+        section="Measurement Parameters",
+        prev_versions=["SEM.PROJECTORMODE:v0", "TEM.PROJECTORMODE:v0"],
+    )
+
+    pixel_size_x = PropertyTypeAssignment(
+        code="PIXEL_SIZE_X",
+        data_type="VARCHAR",
+        property_label="Pixel size X",
+        description="Pixel size in X direction.",
+        mandatory=False,
+        section="Measurement Parameters",
+        prev_versions=["SEM.PIXELSIZEX:v0", "TEM.PIXELSIZEX:v0"],
+    )
+
+    pixel_size_y = PropertyTypeAssignment(
+        code="PIXEL_SIZE_Y",
+        data_type="VARCHAR",
+        property_label="Pixel size Y",
+        description="Pixel size in Y direction.",
+        mandatory=False,
+        section="Measurement Parameters",
+        prev_versions=["SEM.PIXELSIZEY:v0", "TEM.PIXELSIZEY:v0"],
+    )
+
+    acceleration_voltage = PropertyTypeAssignment(
+        code="ACCELERATION_VOLTAGE",
+        data_type="VARCHAR",
+        property_label="Acceleration voltage (keV)",
+        description="Acceleration voltage of the electron beam [keV].",
+        mandatory=False,
+        section="Measurement Parameters",
+        prev_versions=["SEM.ACCELERATIONVOLTAGE:v0", "TEM.ACCELERATIONVOLTAGE:v0"],
+    )
+
+    magnification = PropertyTypeAssignment(
+        code="MAGNIFICATION",
+        data_type="VARCHAR",
+        property_label="Magnification",
+        description="Magnification of the image.",
+        mandatory=False,
+        section="Measurement Parameters",
+        prev_versions=["SEM.MAGNIFICATION:v0", "TEM.MAGNIFICATION:v0"],
+    )
+
+
+class SEM(ElectronMicroscopy):
     defs = ObjectTypeDef(
         code="SEM",
         description="An SEM is a measurement that images a sample surface by scanning "
         "it with a focused electron beam (scanning electron microscopy).",
         generated_code_prefix="SEM",
         prev_versions=["EXPERIMENTAL_STEP.SEM:v0"],
-    )
-
-    sem_instrument = PropertyTypeAssignment(
-        code="SEM_INSTRUMENT",
-        data_type="VARCHAR",
-        property_label="Instrument",
-        description="SEM Instrument",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.INSTRUMENT:v0"],
-    )
-
-    sem_imagesizex = PropertyTypeAssignment(
-        code="SEM_IMAGESIZEX",
-        data_type="VARCHAR",
-        property_label="Image Size X",
-        description="Image Size X",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.IMAGESIZEX:v0"],
-    )
-
-    sem_imagesizey = PropertyTypeAssignment(
-        code="SEM_IMAGESIZEY",
-        data_type="VARCHAR",
-        property_label="Image Size Y",
-        description="Image Size Y",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.IMAGESIZEY:v0"],
-    )
-
-    sem_operatingmode = PropertyTypeAssignment(
-        code="SEM_OPERATINGMODE",
-        data_type="VARCHAR",
-        property_label="Operating Mode",
-        description="Operating Mode",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.OPERATINGMODE:v0"],
-    )
-
-    sem_detector = PropertyTypeAssignment(
-        code="SEM_DETECTOR",
-        data_type="VARCHAR",
-        property_label="Detector",
-        description="Detector",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.DETECTOR:v0"],
-    )
-
-    sem_projectormode = PropertyTypeAssignment(
-        code="SEM_PROJECTORMODE",
-        data_type="VARCHAR",
-        property_label="Projector Mode",
-        description="Projector Mode",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.PROJECTORMODE:v0"],
-    )
-
-    sem_pixelsizex = PropertyTypeAssignment(
-        code="SEM_PIXELSIZEX",
-        data_type="VARCHAR",
-        property_label="Pixel Size X",
-        description="Pixel Size X",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.PIXELSIZEX:v0"],
-    )
-
-    sem_pixelsizey = PropertyTypeAssignment(
-        code="SEM_PIXELSIZEY",
-        data_type="VARCHAR",
-        property_label="Pixel Size Y",
-        description="Pixel Size Y",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.PIXELSIZEY:v0"],
-    )
-
-    sem_accelerationvoltage = PropertyTypeAssignment(
-        code="SEM_ACCELERATIONVOLTAGE",
-        data_type="VARCHAR",
-        property_label="Acceleration Voltage (keV)",
-        description="Acceleration Voltage [keV]",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.ACCELERATIONVOLTAGE:v0"],
-    )
-
-    sem_magnification = PropertyTypeAssignment(
-        code="SEM_MAGNIFICATION",
-        data_type="VARCHAR",
-        property_label="Magnification",
-        description="Magnificaiton",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["SEM.MAGNIFICATION:v0"],
     )
 
     sem_workingdistance = PropertyTypeAssignment(
@@ -1789,7 +1698,7 @@ class SEM(Measurement):
     )
 
 
-class TEM(Measurement):
+class TEM(ElectronMicroscopy):
     defs = ObjectTypeDef(
         code="TEM",
         description="A TEM is a measurement that images or analyses a thin sample with "
@@ -1797,106 +1706,6 @@ class TEM(Measurement):
         "microscopy).",
         generated_code_prefix="TEM",
         prev_versions=["EXPERIMENTAL_STEP.TEM:v0"],
-    )
-
-    tem_instrument = PropertyTypeAssignment(
-        code="TEM_INSTRUMENT",
-        data_type="VARCHAR",
-        property_label="Instrument",
-        description="TEM Instrument",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.INSTRUMENT:v0"],
-    )
-
-    tem_imagesizex = PropertyTypeAssignment(
-        code="TEM_IMAGESIZEX",
-        data_type="VARCHAR",
-        property_label="Image Size X",
-        description="Image Size X",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.IMAGESIZEX:v0"],
-    )
-
-    tem_imagesizey = PropertyTypeAssignment(
-        code="TEM_IMAGESIZEY",
-        data_type="VARCHAR",
-        property_label="Image Size Y",
-        description="Image Size Y",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.IMAGESIZEY:v0"],
-    )
-
-    tem_operatingmode = PropertyTypeAssignment(
-        code="TEM_OPERATINGMODE",
-        data_type="VARCHAR",
-        property_label="Operating Mode",
-        description="Operating Mode",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.OPERATINGMODE:v0"],
-    )
-
-    tem_detector = PropertyTypeAssignment(
-        code="TEM_DETECTOR",
-        data_type="VARCHAR",
-        property_label="Detector",
-        description="Detector",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.DETECTOR:v0"],
-    )
-
-    tem_projectormode = PropertyTypeAssignment(
-        code="TEM_PROJECTORMODE",
-        data_type="VARCHAR",
-        property_label="Projector Mode",
-        description="Projector Mode",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.PROJECTORMODE:v0"],
-    )
-
-    tem_pixelsizex = PropertyTypeAssignment(
-        code="TEM_PIXELSIZEX",
-        data_type="VARCHAR",
-        property_label="Pixel Size X",
-        description="Pixel Size X",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.PIXELSIZEX:v0"],
-    )
-
-    tem_pixelsizey = PropertyTypeAssignment(
-        code="TEM_PIXELSIZEY",
-        data_type="VARCHAR",
-        property_label="Pixel Size Y",
-        description="Pixel Size Y",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.PIXELSIZEY:v0"],
-    )
-
-    tem_accelerationvoltage = PropertyTypeAssignment(
-        code="TEM_ACCELERATIONVOLTAGE",
-        data_type="VARCHAR",
-        property_label="Acceleration Voltage (keV)",
-        description="Acceleration Voltage [keV]",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.ACCELERATIONVOLTAGE:v0"],
-    )
-
-    tem_magnification = PropertyTypeAssignment(
-        code="TEM_MAGNIFICATION",
-        data_type="VARCHAR",
-        property_label="Magnification",
-        description="Magnification",
-        mandatory=False,
-        section="Measurement Parameters",
-        prev_versions=["TEM.MAGNIFICATION:v0"],
     )
 
     tem_cameralength = PropertyTypeAssignment(
@@ -2023,10 +1832,10 @@ class PowderXRD(XRD):
         prev_versions=["ROTATION_SPEED:v0"],
     )
 
-    voltage = PropertyTypeAssignment(
-        code="VOLTAGE",
+    xray_tube_voltage = PropertyTypeAssignment(
+        code="XRAY_TUBE_VOLTAGE",
         data_type="REAL",
-        property_label="Voltage",
+        property_label="X-ray tube voltage",
         units="kV",
         description="Acceleration voltage of the X-ray tube in kilovolts (kV)",
         mandatory=False,
@@ -2034,10 +1843,10 @@ class PowderXRD(XRD):
         prev_versions=["VOLTAGE:v0"],
     )
 
-    current = PropertyTypeAssignment(
-        code="CURRENT",
+    xray_tube_current = PropertyTypeAssignment(
+        code="XRAY_TUBE_CURRENT",
         data_type="REAL",
-        property_label="Current",
+        property_label="X-ray tube current",
         units="mA",
         description="Tube current of the X-ray source in milliamperes (mA)",
         mandatory=False,
@@ -2152,37 +1961,6 @@ class SAXSMeasurement(Measurement):
         "structure.",
         generated_code_prefix="SAXS",
         prev_versions=["EXPERIMENTAL_STEP.SAXS_MEASUREMENT:v0"],
-    )
-
-    measurement_id = PropertyTypeAssignment(
-        code="MEASUREMENT_ID",
-        data_type="INTEGER",
-        property_label="Measurement ID",
-        description="Div. internal measurement ID",
-        mandatory=False,
-        section="Experiment Details",
-        prev_versions=["MEASUREMENT_ID:v0"],
-    )
-
-    measurement_date = PropertyTypeAssignment(
-        code="MEASUREMENT_DATE",
-        data_type="DATE",
-        property_label="Measurement Date",
-        description="Measurement Date",
-        mandatory=True,
-        section="Experiment Details",
-        prev_versions=["MEASUREMENT_DATE:v0"],
-    )
-
-    cell_temperature = PropertyTypeAssignment(
-        code="CELL_TEMPERATURE",
-        data_type="REAL",
-        property_label="Cell Temperature",
-        units="celsius",
-        description="Measurement cell temperature in °C",
-        mandatory=True,
-        section="Experiment Details",
-        prev_versions=["CELL_TEMPERATURE_IN_CELSIUS:v0"],
     )
 
     exposure_time = PropertyTypeAssignment(
