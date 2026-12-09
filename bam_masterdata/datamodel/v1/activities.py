@@ -257,7 +257,7 @@ class Experiment(Activity):
         property_label="UUID",
         description="A Universally Unique IDentifier (UUID/GUID) according to RFC 4122",
         mandatory=False,
-        section="Identifiers",
+        section="Experiment Details",
         prev_versions=["UUID:v0"],
     )
 
@@ -339,7 +339,7 @@ class Measurement(Experiment):
         code="MEASUREMENT_TEMPERATURE_KELVIN",
         data_type="REAL",
         property_label="Measurement temperature",
-        units="K",
+        units="kelvin",
         description="Temperature of the sample, sample cell or measurement medium during the "
         "measurement, in kelvin.",
         mandatory=False,

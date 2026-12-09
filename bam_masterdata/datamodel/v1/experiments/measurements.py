@@ -44,36 +44,36 @@ class MicroscopyFractureSurface(Measurement):
         ],
     )
 
-    mic_fcg_fracsurf_cracklength_type = PropertyTypeAssignment(
-        code="MIC_FCG_FRACSURF_CRACKLENGTH_TYPE",
+    fcg_fracture_surface_crack_length_type = PropertyTypeAssignment(
+        code="FCG_FRACTURE_SURFACE_CRACK_LENGTH_TYPE",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="MICROSCOPY_FCG_CRACKLENGTH_TYPE",
-        property_label="Type of Cracklength measured on Fracture Surface",
+        property_label="Type of crack length measured on fracture surface",
         description="Type of Cracklength measured on Fracture Surface",
         mandatory=False,
-        section="Experimental Details",
+        section="Microscopy Fracture Surface Details",
         prev_versions=["MIC_FCG_FRACSURF_CRACKLENGTH_TYPE:v0"],
     )
 
-    mic_fcg_fracsurf_cracklength_value = PropertyTypeAssignment(
-        code="MIC_FCG_FRACSURF_CRACKLENGTH_VALUE",
+    fcg_fracture_surface_crack_length_millimeter = PropertyTypeAssignment(
+        code="FCG_FRACTURE_SURFACE_CRACK_LENGTH_MILLIMETER",
         data_type="REAL",
-        property_label="Value of Cracklength measured on Fracture Surface",
-        units="mm",
+        property_label="Crack length measured on fracture surface",
+        units="millimeter",
         description="Value of Cracklength measured on Fracture Surface [mm]",
         mandatory=False,
-        section="Experimental Details",
+        section="Microscopy Fracture Surface Details",
         prev_versions=["MIC_FCG_FRACSURF_CRACKLENGTH_VALUE:v0"],
     )
 
-    mic_fcg_fracsurf_cracklength_cycles = PropertyTypeAssignment(
-        code="MIC_FCG_FRACSURF_CRACKLENGTH_CYCLES",
+    fcg_fracture_surface_n_cycles = PropertyTypeAssignment(
+        code="FCG_FRACTURE_SURFACE_N_CYCLES",
         data_type="INTEGER",
-        property_label="Cycle Count corresponding with Cracklength measured on Fracture Surface",
+        property_label="Cycle count corresponding to the crack length on fracture surface",
         description="Cycle Count corresponding with Cracklength measured on Fracture "
         "Surface",
         mandatory=False,
-        section="Experimental Details",
+        section="Microscopy Fracture Surface Details",
         prev_versions=["MIC_FCG_FRACSURF_CRACKLENGTH_CYCLES:v0"],
     )
 
@@ -87,25 +87,25 @@ class ImagingMeasurement(Measurement):
     )
 
     # Moved up from ImageSeries and VideoRecording (same v0 codes in both).
-    image_horizontal_resolution = PropertyTypeAssignment(
-        code="IMAGE_HORIZONTAL_RESOLUTION",
+    image_horizontal_resolution_pixels = PropertyTypeAssignment(
+        code="IMAGE_HORIZONTAL_RESOLUTION_PIXELS",
         data_type="INTEGER",
         property_label="Horizontal resolution",
         units="pixels",
         description="Horizontal resolution of the images in pixels.",
         mandatory=False,
-        section="Image Information",
+        section="Imaging Details",
         prev_versions=["IMAGE_HORIZONTAL_RESOLUTION:v0"],
     )
 
-    image_vertical_resolution = PropertyTypeAssignment(
-        code="IMAGE_VERTICAL_RESOLUTION",
+    image_vertical_resolution_pixels = PropertyTypeAssignment(
+        code="IMAGE_VERTICAL_RESOLUTION_PIXELS",
         data_type="INTEGER",
         property_label="Vertical resolution",
         units="pixels",
         description="Vertical resolution of the images in pixels.",
         mandatory=False,
-        section="Image Information",
+        section="Imaging Details",
         prev_versions=["IMAGE_VERTICAL_RESOLUTION:v0"],
     )
 
@@ -119,13 +119,13 @@ class VideoRecording(ImagingMeasurement):
         prev_versions=["EXPERIMENTAL_STEP.VIDEO_RECORDING:v0"],
     )
 
-    video_frame_per_seconds = PropertyTypeAssignment(
-        code="VIDEO_FRAME_PER_SECONDS",
+    video_frame_rate = PropertyTypeAssignment(
+        code="VIDEO_FRAME_RATE",
         data_type="INTEGER",
-        property_label="Average video framerate (frames per second)",
+        property_label="Average video frame rate (frames per second)",
         description="Average video framerate [frames per second]",
         mandatory=False,
-        section="Video Information",
+        section="Video Recording Details",
         prev_versions=["VIDEO_FRAME_PER_SECONDS:v0"],
     )
 
@@ -135,17 +135,17 @@ class VideoRecording(ImagingMeasurement):
         property_label="Video codec used during recording",
         description="Video codec used during recording (if applicable)",
         mandatory=False,
-        section="Video Information",
+        section="Video Recording Details",
         prev_versions=["VIDEO_CODEC:v0"],
     )
 
-    video_dynamic_framerate = PropertyTypeAssignment(
-        code="VIDEO_DYNAMIC_FRAMERATE",
+    video_dynamic_frame_rate = PropertyTypeAssignment(
+        code="VIDEO_DYNAMIC_FRAME_RATE",
         data_type="BOOLEAN",
         property_label="Dynamic video frame rate",
         description="Flag to indicate that the video frame rate varies over time",
         mandatory=False,
-        section="Video Information",
+        section="Video Recording Details",
         prev_versions=["VIDEO_DYNAMIC_FRAMERATE:v0"],
     )
 
@@ -156,7 +156,7 @@ class VideoRecording(ImagingMeasurement):
         property_label="Shutter mode",
         description="The shutter mode used for video recording",
         mandatory=False,
-        section="Video Information",
+        section="Video Recording Details",
         prev_versions=["CAMERA_SHUTTER_MODE:v0"],
     )
 
@@ -170,24 +170,24 @@ class ProfileScan(Measurement):
         prev_versions=["EXPERIMENTAL_STEP.PROFILE_SCAN:v0"],
     )
 
-    scan_line_count = PropertyTypeAssignment(
-        code="SCAN_LINE_COUNT",
+    n_scan_lines = PropertyTypeAssignment(
+        code="N_SCAN_LINES",
         data_type="INTEGER",
         property_label="Scan line count",
         description="Number of individual scan lines recorded",
         mandatory=False,
-        section="Scan Information",
+        section="Profile Scan Details",
         prev_versions=["SCAN_LINE_COUNT:v0"],
     )
 
-    scan_line_resolution = PropertyTypeAssignment(
-        code="SCAN_LINE_RESOLUTION",
+    scan_line_resolution_pixels = PropertyTypeAssignment(
+        code="SCAN_LINE_RESOLUTION_PIXELS",
         data_type="INTEGER",
         property_label="Scan line resolution",
         units="pixels",
         description="Number of pixels recorded for each scan line",
         mandatory=False,
-        section="Scan Information",
+        section="Profile Scan Details",
         prev_versions=["SCAN_LINE_RESOLUTION:v0"],
     )
 
@@ -210,7 +210,7 @@ class LaserDiffPSD(Measurement):
         "contains additional dispersing agent, the respective type and "
         "concentration can also be stored in this field.",
         mandatory=True,
-        section="Experimental Details",
+        section="Laser Diffraction PSD Details",
         prev_versions=["DISPERSING_MEDIUM:v0"],
     )
 
@@ -223,17 +223,17 @@ class LaserDiffPSD(Measurement):
         "diffraction methods according to ISO 13220. Could be Mie or "
         "Fraunhofer, depending on the actual particle size.",
         mandatory=True,
-        section="Experimental Details",
+        section="Laser Diffraction PSD Details",
         prev_versions=["SCATTERING_MODEL_PSD_LD:v0"],
     )
 
-    name_optical_parameterset_sample = PropertyTypeAssignment(
-        code="NAME_OPTICAL_PARAMETERSET_SAMPLE",
+    name_optical_parameter_set_sample = PropertyTypeAssignment(
+        code="NAME_OPTICAL_PARAMETER_SET_SAMPLE",
         data_type="VARCHAR",
         property_label="Optical parameters designation",
         description="Designation of the dataset of optical parameters of the sample",
         mandatory=False,
-        section="Experimental Details",
+        section="Laser Diffraction PSD Details",
         prev_versions=["NAME_OPTICAL_PARAMETERSET_SAMPLE:v0"],
     )
 
@@ -243,18 +243,18 @@ class LaserDiffPSD(Measurement):
         property_label="Refractive index of sample",
         description="Refractive index of the sample",
         mandatory=False,
-        section="Experimental Details",
+        section="Laser Diffraction PSD Details",
         prev_versions=["REFRACTIVE_INDEX_SAMPLE:v0"],
     )
 
-    absorption_coeff_sample = PropertyTypeAssignment(
-        code="ABSORPTION_COEFF_SAMPLE",
+    absorption_coefficient_sample = PropertyTypeAssignment(
+        code="ABSORPTION_COEFFICIENT_SAMPLE",
         data_type="REAL",
         property_label="Absorption coefficient of sample",
         description="Absorption coefficient of the sample for blue light, if the "
         "measuring device has such a second light source",
         mandatory=False,
-        section="Experimental Details",
+        section="Laser Diffraction PSD Details",
         prev_versions=["ABSORPTION_COEFF_SAMPLE:v0"],
     )
 
@@ -265,17 +265,17 @@ class LaserDiffPSD(Measurement):
         description="Refractive index of the sample for blue light, if the measuring "
         "device has such a second light source",
         mandatory=False,
-        section="Experimental Details",
+        section="Laser Diffraction PSD Details",
         prev_versions=["REFRACTIVE_INDEX_BLUE_SAMPLE:v0"],
     )
 
-    absorption_coeff_blue_sample = PropertyTypeAssignment(
-        code="ABSORPTION_COEFF_BLUE_SAMPLE",
+    absorption_coefficient_blue_sample = PropertyTypeAssignment(
+        code="ABSORPTION_COEFFICIENT_BLUE_SAMPLE",
         data_type="REAL",
         property_label="Absorption coefficient for blue light of sample",
         description="Absorption coefficient of the sample for blue light",
         mandatory=False,
-        section="Experimental Details",
+        section="Laser Diffraction PSD Details",
         prev_versions=["ABSORPTION_COEFF_BLUE_SAMPLE:v0"],
     )
 
@@ -285,7 +285,7 @@ class LaserDiffPSD(Measurement):
         property_label="Laser obscuration",
         description="Laser obscuration",
         mandatory=False,
-        section="Results",
+        section="Laser Diffraction PSD Details",
         prev_versions=["LASER_OBSCURATION:v0"],
     )
 
@@ -295,7 +295,7 @@ class LaserDiffPSD(Measurement):
         property_label="Laser transmission",
         description="Laser transmission",
         mandatory=False,
-        section="Results",
+        section="Laser Diffraction PSD Details",
         prev_versions=["LASER_TRANSMISSION:v0"],
     )
 
@@ -308,7 +308,7 @@ class LaserDiffPSD(Measurement):
         "predicted by the model, taking into account their respective "
         "weights (e.g. uncertainties or relevance).",
         mandatory=False,
-        section="Results",
+        section="Laser Diffraction PSD Details",
         prev_versions=["WEIGHTED_DEVIATION:v0"],
     )
 
@@ -321,50 +321,50 @@ class LaserDiffPSD(Measurement):
         "values and the values predicted by the model without squaring and "
         "without weighting.",
         mandatory=False,
-        section="Results",
+        section="Laser Diffraction PSD Details",
         prev_versions=["ABSOLUTE_DEVIATION:v0"],
     )
 
-    d_10 = PropertyTypeAssignment(
-        code="D_10",
+    d_10_micrometer = PropertyTypeAssignment(
+        code="D_10_MICROMETER",
         data_type="REAL",
         property_label="Particle size D_10",
         units="micrometer",
         description="Particle size D_10 in µm",
         mandatory=False,
-        section="Results",
+        section="Laser Diffraction PSD Details",
         prev_versions=["D_10_IN_MICROMETERS:v0"],
     )
 
-    d_50 = PropertyTypeAssignment(
-        code="D_50",
+    d_50_micrometer = PropertyTypeAssignment(
+        code="D_50_MICROMETER",
         data_type="REAL",
         property_label="Particle size D_50",
         units="micrometer",
         description="Particle size D_50 in µm",
         mandatory=True,
-        section="Results",
+        section="Laser Diffraction PSD Details",
         prev_versions=["D_50_IN_MICROMETERS:v0"],
     )
 
-    d_90 = PropertyTypeAssignment(
-        code="D_90",
+    d_90_micrometer = PropertyTypeAssignment(
+        code="D_90_MICROMETER",
         data_type="REAL",
         property_label="Particle size D_90",
         units="micrometer",
         description="Particle size D_90 in µm",
         mandatory=False,
-        section="Results",
+        section="Laser Diffraction PSD Details",
         prev_versions=["D_90_IN_MICROMETERS:v0"],
     )
 
-    mode_count = PropertyTypeAssignment(
-        code="MODE_COUNT",
+    n_modes = PropertyTypeAssignment(
+        code="N_MODES",
         data_type="INTEGER",
         property_label="Number of modes",
         description="Number of modes",
         mandatory=False,
-        section="Results",
+        section="Laser Diffraction PSD Details",
         prev_versions=["MODE_COUNT:v0"],
     )
 
@@ -390,7 +390,7 @@ class MSBatch(Measurement):
         "peak separation. Resolution depends on instrument type and "
         "measured mass.",
         mandatory=False,
-        section="MS Parameters",
+        section="MS Batch Details",
         prev_versions=["MS_RESOLUTION:v0"],
     )
 
@@ -400,18 +400,18 @@ class MSBatch(Measurement):
         property_label="Intensity range",
         description="Ion intensity range in [min-max]",
         mandatory=False,
-        section="MS Parameters",
+        section="MS Batch Details",
         prev_versions=["MS_INTENSITY_RANGE:v0"],
     )
 
-    ms_scan_rate = PropertyTypeAssignment(
-        code="MS_SCAN_RATE",
+    ms_scan_rate_hertz = PropertyTypeAssignment(
+        code="MS_SCAN_RATE_HERTZ",
         data_type="REAL",
         property_label="Scan rate",
-        units="Hz",
+        units="hertz",
         description="Sample scan rate in [Hz]",
         mandatory=False,
-        section="MS Parameters",
+        section="MS Batch Details",
         prev_versions=["MS_SCAN_RATE:v0"],
     )
 
@@ -419,10 +419,10 @@ class MSBatch(Measurement):
         code="MS_ACQUISITION_MODE",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="MS_ACQUISITION_MODE",
-        property_label="Aquisition mode",
+        property_label="Acquisition mode",
         description="Aquisition mode",
         mandatory=False,
-        section="MS Parameters",
+        section="MS Batch Details",
         prev_versions=["MS_ACQUISITION_MODE:v0"],
     )
 
@@ -433,7 +433,7 @@ class MSBatch(Measurement):
         property_label="Polarity",
         description="Ionization Polarity",
         mandatory=False,
-        section="MS Parameters",
+        section="MS Batch Details",
         prev_versions=["MS_ION_POLARITY:v0"],
     )
 
@@ -443,7 +443,7 @@ class MSBatch(Measurement):
         property_label="Mass range",
         description="Sample mass range in [min-max]",
         mandatory=False,
-        section="MS Parameters",
+        section="MS Batch Details",
         prev_versions=["MS_MASS_RANGE:v0"],
     )
 
@@ -457,46 +457,46 @@ class FTIR(Measurement):
         prev_versions=["EXPERIMENTAL_STEP.FTIR:v0"],
     )
 
-    ftir_start_wavenumber = PropertyTypeAssignment(
-        code="FTIR_START_WAVENUMBER",
+    ftir_start_wavenumber_per_centimeter = PropertyTypeAssignment(
+        code="FTIR_START_WAVENUMBER_PER_CENTIMETER",
         data_type="REAL",
         property_label="Start Wavenumber",
-        units="1/cm",
+        units="1/centimeter",
         description="Start Wavenumber [1/cm]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="FTIR Details",
         prev_versions=["FTIR.START_WAVENUMBER:v0"],
     )
 
-    ftir_end_wavenumber = PropertyTypeAssignment(
-        code="FTIR_END_WAVENUMBER",
+    ftir_end_wavenumber_per_centimeter = PropertyTypeAssignment(
+        code="FTIR_END_WAVENUMBER_PER_CENTIMETER",
         data_type="REAL",
         property_label="End Wavenumber",
-        units="1/cm",
+        units="1/centimeter",
         description="End Wavenumber [1/cm]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="FTIR Details",
         prev_versions=["FTIR.END_WAVENUMBER:v0"],
     )
 
-    ftir_resolution = PropertyTypeAssignment(
-        code="FTIR_RESOLUTION",
+    ftir_resolution_per_centimeter = PropertyTypeAssignment(
+        code="FTIR_RESOLUTION_PER_CENTIMETER",
         data_type="INTEGER",
         property_label="Resolution",
-        units="1/cm",
+        units="1/centimeter",
         description="Resolution [1/cm]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="FTIR Details",
         prev_versions=["FTIR.RESOLUTION:v0"],
     )
 
-    number_of_scans = PropertyTypeAssignment(
-        code="NUMBER_OF_SCANS",
+    n_scans = PropertyTypeAssignment(
+        code="N_SCANS",
         data_type="INTEGER",
         property_label="Number of scans",
         description="Number of scans accumulated for the measurement.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="FTIR Details",
         prev_versions=["FTIR.SCANS:v0"],
     )
 
@@ -507,7 +507,7 @@ class FTIR(Measurement):
         property_label="Accessory",
         description="FTIR Accessory",
         mandatory=False,
-        section="Measurement Parameters",
+        section="FTIR Details",
         prev_versions=["FTIR.ACCESSORY:v0"],
     )
 
@@ -517,7 +517,7 @@ class FTIR(Measurement):
         property_label="Flushed with Nitrogen",
         description="Flushed with Nitrogen",
         mandatory=False,
-        section="Measurement Parameters",
+        section="FTIR Details",
         prev_versions=["FTIR.IS_FLUSHED:v0"],
     )
 
@@ -539,7 +539,7 @@ class DLS(Measurement):
         property_label="Material Name",
         description="Material Name for DLS Measurement",
         mandatory=False,
-        section="Measurement Parameters",
+        section="DLS Details",
         prev_versions=["DLS.MATERIAL:v0"],
     )
 
@@ -549,17 +549,17 @@ class DLS(Measurement):
         property_label="Dispersant",
         description="Dispersant for DLS Measurement",
         mandatory=False,
-        section="Measurement Parameters",
+        section="DLS Details",
         prev_versions=["DLS.DISPERSANT:v0"],
     )
 
-    dls_celldescription = PropertyTypeAssignment(
-        code="DLS_CELLDESCRIPTION",
+    dls_cell_description = PropertyTypeAssignment(
+        code="DLS_CELL_DESCRIPTION",
         data_type="VARCHAR",
         property_label="Cell Description",
         description="DLS Cell Description",
         mandatory=False,
-        section="Measurement Parameters",
+        section="DLS Details",
         prev_versions=["DLS.CELLDESCRIPTION:v0"],
     )
 
@@ -569,17 +569,17 @@ class DLS(Measurement):
         property_label="Attenuator",
         description="Attenuator for DLS Measurement",
         mandatory=False,
-        section="Measurement Parameters",
+        section="DLS Details",
         prev_versions=["DLS.ATTENUATOR:v0"],
     )
 
-    dls_zavg = PropertyTypeAssignment(
-        code="DLS_ZAVG",
+    dls_z_average = PropertyTypeAssignment(
+        code="DLS_Z_AVERAGE",
         data_type="REAL",
         property_label="Z-Average",
         description="Z-Average",
         mandatory=False,
-        section="Measurement Results",
+        section="DLS Details",
         prev_versions=["DLS.ZAVG:v0"],
     )
 
@@ -589,382 +589,382 @@ class DLS(Measurement):
         property_label="PDI",
         description="Polydispersity Index",
         mandatory=False,
-        section="Measurement Results",
+        section="DLS Details",
         prev_versions=["DLS.PDI:v0"],
     )
 
-    dls_zeta = PropertyTypeAssignment(
-        code="DLS_ZETA",
+    dls_zeta_potential_millivolt = PropertyTypeAssignment(
+        code="DLS_ZETA_POTENTIAL_MILLIVOLT",
         data_type="REAL",
         property_label="Zeta Potential",
-        units="mV",
+        units="millivolt",
         description="Zeta Potential [mV]",
         mandatory=False,
-        section="Measurement Results",
+        section="DLS Details",
         prev_versions=["DLS.ZETA:v0"],
     )
 
-    dls_pk1int = PropertyTypeAssignment(
-        code="DLS_PK1INT",
+    dls_peak1_intensity_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK1_INTENSITY_NANOMETER",
         data_type="REAL",
         property_label="Peak 1 (Intensity)",
-        units="nm",
+        units="nanometer",
         description="Peak 1 (Intensity) [nm]",
         mandatory=False,
-        section="Measurement Results (Intensity Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK1INT:v0"],
     )
 
-    dls_pk1intwidth = PropertyTypeAssignment(
-        code="DLS_PK1INTWIDTH",
+    dls_peak1_intensity_width_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK1_INTENSITY_WIDTH_NANOMETER",
         data_type="REAL",
         property_label="Peak 1 Width (Intensity)",
-        units="nm",
+        units="nanometer",
         description="Peak 1 Width (Intensity) [nm]",
         mandatory=False,
-        section="Measurement Results (Intensity Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK1INTWIDTH:v0"],
     )
 
-    dls_pk1intpd = PropertyTypeAssignment(
-        code="DLS_PK1INTPD",
+    dls_peak1_intensity_polydispersity = PropertyTypeAssignment(
+        code="DLS_PEAK1_INTENSITY_POLYDISPERSITY",
         data_type="REAL",
         property_label="Peak 1 Polydispersity (Intensity)",
         description="Peak 1 Polydispersity (Intensity)",
         mandatory=False,
-        section="Measurement Results (Intensity Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK1INTPD:v0"],
     )
 
-    dls_pk2int = PropertyTypeAssignment(
-        code="DLS_PK2INT",
+    dls_peak2_intensity_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK2_INTENSITY_NANOMETER",
         data_type="REAL",
         property_label="Peak 2 (Intensity)",
-        units="nm",
+        units="nanometer",
         description="Peak 2 (Intensity) [nm]",
         mandatory=False,
-        section="Measurement Results (Intensity Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK2INT:v0"],
     )
 
-    dls_pk2intwidth = PropertyTypeAssignment(
-        code="DLS_PK2INTWIDTH",
+    dls_peak2_intensity_width_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK2_INTENSITY_WIDTH_NANOMETER",
         data_type="REAL",
         property_label="Peak 2 Width (Intensity)",
-        units="nm",
+        units="nanometer",
         description="Peak 2 Width (Intensity) [nm]",
         mandatory=False,
-        section="Measurement Results (Intensity Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK2INTWIDTH:v0"],
     )
 
-    dls_pk2intpd = PropertyTypeAssignment(
-        code="DLS_PK2INTPD",
+    dls_peak2_intensity_polydispersity = PropertyTypeAssignment(
+        code="DLS_PEAK2_INTENSITY_POLYDISPERSITY",
         data_type="REAL",
         property_label="Peak 2 Polydispersity (Intensity)",
         description="Peak 2 Polydispersity (Intensity)",
         mandatory=False,
-        section="Measurement Results (Intensity Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK2INTPD:v0"],
     )
 
-    dls_pk3int = PropertyTypeAssignment(
-        code="DLS_PK3INT",
+    dls_peak3_intensity_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK3_INTENSITY_NANOMETER",
         data_type="REAL",
         property_label="Peak 3 (Intensity)",
-        units="nm",
+        units="nanometer",
         description="Peak 3 (Intensity) [nm]",
         mandatory=False,
-        section="Measurement Results (Intensity Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK3INT:v0"],
     )
 
-    dls_pk3intwidth = PropertyTypeAssignment(
-        code="DLS_PK3INTWIDTH",
+    dls_peak3_intensity_width_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK3_INTENSITY_WIDTH_NANOMETER",
         data_type="REAL",
         property_label="Peak 3 Width (Intensity)",
-        units="nm",
+        units="nanometer",
         description="Peak 3 Width (Intensity) [nm]",
         mandatory=False,
-        section="Measurement Results (Intensity Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK3INTWIDTH:v0"],
     )
 
-    dls_pk3intpd = PropertyTypeAssignment(
-        code="DLS_PK3INTPD",
+    dls_peak3_intensity_polydispersity = PropertyTypeAssignment(
+        code="DLS_PEAK3_INTENSITY_POLYDISPERSITY",
         data_type="REAL",
         property_label="Peak 3 Polydispersity (Intensity)",
         description="Peak 3 Polydispersity (Intensity)",
         mandatory=False,
-        section="Measurement Results (Intensity Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK3INTPD:v0"],
     )
 
-    dls_pk1vol = PropertyTypeAssignment(
-        code="DLS_PK1VOL",
+    dls_peak1_volume_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK1_VOLUME_NANOMETER",
         data_type="REAL",
         property_label="Peak 1 (Volume)",
-        units="nm",
+        units="nanometer",
         description="Peak 1 (Volume) [nm]",
         mandatory=False,
-        section="Measurement Results (Volume Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK1VOL:v0"],
     )
 
-    dls_pk1volwidth = PropertyTypeAssignment(
-        code="DLS_PK1VOLWIDTH",
+    dls_peak1_volume_width_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK1_VOLUME_WIDTH_NANOMETER",
         data_type="REAL",
         property_label="Peak 1 Width (Volume)",
-        units="nm",
+        units="nanometer",
         description="Peak 1 Width (Volume) [nm]",
         mandatory=False,
-        section="Measurement Results (Volume Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK1VOLWIDTH:v0"],
     )
 
-    dls_pk1volpd = PropertyTypeAssignment(
-        code="DLS_PK1VOLPD",
+    dls_peak1_volume_polydispersity = PropertyTypeAssignment(
+        code="DLS_PEAK1_VOLUME_POLYDISPERSITY",
         data_type="REAL",
         property_label="Peak 1 Polydispersity (Volume)",
         description="Peak 1 Polydispersity (Volume)",
         mandatory=False,
-        section="Measurement Results (Volume Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK1VOLPD:v0"],
     )
 
-    dls_pk2vol = PropertyTypeAssignment(
-        code="DLS_PK2VOL",
+    dls_peak2_volume_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK2_VOLUME_NANOMETER",
         data_type="REAL",
         property_label="Peak 2 (Volume)",
-        units="nm",
+        units="nanometer",
         description="Peak 2 (Volume) [nm]",
         mandatory=False,
-        section="Measurement Results (Volume Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK2VOL:v0"],
     )
 
-    dls_pk2volwidth = PropertyTypeAssignment(
-        code="DLS_PK2VOLWIDTH",
+    dls_peak2_volume_width_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK2_VOLUME_WIDTH_NANOMETER",
         data_type="REAL",
         property_label="Peak 2 Width (Volume)",
-        units="nm",
+        units="nanometer",
         description="Peak 2 Width (Volume) [nm]",
         mandatory=False,
-        section="Measurement Results (Volume Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK2VOLWIDTH:v0"],
     )
 
-    dls_pk2volpd = PropertyTypeAssignment(
-        code="DLS_PK2VOLPD",
+    dls_peak2_volume_polydispersity = PropertyTypeAssignment(
+        code="DLS_PEAK2_VOLUME_POLYDISPERSITY",
         data_type="REAL",
         property_label="Peak 2 Polydispersity (Volume)",
         description="Peak 2 Polydispersity (Volume)",
         mandatory=False,
-        section="Measurement Results (Volume Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK2VOLPD:v0"],
     )
 
-    dls_pk3vol = PropertyTypeAssignment(
-        code="DLS_PK3VOL",
+    dls_peak3_volume_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK3_VOLUME_NANOMETER",
         data_type="REAL",
         property_label="Peak 3 (Volume)",
-        units="nm",
+        units="nanometer",
         description="Peak 3 (Volume) [nm]",
         mandatory=False,
-        section="Measurement Results (Volume Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK3VOL:v0"],
     )
 
-    dls_pk3volwidth = PropertyTypeAssignment(
-        code="DLS_PK3VOLWIDTH",
+    dls_peak3_volume_width_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK3_VOLUME_WIDTH_NANOMETER",
         data_type="REAL",
         property_label="Peak 3 Width (Volume)",
-        units="nm",
+        units="nanometer",
         description="Peak 3 Width (Volume) [nm]",
         mandatory=False,
-        section="Measurement Results (Volume Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK3VOLWIDTH:v0"],
     )
 
-    dls_pk3volpd = PropertyTypeAssignment(
-        code="DLS_PK3VOLPD",
+    dls_peak3_volume_polydispersity = PropertyTypeAssignment(
+        code="DLS_PEAK3_VOLUME_POLYDISPERSITY",
         data_type="REAL",
         property_label="Peak 3 Polydispersity (Volume)",
         description="Peak 3 Polydispersity (Volume)",
         mandatory=False,
-        section="Measurement Results (Volume Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK3VOLPD:v0"],
     )
 
-    dls_pk1num = PropertyTypeAssignment(
-        code="DLS_PK1NUM",
+    dls_peak1_number_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK1_NUMBER_NANOMETER",
         data_type="REAL",
         property_label="Peak 1 (Number)",
-        units="nm",
+        units="nanometer",
         description="Peak 1 (Number) [nm]",
         mandatory=False,
-        section="Measurement Results (Number Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK1NUM:v0"],
     )
 
-    dls_pk1numwidth = PropertyTypeAssignment(
-        code="DLS_PK1NUMWIDTH",
+    dls_peak1_number_width_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK1_NUMBER_WIDTH_NANOMETER",
         data_type="REAL",
         property_label="Peak 1 Width (Number)",
-        units="nm",
+        units="nanometer",
         description="Peak 1 Width (Number) [nm]",
         mandatory=False,
-        section="Measurement Results (Number Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK1NUMWIDTH:v0"],
     )
 
-    dls_pk1numpd = PropertyTypeAssignment(
-        code="DLS_PK1NUMPD",
+    dls_peak1_number_polydispersity = PropertyTypeAssignment(
+        code="DLS_PEAK1_NUMBER_POLYDISPERSITY",
         data_type="REAL",
         property_label="Peak 1 Polydispersity (Number)",
         description="Peak 1 Polydispersity (Number)",
         mandatory=False,
-        section="Measurement Results (Number Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK1NUMPD:v0"],
     )
 
-    dls_pk2num = PropertyTypeAssignment(
-        code="DLS_PK2NUM",
+    dls_peak2_number_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK2_NUMBER_NANOMETER",
         data_type="REAL",
         property_label="Peak 2 (Number)",
-        units="nm",
+        units="nanometer",
         description="Peak 2 (Number) [nm]",
         mandatory=False,
-        section="Measurement Results (Number Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK2NUM:v0"],
     )
 
-    dls_pk2numwidth = PropertyTypeAssignment(
-        code="DLS_PK2NUMWIDTH",
+    dls_peak2_number_width_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK2_NUMBER_WIDTH_NANOMETER",
         data_type="REAL",
         property_label="Peak 2 Width (Number)",
-        units="nm",
+        units="nanometer",
         description="Peak 2 Width (Number) [nm]",
         mandatory=False,
-        section="Measurement Results (Number Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK2NUMWIDTH:v0"],
     )
 
-    dls_pk2numpd = PropertyTypeAssignment(
-        code="DLS_PK2NUMPD",
+    dls_peak2_number_polydispersity = PropertyTypeAssignment(
+        code="DLS_PEAK2_NUMBER_POLYDISPERSITY",
         data_type="REAL",
         property_label="Peak 2 Polydispersity (Number)",
         description="Peak 2 Polydispersity (Number)",
         mandatory=False,
-        section="Measurement Results (Number Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK2NUMPD:v0"],
     )
 
-    dls_pk3num = PropertyTypeAssignment(
-        code="DLS_PK3NUM",
+    dls_peak3_number_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK3_NUMBER_NANOMETER",
         data_type="REAL",
         property_label="Peak 3 (Number)",
-        units="nm",
+        units="nanometer",
         description="Peak 3 (Number) [nm]",
         mandatory=False,
-        section="Measurement Results (Number Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK3NUM:v0"],
     )
 
-    dls_pk3numwidth = PropertyTypeAssignment(
-        code="DLS_PK3NUMWIDTH",
+    dls_peak3_number_width_nanometer = PropertyTypeAssignment(
+        code="DLS_PEAK3_NUMBER_WIDTH_NANOMETER",
         data_type="REAL",
         property_label="Peak 3 Width (Number)",
-        units="nm",
+        units="nanometer",
         description="Peak 3 Width (Number) [nm]",
         mandatory=False,
-        section="Measurement Results (Number Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK3NUMWIDTH:v0"],
     )
 
-    dls_pk3numpd = PropertyTypeAssignment(
-        code="DLS_PK3NUMPD",
+    dls_peak3_number_polydispersity = PropertyTypeAssignment(
+        code="DLS_PEAK3_NUMBER_POLYDISPERSITY",
         data_type="REAL",
         property_label="Peak 3 Polydispersity (Number)",
         description="Peak 3 Polydispersity (Number)",
         mandatory=False,
-        section="Measurement Results (Number Distribution)",
+        section="DLS Details",
         prev_versions=["DLS.PK3NUMPD:v0"],
     )
 
-    dls_pk1zeta = PropertyTypeAssignment(
-        code="DLS_PK1ZETA",
+    dls_peak1_zeta_millivolt = PropertyTypeAssignment(
+        code="DLS_PEAK1_ZETA_MILLIVOLT",
         data_type="REAL",
         property_label="Peak 1 (Zeta)",
-        units="mV",
+        units="millivolt",
         description="Peak 1 (Zetapotential) [mV]",
         mandatory=False,
-        section="Measurement Results (Zeta Potential)",
+        section="DLS Details",
         prev_versions=["DLS.PK1ZETA:v0"],
     )
 
-    dls_pk1zetawidth = PropertyTypeAssignment(
-        code="DLS_PK1ZETAWIDTH",
+    dls_peak1_zeta_width_millivolt = PropertyTypeAssignment(
+        code="DLS_PEAK1_ZETA_WIDTH_MILLIVOLT",
         data_type="REAL",
         property_label="Peak 1 Width (Zeta)",
-        units="mV",
+        units="millivolt",
         description="Peak 1 Width (Zetapotential) [mV]",
         mandatory=False,
-        section="Measurement Results (Zeta Potential)",
+        section="DLS Details",
         prev_versions=["DLS.PK1ZETAWIDTH:v0"],
     )
 
-    dls_pk2zeta = PropertyTypeAssignment(
-        code="DLS_PK2ZETA",
+    dls_peak2_zeta_millivolt = PropertyTypeAssignment(
+        code="DLS_PEAK2_ZETA_MILLIVOLT",
         data_type="REAL",
         property_label="Peak 2 (Zeta)",
-        units="mV",
+        units="millivolt",
         description="Peak 2 (Zetapotential) [mV]",
         mandatory=False,
-        section="Measurement Results (Zeta Potential)",
+        section="DLS Details",
         prev_versions=["DLS.PK2ZETA:v0"],
     )
 
-    dls_pk2zetawidth = PropertyTypeAssignment(
-        code="DLS_PK2ZETAWIDTH",
+    dls_peak2_zeta_width_millivolt = PropertyTypeAssignment(
+        code="DLS_PEAK2_ZETA_WIDTH_MILLIVOLT",
         data_type="REAL",
         property_label="Peak 2 Width (Zeta)",
-        units="mV",
+        units="millivolt",
         description="Peak 2 Width (Zetapotential) [mV]",
         mandatory=False,
-        section="Measurement Results (Zeta Potential)",
+        section="DLS Details",
         prev_versions=["DLS.PK2ZETAWIDTH:v0"],
     )
 
-    dls_pk3zeta = PropertyTypeAssignment(
-        code="DLS_PK3ZETA",
+    dls_peak3_zeta_millivolt = PropertyTypeAssignment(
+        code="DLS_PEAK3_ZETA_MILLIVOLT",
         data_type="REAL",
         property_label="Peak 3 (Zeta)",
-        units="mV",
+        units="millivolt",
         description="Peak 3 (Zetapotential) [mV]",
         mandatory=False,
-        section="Measurement Results (Zeta Potential)",
+        section="DLS Details",
         prev_versions=["DLS.PK3ZETA:v0"],
     )
 
-    dls_pk3zetawidth = PropertyTypeAssignment(
-        code="DLS_PK3ZETAWIDTH",
+    dls_peak3_zeta_width_millivolt = PropertyTypeAssignment(
+        code="DLS_PEAK3_ZETA_WIDTH_MILLIVOLT",
         data_type="REAL",
         property_label="Peak 3 Width (Zeta)",
-        units="mV",
+        units="millivolt",
         description="Peak 3 Width (Zetapotential) [mV]",
         mandatory=False,
-        section="Measurement Results (Zeta Potential)",
+        section="DLS Details",
         prev_versions=["DLS.PK3ZETAWIDTH:v0"],
     )
 
-    dls_analysismodel = PropertyTypeAssignment(
-        code="DLS_ANALYSISMODEL",
+    dls_analysis_model = PropertyTypeAssignment(
+        code="DLS_ANALYSIS_MODEL",
         data_type="VARCHAR",
         property_label="Analysis Model",
         description="Analysis Model",
         mandatory=False,
-        section="Measurement Information",
+        section="DLS Details",
         prev_versions=["DLS.ANALYSISMODEL:v0"],
     )
 
@@ -974,69 +974,69 @@ class DLS(Measurement):
         property_label="Measured Intercept",
         description="Measured Intercept",
         mandatory=False,
-        section="Measurement Information",
+        section="DLS Details",
         prev_versions=["DLS.INTERCEPT:v0"],
     )
 
-    dls_sizemerit = PropertyTypeAssignment(
-        code="DLS_SIZEMERIT",
+    dls_size_merit = PropertyTypeAssignment(
+        code="DLS_SIZE_MERIT",
         data_type="REAL",
         property_label="Size Merit",
         description="Size Merit",
         mandatory=False,
-        section="Measurement Information",
+        section="DLS Details",
         prev_versions=["DLS.SIZEMERIT:v0"],
     )
 
-    dls_cumulantsfiterror = PropertyTypeAssignment(
-        code="DLS_CUMULANTSFITERROR",
+    dls_cumulants_fit_error = PropertyTypeAssignment(
+        code="DLS_CUMULANTS_FIT_ERROR",
         data_type="REAL",
         property_label="Cumulants Fit Error",
         description="Cumulants Fit Error",
         mandatory=False,
-        section="Measurement Information",
+        section="DLS Details",
         prev_versions=["DLS.CUMULANTSFITERROR:v0"],
     )
 
-    dls_multimodalfiterror = PropertyTypeAssignment(
-        code="DLS_MULTIMODALFITERROR",
+    dls_multimodal_fit_error = PropertyTypeAssignment(
+        code="DLS_MULTIMODAL_FIT_ERROR",
         data_type="REAL",
         property_label="Multimodal Fit Error",
         description="Multimodal Fit Error",
         mandatory=False,
-        section="Measurement Information",
+        section="DLS Details",
         prev_versions=["DLS.MULTIMODALFITERROR:v0"],
     )
 
-    dls_fkamodel = PropertyTypeAssignment(
-        code="DLS_FKAMODEL",
+    dls_fka_model = PropertyTypeAssignment(
+        code="DLS_FKA_MODEL",
         data_type="VARCHAR",
         property_label="Fka Model",
         description="Fka Model",
         mandatory=False,
-        section="Measurement Information",
+        section="DLS Details",
         prev_versions=["DLS.FKAMODEL:v0"],
     )
 
-    dls_volt = PropertyTypeAssignment(
-        code="DLS_VOLT",
+    dls_measured_voltage_volt = PropertyTypeAssignment(
+        code="DLS_MEASURED_VOLTAGE_VOLT",
         data_type="REAL",
         property_label="Measured Voltage",
-        units="V",
+        units="volt",
         description="Measured Voltage [V]",
         mandatory=False,
-        section="Measurement Information",
+        section="DLS Details",
         prev_versions=["DLS.VOLT:v0"],
     )
 
-    dls_cond = PropertyTypeAssignment(
-        code="DLS_COND",
+    dls_conductivity_millisiemens_per_centimeter = PropertyTypeAssignment(
+        code="DLS_CONDUCTIVITY_MILLISIEMENS_PER_CENTIMETER",
         data_type="REAL",
         property_label="Conductivity",
-        units="mS/cm",
+        units="millisiemens/centimeter",
         description="Conductivity [mS/cm]",
         mandatory=False,
-        section="Measurement Information",
+        section="DLS Details",
         prev_versions=["DLS.COND:v0"],
     )
 
@@ -1051,57 +1051,57 @@ class DCPD(Measurement):
         prev_versions=["EXPERIMENTAL_STEP.DCPD:v0"],
     )
 
-    dcpd_pot_drop_cal = PropertyTypeAssignment(
-        code="DCPD_POT_DROP_CAL",
+    dcpd_potential_drop_calibration = PropertyTypeAssignment(
+        code="DCPD_POTENTIAL_DROP_CALIBRATION",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="DCPD_POT_CAL",
         property_label="Potential Drop Calibration",
         description="Potential Drop Calibration",
         mandatory=False,
-        section="Setup",
+        section="DCPD Details",
         prev_versions=["DCPD_POT_DROP_CAL:v0"],
     )
 
-    dcpd_current = PropertyTypeAssignment(
-        code="DCPD_CURRENT",
+    dcpd_current_ampere = PropertyTypeAssignment(
+        code="DCPD_CURRENT_AMPERE",
         data_type="REAL",
         property_label="Current",
-        units="A",
+        units="ampere",
         description="DCPD Current [A]",
         mandatory=False,
-        section="Setup",
+        section="DCPD Details",
         prev_versions=["DCPD_CURRENT:v0"],
     )
 
-    dcpd_initial_cracklength = PropertyTypeAssignment(
-        code="DCPD_INITIAL_CRACKLENGTH",
+    dcpd_initial_crack_length_millimeter = PropertyTypeAssignment(
+        code="DCPD_INITIAL_CRACK_LENGTH_MILLIMETER",
         data_type="REAL",
-        property_label="Initial Cracklength (measured optically)",
-        units="mm",
+        property_label="Initial crack length (measured optically)",
+        units="millimeter",
         description="Initial Cracklength (measured optically) [mm]",
         mandatory=False,
-        section="Setup",
+        section="DCPD Details",
         prev_versions=["DCPD_INITIAL_CRACKLENGTH:v0"],
     )
 
-    dcpd_yzero_fitted = PropertyTypeAssignment(
-        code="DCPD_YZERO_FITTED",
+    dcpd_yzero_fitted_millimeter = PropertyTypeAssignment(
+        code="DCPD_YZERO_FITTED_MILLIMETER",
         data_type="REAL",
         property_label="Y0 in Johnson Formula fitted for Notch Geometry",
-        units="mm",
+        units="millimeter",
         description="Y0 in Johnson Formula fitted for Notch Geometry [mm]",
         mandatory=False,
-        section="Setup",
+        section="DCPD Details",
         prev_versions=["DCPD_YZERO_FITTED:v0"],
     )
 
-    fem_fit_eq = PropertyTypeAssignment(
-        code="FEM_FIT_EQ",
+    fem_fit_equation = PropertyTypeAssignment(
+        code="FEM_FIT_EQUATION",
         data_type="VARCHAR",
         property_label="Equation of FEM Fit a = f(U)",
         description="Equation of FEM Fit a = f(U)",
         mandatory=False,
-        section="Setup",
+        section="DCPD Details",
         prev_versions=["FEM_FIT_EQ:v0"],
     )
 
@@ -1111,18 +1111,18 @@ class DCPD(Measurement):
         property_label="Output Signal proportional to Potential Drop",
         description="Output Signal proportional to Potential Drop",
         mandatory=False,
-        section="Direct Amplification of Corrected Potential Drop",
+        section="DCPD Details",
         prev_versions=["DCPD_PROPORTIONAL_POTENTIAL:v0"],
     )
 
-    dcpd_initial_potential_drop = PropertyTypeAssignment(
-        code="DCPD_INITIAL_POTENTIAL_DROP",
+    dcpd_initial_potential_drop_volt = PropertyTypeAssignment(
+        code="DCPD_INITIAL_POTENTIAL_DROP_VOLT",
         data_type="REAL",
         property_label="Initial Potential Drop (amplified)",
-        units="V",
+        units="volt",
         description="Initial Potential Drop (amplified) [V]",
         mandatory=False,
-        section="Direct Amplification of Corrected Potential Drop",
+        section="DCPD Details",
         prev_versions=["DCPD_INITIAL_POTENTIAL_DROP:v0"],
     )
 
@@ -1132,49 +1132,49 @@ class DCPD(Measurement):
         property_label="Amplification Factor",
         description="Amplification Factor",
         mandatory=False,
-        section="Direct Amplification of Corrected Potential Drop",
+        section="DCPD Details",
         prev_versions=["DCPD_AMPLIFICATION_FACTOR:v0"],
     )
 
     dcpd_linearised_potential = PropertyTypeAssignment(
         code="DCPD_LINEARISED_POTENTIAL",
         data_type="BOOLEAN",
-        property_label="Output Signal Proportional to Cracklength",
+        property_label="Output signal proportional to crack length",
         description="Output Signal Proportional to Cracklength",
         mandatory=False,
-        section="Output Potential Proportional to Cracklength",
+        section="DCPD Details",
         prev_versions=["DCPD_LINEARISED_POTENTIAL:v0"],
     )
 
-    dcpd_temp_comp = PropertyTypeAssignment(
-        code="DCPD_TEMP_COMP",
+    dcpd_temperature_compensation = PropertyTypeAssignment(
+        code="DCPD_TEMPERATURE_COMPENSATION",
         data_type="BOOLEAN",
         property_label="Temperature Compensation",
         description="Temperature Compensation",
         mandatory=False,
-        section="Temperature Compensation",
+        section="DCPD Details",
         prev_versions=["DCPD_TEMP_COMP:v0"],
     )
 
-    dcpd_initial_temp = PropertyTypeAssignment(
-        code="DCPD_INITIAL_TEMP",
+    dcpd_initial_temperature_celsius = PropertyTypeAssignment(
+        code="DCPD_INITIAL_TEMPERATURE_CELSIUS",
         data_type="REAL",
         property_label="Initial Temperature",
         units="celsius",
         description="Initial Temperature [°C]",
         mandatory=False,
-        section="Temperature Compensation",
+        section="DCPD Details",
         prev_versions=["DCPD_INITIAL_TEMP:v0"],
     )
 
-    dcpd_temp_coeff = PropertyTypeAssignment(
-        code="DCPD_TEMP_COEFF",
+    dcpd_temperature_coefficient_per_kelvin = PropertyTypeAssignment(
+        code="DCPD_TEMPERATURE_COEFFICIENT_PER_KELVIN",
         data_type="REAL",
         property_label="Temperature Coefficient of Resistivity",
-        units="1/delta_degC",
+        units="1/kelvin",
         description="Temperature Coefficient of Resistivity [°C^-1]",
         mandatory=False,
-        section="Temperature Compensation",
+        section="DCPD Details",
         prev_versions=["DCPD_TEMP_COEFF:v0"],
     )
 
@@ -1198,7 +1198,7 @@ class SIMS(Measurement):
         property_label="Customer",
         description="Name of the person for whom the measurement is performed",
         mandatory=False,
-        section="General Information",
+        section="SIMS Details",
         prev_versions=["CUSTOMER:v0"],
     )
 
@@ -1208,7 +1208,7 @@ class SIMS(Measurement):
         property_label="Measurement Mode",
         description="Which measurement mode was used?",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["MEASUREMENT_MODE:v0"],
     )
 
@@ -1219,7 +1219,7 @@ class SIMS(Measurement):
         property_label="Primary Ion",
         description="Primary ion used for analysis",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["SIMS_PRIMARY_ION:v0"],
     )
 
@@ -1230,62 +1230,62 @@ class SIMS(Measurement):
         property_label="Polarity",
         description="Polarity",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["SIMS_POLARITY:v0"],
     )
 
-    sims_lmig_current_dc = PropertyTypeAssignment(
-        code="SIMS_LMIG_CURRENT_DC",
+    sims_lmig_current_dc_nanoampere = PropertyTypeAssignment(
+        code="SIMS_LMIG_CURRENT_DC_NANOAMPERE",
         data_type="REAL",
         property_label="LMIG Current DC",
-        units="nA",
+        units="nanoampere",
         description="LMIG Current direct current (DC) in nA",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["SIMS_LMIG_CURRENT_DC:v0"],
     )
 
-    sims_lmig_current_p = PropertyTypeAssignment(
-        code="SIMS_LMIG_CURRENT_P",
+    sims_lmig_current_p_picoampere = PropertyTypeAssignment(
+        code="SIMS_LMIG_CURRENT_P_PICOAMPERE",
         data_type="REAL",
         property_label="LMIG Current P",
-        units="pA",
+        units="picoampere",
         description="LMIG Current pulsed (P) in pA",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["SIMS_LMIG_CURRENT_P:v0"],
     )
 
-    sims_lmig_pulse_width = PropertyTypeAssignment(
-        code="SIMS_LMIG_PULSE_WIDTH",
+    sims_lmig_pulse_width_nanoseconds = PropertyTypeAssignment(
+        code="SIMS_LMIG_PULSE_WIDTH_NANOSECONDS",
         data_type="REAL",
         property_label="Primary ion beam pulse width",
-        units="ns",
+        units="nanosecond",
         description="Primary ion beam pulse width in ns",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["SIMS_LMIG_PULSE_WIDTH:v0"],
     )
 
-    sims_lmig_raster_size = PropertyTypeAssignment(
-        code="SIMS_LMIG_RASTER_SIZE",
+    sims_lmig_raster_size_micrometer = PropertyTypeAssignment(
+        code="SIMS_LMIG_RASTER_SIZE_MICROMETER",
         data_type="REAL",
         property_label="Primary ion beam raster size",
         units="micrometer",
         description="Primary ion beam raster size in µm",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["SIMS_LMIG_RASTER_SIZE:v0"],
     )
 
-    charge_compensation = PropertyTypeAssignment(
-        code="CHARGE_COMPENSATION",
+    charge_compensation_volt = PropertyTypeAssignment(
+        code="CHARGE_COMPENSATION_VOLT",
         data_type="REAL",
         property_label="Charge compensation",
-        units="V",
+        units="volt",
         description="Charge compensation in V",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["CHARGE_COMPENSATION:v0"],
     )
 
@@ -1295,7 +1295,7 @@ class SIMS(Measurement):
         property_label="Was delayed extraction used?",
         description="Indicates whether delayed extraction is used",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["DELAYED_EXTRACTION:v0"],
     )
 
@@ -1305,7 +1305,7 @@ class SIMS(Measurement):
         property_label="Was gas flooding used?",
         description="Indicates whether gas flooding is used",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["GAS_FLOODING:v0"],
     )
 
@@ -1315,7 +1315,7 @@ class SIMS(Measurement):
         property_label="Stop Condition",
         description="Stop condition for acquisition",
         mandatory=False,
-        section="Experimental Settings",
+        section="SIMS Details",
         prev_versions=["STOP_CONDITION:v0"],
     )
 
@@ -1325,40 +1325,40 @@ class SIMS(Measurement):
         property_label="Sputter Source",
         description="Sputter Source",
         mandatory=False,
-        section="Depth Profiling",
+        section="SIMS Details",
         prev_versions=["SPUTTER_SOURCE:v0"],
     )
 
-    sims_dsc_voltage = PropertyTypeAssignment(
-        code="SIMS_DSC_VOLTAGE",
+    sims_dsc_voltage_kilovolt = PropertyTypeAssignment(
+        code="SIMS_DSC_VOLTAGE_KILOVOLT",
         data_type="REAL",
         property_label="DSC Voltage",
-        units="kV",
+        units="kilovolt",
         description="DSC Voltage in kV",
         mandatory=False,
-        section="Depth Profiling",
+        section="SIMS Details",
         prev_versions=["SIMS_DSC_VOLTAGE:v0"],
     )
 
-    sims_dsc_current = PropertyTypeAssignment(
-        code="SIMS_DSC_CURRENT",
+    sims_dsc_current_nanoampere = PropertyTypeAssignment(
+        code="SIMS_DSC_CURRENT_NANOAMPERE",
         data_type="REAL",
         property_label="DSC Current",
-        units="nA",
+        units="nanoampere",
         description="DSC Current in nA",
         mandatory=False,
-        section="Depth Profiling",
+        section="SIMS Details",
         prev_versions=["SIMS_DSC_CURRENT:v0"],
     )
 
-    sims_dsc_raster_size = PropertyTypeAssignment(
-        code="SIMS_DSC_RASTER_SIZE",
+    sims_dsc_raster_size_micrometer = PropertyTypeAssignment(
+        code="SIMS_DSC_RASTER_SIZE_MICROMETER",
         data_type="REAL",
         property_label="Secondary ion beam raster size",
         units="micrometer",
         description="Secondary (Sputter) ion beam raster size in µm",
         mandatory=False,
-        section="Depth Profiling",
+        section="SIMS Details",
         prev_versions=["SIMS_DSC_RASTER_SIZE:v0"],
     )
 
@@ -1368,7 +1368,7 @@ class SIMS(Measurement):
         property_label="Stitching",
         description="Indicates whether the image was acquired by stitching",
         mandatory=False,
-        section="Imaging",
+        section="SIMS Details",
         prev_versions=["STITCHING:v0"],
     )
 
@@ -1378,7 +1378,7 @@ class SIMS(Measurement):
         property_label="Total stitching area (mm x mm)",
         description="Total area of the stitched image in mm x mm",
         mandatory=False,
-        section="Imaging",
+        section="SIMS Details",
         prev_versions=["STITCHING_TOTAL_AREA:v0"],
     )
 
@@ -1388,18 +1388,18 @@ class SIMS(Measurement):
         property_label="Frames per Patch",
         description="Number of frames acquired for each patch",
         mandatory=False,
-        section="Imaging",
+        section="SIMS Details",
         prev_versions=["STITCHING_FRAMES_PER_PATCH:v0"],
     )
 
-    stitching_pixel_density = PropertyTypeAssignment(
-        code="STITCHING_PIXEL_DENSITY",
+    stitching_pixel_density_pixels_per_millimeter = PropertyTypeAssignment(
+        code="STITCHING_PIXEL_DENSITY_PIXELS_PER_MILLIMETER",
         data_type="REAL",
         property_label="Pixel Density",
-        units="pixels/mm",
+        units="pixels/millimeter",
         description="Pixel density of the stitched image in pixel/mm",
         mandatory=False,
-        section="Imaging",
+        section="SIMS Details",
         prev_versions=["STITCHING_PIXEL_DENSITY:v0"],
     )
 
@@ -1420,7 +1420,7 @@ class NMR(Measurement):
         property_label="Nucleus (direct)",
         description="Nucleus (direct)",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.NUCLEUS_DIRECT:v0"],
     )
 
@@ -1431,7 +1431,7 @@ class NMR(Measurement):
         property_label="Nucleus (indirect, 2D only)",
         description="Nucleus (indirect, 2D only)",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.NUCLEUS_INDIRECT:v0"],
     )
 
@@ -1442,18 +1442,18 @@ class NMR(Measurement):
         property_label="Solvent",
         description="NMR Solvent",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.SOLVENT:v0"],
     )
 
-    nmr_frequency = PropertyTypeAssignment(
-        code="NMR_FREQUENCY",
+    nmr_frequency_megahertz = PropertyTypeAssignment(
+        code="NMR_FREQUENCY_MEGAHERTZ",
         data_type="REAL",
         property_label="Frequency",
-        units="MHz",
+        units="megahertz",
         description="NMR Frequency [MHz]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.FREQUENCY:v0"],
     )
 
@@ -1464,39 +1464,39 @@ class NMR(Measurement):
         property_label="Experiment",
         description="NMR Experiment",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.EXPERIMENT:v0"],
     )
 
-    number_of_scans = PropertyTypeAssignment(
-        code="NUMBER_OF_SCANS",
+    n_scans = PropertyTypeAssignment(
+        code="N_SCANS",
         data_type="INTEGER",
         property_label="Number of scans",
         description="Number of scans accumulated for the measurement.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.SCANS:v0"],
     )
 
-    nmr_start_chemical_shift = PropertyTypeAssignment(
-        code="NMR_START_CHEMICAL_SHIFT",
+    nmr_start_chemical_shift_parts_per_million = PropertyTypeAssignment(
+        code="NMR_START_CHEMICAL_SHIFT_PARTS_PER_MILLION",
         data_type="REAL",
         property_label="Start Chemical Shift",
         units="ppm",
         description="Start Chemical Shift [ppm]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.START_CHEMICAL_SHIFT:v0"],
     )
 
-    nmr_end_chemical_shift = PropertyTypeAssignment(
-        code="NMR_END_CHEMICAL_SHIFT",
+    nmr_end_chemical_shift_parts_per_million = PropertyTypeAssignment(
+        code="NMR_END_CHEMICAL_SHIFT_PARTS_PER_MILLION",
         data_type="REAL",
         property_label="End Chemical Shift",
         units="ppm",
         description="End Chemical Shift [ppm]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.END_CHEMICAL_SHIFT:v0"],
     )
 
@@ -1506,40 +1506,40 @@ class NMR(Measurement):
         property_label="Quantitative NMR",
         description="Quantitative NMR",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.IS_QNMR:v0"],
     )
 
-    nmr_pulse_angle = PropertyTypeAssignment(
-        code="NMR_PULSE_ANGLE",
+    nmr_pulse_angle_degrees = PropertyTypeAssignment(
+        code="NMR_PULSE_ANGLE_DEGREES",
         data_type="REAL",
         property_label="Pulse Angle",
         units="degree",
         description="Pulse Angle [degree]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.PULSE_ANGLE:v0"],
     )
 
-    nmr_interpulse_delay = PropertyTypeAssignment(
-        code="NMR_INTERPULSE_DELAY",
+    nmr_interpulse_delay_seconds = PropertyTypeAssignment(
+        code="NMR_INTERPULSE_DELAY_SECONDS",
         data_type="REAL",
         property_label="Interpulse Delay",
-        units="s",
+        units="second",
         description="Interpulse Delay [s]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.INTERPULSE_DELAY:v0"],
     )
 
-    nmr_acquisition_time = PropertyTypeAssignment(
-        code="NMR_ACQUISITION_TIME",
+    nmr_acquisition_time_seconds = PropertyTypeAssignment(
+        code="NMR_ACQUISITION_TIME_SECONDS",
         data_type="REAL",
         property_label="Acquisition Time",
-        units="s",
+        units="second",
         description="Acquisition Time [s]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="NMR Details",
         prev_versions=["NMR.ACQUISITION_TIME:v0"],
     )
 
@@ -1567,13 +1567,13 @@ class ImageSeries(ImagingMeasurement):
         prev_versions=["EXPERIMENTAL_STEP.IMAGE_SERIES:v0"],
     )
 
-    image_series_count = PropertyTypeAssignment(
-        code="IMAGE_SERIES_COUNT",
+    n_images = PropertyTypeAssignment(
+        code="N_IMAGES",
         data_type="INTEGER",
         property_label="Number of images recorded",
         description="Number of images recorded",
         mandatory=False,
-        section="Image Series Information",
+        section="Image Series Details",
         prev_versions=["IMAGE_SERIES_COUNT:v0"],
     )
 
@@ -1593,7 +1593,7 @@ class ElectronMicroscopy(Measurement):
         property_label="Image size X",
         description="Image size in X direction.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="Electron Microscopy Details",
         prev_versions=["SEM.IMAGESIZEX:v0", "TEM.IMAGESIZEX:v0"],
     )
 
@@ -1603,7 +1603,7 @@ class ElectronMicroscopy(Measurement):
         property_label="Image size Y",
         description="Image size in Y direction.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="Electron Microscopy Details",
         prev_versions=["SEM.IMAGESIZEY:v0", "TEM.IMAGESIZEY:v0"],
     )
 
@@ -1613,7 +1613,7 @@ class ElectronMicroscopy(Measurement):
         property_label="Operating mode",
         description="Operating mode of the electron microscope.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="Electron Microscopy Details",
         prev_versions=["SEM.OPERATINGMODE:v0", "TEM.OPERATINGMODE:v0"],
     )
 
@@ -1623,7 +1623,7 @@ class ElectronMicroscopy(Measurement):
         property_label="Detector",
         description="Detector used to record the signal.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="Electron Microscopy Details",
         prev_versions=["SEM.DETECTOR:v0", "TEM.DETECTOR:v0"],
     )
 
@@ -1633,7 +1633,7 @@ class ElectronMicroscopy(Measurement):
         property_label="Projector mode",
         description="Projector mode of the electron microscope.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="Electron Microscopy Details",
         prev_versions=["SEM.PROJECTORMODE:v0", "TEM.PROJECTORMODE:v0"],
     )
 
@@ -1643,7 +1643,7 @@ class ElectronMicroscopy(Measurement):
         property_label="Pixel size X",
         description="Pixel size in X direction.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="Electron Microscopy Details",
         prev_versions=["SEM.PIXELSIZEX:v0", "TEM.PIXELSIZEX:v0"],
     )
 
@@ -1653,7 +1653,7 @@ class ElectronMicroscopy(Measurement):
         property_label="Pixel size Y",
         description="Pixel size in Y direction.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="Electron Microscopy Details",
         prev_versions=["SEM.PIXELSIZEY:v0", "TEM.PIXELSIZEY:v0"],
     )
 
@@ -1663,7 +1663,7 @@ class ElectronMicroscopy(Measurement):
         property_label="Acceleration voltage (keV)",
         description="Acceleration voltage of the electron beam [keV].",
         mandatory=False,
-        section="Measurement Parameters",
+        section="Electron Microscopy Details",
         prev_versions=["SEM.ACCELERATIONVOLTAGE:v0", "TEM.ACCELERATIONVOLTAGE:v0"],
     )
 
@@ -1673,7 +1673,7 @@ class ElectronMicroscopy(Measurement):
         property_label="Magnification",
         description="Magnification of the image.",
         mandatory=False,
-        section="Measurement Parameters",
+        section="Electron Microscopy Details",
         prev_versions=["SEM.MAGNIFICATION:v0", "TEM.MAGNIFICATION:v0"],
     )
 
@@ -1687,13 +1687,13 @@ class SEM(ElectronMicroscopy):
         prev_versions=["EXPERIMENTAL_STEP.SEM:v0"],
     )
 
-    sem_workingdistance = PropertyTypeAssignment(
-        code="SEM_WORKINGDISTANCE",
+    sem_working_distance = PropertyTypeAssignment(
+        code="SEM_WORKING_DISTANCE",
         data_type="VARCHAR",
         property_label="Working Distance (mm)",
         description="Working Distance [mm]",
         mandatory=False,
-        section="Measurement Parameters",
+        section="SEM Details",
         prev_versions=["SEM.WORKINGDISTANCE:v0"],
     )
 
@@ -1708,13 +1708,13 @@ class TEM(ElectronMicroscopy):
         prev_versions=["EXPERIMENTAL_STEP.TEM:v0"],
     )
 
-    tem_cameralength = PropertyTypeAssignment(
-        code="TEM_CAMERALENGTH",
+    tem_camera_length = PropertyTypeAssignment(
+        code="TEM_CAMERA_LENGTH",
         data_type="VARCHAR",
         property_label="Camera Length",
         description="Camera Length",
         mandatory=False,
-        section="Measurement Parameters",
+        section="TEM Details",
         prev_versions=["TEM.CAMERALENGTH:v0"],
     )
 
@@ -1724,7 +1724,7 @@ class TEM(ElectronMicroscopy):
         property_label="Spot Index",
         description="Spot Index",
         mandatory=False,
-        section="Measurement Parameters",
+        section="TEM Details",
         prev_versions=["TEM.SPOT_INDEX:v0"],
     )
 
@@ -1734,7 +1734,7 @@ class TEM(ElectronMicroscopy):
         property_label="Gun Lens Setting",
         description="Gun Lens Setting",
         mandatory=False,
-        section="Measurement Parameters",
+        section="TEM Details",
         prev_versions=["TEM.GUN_LENS_SETTING:v0"],
     )
 
@@ -1744,47 +1744,47 @@ class TEM(ElectronMicroscopy):
         property_label="C2 Aperture",
         description="C2 Aperture",
         mandatory=False,
-        section="Measurement Parameters",
+        section="TEM Details",
         prev_versions=["TEM.C2_APERTURE_NAME:v0"],
     )
 
-    tem_obj_aperture_name = PropertyTypeAssignment(
-        code="TEM_OBJ_APERTURE_NAME",
+    tem_objective_aperture_name = PropertyTypeAssignment(
+        code="TEM_OBJECTIVE_APERTURE_NAME",
         data_type="VARCHAR",
         property_label="Objective Aperture",
         description="Objective Aperture",
         mandatory=False,
-        section="Measurement Parameters",
+        section="TEM Details",
         prev_versions=["TEM.OBJ_APERTURE_NAME:v0"],
     )
 
-    tem_saed_aperturediameter = PropertyTypeAssignment(
-        code="TEM_SAED_APERTUREDIAMETER",
+    tem_saed_aperture_diameter = PropertyTypeAssignment(
+        code="TEM_SAED_APERTURE_DIAMETER",
         data_type="VARCHAR",
         property_label="SAED Aperture Diameter",
         description="SAED Aperture Diameter",
         mandatory=False,
-        section="Measurement Parameters",
+        section="TEM Details",
         prev_versions=["TEM.SAED_APERTUREDIAMETER:v0"],
     )
 
-    tem_saed_apertureposx = PropertyTypeAssignment(
-        code="TEM_SAED_APERTUREPOSX",
+    tem_saed_aperture_position_x = PropertyTypeAssignment(
+        code="TEM_SAED_APERTURE_POSITION_X",
         data_type="VARCHAR",
-        property_label="SAED Aperture Pos X",
+        property_label="SAED aperture position X",
         description="SAED Aperture Pos X",
         mandatory=False,
-        section="Measurement Parameters",
+        section="TEM Details",
         prev_versions=["TEM.SAED_APERTUREPOSX:v0"],
     )
 
-    tem_saed_apertureposy = PropertyTypeAssignment(
-        code="TEM_SAED_APERTUREPOSY",
+    tem_saed_aperture_position_y = PropertyTypeAssignment(
+        code="TEM_SAED_APERTURE_POSITION_Y",
         data_type="VARCHAR",
-        property_label="SAED Aperture PosY",
+        property_label="SAED aperture position Y",
         description="SAED Aperture Pos Y",
         mandatory=False,
-        section="Measurement Parameters",
+        section="TEM Details",
         prev_versions=["TEM.SAED_APERTUREPOSY:v0"],
     )
 
@@ -1810,62 +1810,62 @@ class PowderXRD(XRD):
         prev_versions=["EXPERIMENTAL_STEP.PXRD_MEASUREMENT:v0"],
     )
 
-    time_per_step = PropertyTypeAssignment(
-        code="TIME_PER_STEP",
+    time_per_step_seconds = PropertyTypeAssignment(
+        code="TIME_PER_STEP_SECONDS",
         data_type="REAL",
         property_label="Time per step",
-        units="s",
+        units="second",
         description="Time per step in seconds",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["TIME_PER_STEP:v0"],
     )
 
-    rotation_speed = PropertyTypeAssignment(
-        code="ROTATION_SPEED",
+    rotation_speed_revolutions_per_minute = PropertyTypeAssignment(
+        code="ROTATION_SPEED_REVOLUTIONS_PER_MINUTE",
         data_type="REAL",
         property_label="Rotation speed",
-        units="rpm",
+        units="revolutions_per_minute",
         description="Sample rotation speed in revolutions per minute (rpm)",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["ROTATION_SPEED:v0"],
     )
 
-    xray_tube_voltage = PropertyTypeAssignment(
-        code="XRAY_TUBE_VOLTAGE",
+    xray_tube_voltage_kilovolt = PropertyTypeAssignment(
+        code="XRAY_TUBE_VOLTAGE_KILOVOLT",
         data_type="REAL",
         property_label="X-ray tube voltage",
-        units="kV",
+        units="kilovolt",
         description="Acceleration voltage of the X-ray tube in kilovolts (kV)",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["VOLTAGE:v0"],
     )
 
-    xray_tube_current = PropertyTypeAssignment(
-        code="XRAY_TUBE_CURRENT",
+    xray_tube_current_milliampere = PropertyTypeAssignment(
+        code="XRAY_TUBE_CURRENT_MILLIAMPERE",
         data_type="REAL",
         property_label="X-ray tube current",
-        units="mA",
+        units="milliampere",
         description="Tube current of the X-ray source in milliamperes (mA)",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["CURRENT:v0"],
     )
 
-    tube_material = PropertyTypeAssignment(
-        code="TUBE_MATERIAL",
+    xray_tube_material = PropertyTypeAssignment(
+        code="XRAY_TUBE_MATERIAL",
         data_type="VARCHAR",
         property_label="X-ray tube material",
         description="Material of the X-ray tube anode (e.g. Cu, Co, Mo)",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["TUBE_MATERIAL:v0"],
     )
 
-    xray_wavelength = PropertyTypeAssignment(
-        code="XRAY_WAVELENGTH",
+    xray_wavelength_angstrom = PropertyTypeAssignment(
+        code="XRAY_WAVELENGTH_ANGSTROM",
         data_type="REAL",
         property_label="X-ray wavelength",
         units="angstrom",
@@ -1873,17 +1873,17 @@ class PowderXRD(XRD):
         "wavelength is associated with the tube, and it can refer to alpha "
         "1 or to the average depending on the tube configuration",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["XRAY_WAVELENGTH:v0"],
     )
 
-    tube_configuration_name = PropertyTypeAssignment(
-        code="TUBE_CONFIGURATION_NAME",
+    xray_tube_configuration_name = PropertyTypeAssignment(
+        code="XRAY_TUBE_CONFIGURATION_NAME",
         data_type="VARCHAR",
         property_label="X-ray tube configuration",
         description="Instrument-specific X-ray tube configuration identifier",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["TUBE_CONFIGURATION_NAME:v0"],
     )
 
@@ -1893,40 +1893,40 @@ class PowderXRD(XRD):
         property_label="Goniometer type",
         description="Type of goniometer used for the measurement",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["GONIOMETER_TYPE:v0"],
     )
 
-    start_2theta = PropertyTypeAssignment(
-        code="START_2THETA",
+    start_2theta_degrees = PropertyTypeAssignment(
+        code="START_2THETA_DEGREES",
         data_type="REAL",
         property_label="Start 2Theta",
         units="degree",
         description="Starting angle of the 2Theta range in degrees",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["START_2THETA:v0"],
     )
 
-    end_2theta = PropertyTypeAssignment(
-        code="END_2THETA",
+    end_2theta_degrees = PropertyTypeAssignment(
+        code="END_2THETA_DEGREES",
         data_type="REAL",
         property_label="End 2Theta",
         units="degree",
         description="Ending angle of the 2Theta range in degrees",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["END_2THETA:v0"],
     )
 
-    step_size_2theta = PropertyTypeAssignment(
-        code="STEP_SIZE_2THETA",
+    step_size_2theta_degrees = PropertyTypeAssignment(
+        code="STEP_SIZE_2THETA_DEGREES",
         data_type="REAL",
         property_label="Step size 2Theta",
         units="degree",
         description="Step size of the 2Theta range in degrees",
         mandatory=False,
-        section="Experimental Details",
+        section="Powder XRD Details",
         prev_versions=["STEP_SIZE_2THETA:v0"],
     )
 
@@ -1941,15 +1941,15 @@ class UVVis(Measurement):
     )
 
     # New in v1, no v0 equivalent. Stored as a percentage (0-100 %).
-    transparency = PropertyTypeAssignment(
-        code="TRANSPARENCY",
+    transparency_percent = PropertyTypeAssignment(
+        code="TRANSPARENCY_PERCENT",
         data_type="REAL",
         property_label="Transparency",
-        units="%",
+        units="percent",
         description="Share of the incident ultraviolet or visible light transmitted "
         "through the sample.",
         mandatory=False,
-        section="Measurement Results",
+        section="UV-Vis Details",
     )
 
 
@@ -1963,24 +1963,24 @@ class SAXSMeasurement(Measurement):
         prev_versions=["EXPERIMENTAL_STEP.SAXS_MEASUREMENT:v0"],
     )
 
-    exposure_time = PropertyTypeAssignment(
-        code="EXPOSURE_TIME",
+    exposure_time_seconds = PropertyTypeAssignment(
+        code="EXPOSURE_TIME_SECONDS",
         data_type="REAL",
         property_label="Exposure time",
-        units="s",
+        units="second",
         description="Exposure time in seconds",
         mandatory=True,
-        section="Experiment Details",
+        section="SAXS Details",
         prev_versions=["EXPOSURE_TIME_IN_SECONDS:v0"],
     )
 
-    frame_count = PropertyTypeAssignment(
-        code="FRAME_COUNT",
+    n_frames = PropertyTypeAssignment(
+        code="N_FRAMES",
         data_type="INTEGER",
         property_label="Number of frames",
         description="Number of frames",
         mandatory=True,
-        section="Experiment Details",
+        section="SAXS Details",
         prev_versions=["FRAME_COUNT:v0"],
     )
 
@@ -2003,7 +2003,7 @@ class MouseMeasurement(SAXSMeasurement):
         "setup. Different sample holders might get new names, or one-off "
         "sample holders might have a temporary ID.",
         mandatory=False,
-        section="Experiment Details",
+        section="MOUSE Details",
         prev_versions=["SAMPLE_POSITION:v0"],
     )
 
@@ -2013,7 +2013,7 @@ class MouseMeasurement(SAXSMeasurement):
         property_label="Measurement Protocol",
         description="Location of the measurement script",
         mandatory=False,
-        section="Experiment Details",
+        section="MOUSE Details",
         prev_versions=["MEASUREMENT_PROTOCOL_FILE:v0"],
     )
 
@@ -2023,18 +2023,18 @@ class MouseMeasurement(SAXSMeasurement):
         property_label="Measurement protocol options",
         description="JSON with key-value combinations",
         mandatory=False,
-        section="Experiment Details",
+        section="MOUSE Details",
         prev_versions=["MEASUREMENT_PROTOCOL_OPTIONS:v0"],
     )
 
-    size_thickness = PropertyTypeAssignment(
-        code="SIZE_THICKNESS",
+    sample_thickness_millimeter = PropertyTypeAssignment(
+        code="SAMPLE_THICKNESS_MILLIMETER",
         data_type="REAL",
         property_label="Thickness",
-        units="mm",
+        units="millimeter",
         description="Thickness in mm",
         mandatory=False,
-        section="Data Processing",
+        section="MOUSE Details",
         prev_versions=["SIZE_THICKNESS_IN_MILLIMETER:v0"],
     )
 
@@ -2044,7 +2044,7 @@ class MouseMeasurement(SAXSMeasurement):
         property_label="Data processing protocol",
         description="Location of the data processing protocol",
         mandatory=False,
-        section="Data Processing",
+        section="MOUSE Details",
         prev_versions=["PROCESSING_PROTOCOL_FILE:v0"],
     )
 

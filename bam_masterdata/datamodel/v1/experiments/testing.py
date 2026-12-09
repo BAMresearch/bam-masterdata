@@ -28,17 +28,17 @@ class FCGTest(Test):
         property_label="Test Nominal R-Ratio",
         description="Test Nominal R-Ratio",
         mandatory=True,
-        section="Experimental Details FCG",
+        section="FCG Test Details",
         prev_versions=["FCG_NOMINAL_R:v0"],
     )
 
-    fcg_thrshld = PropertyTypeAssignment(
-        code="FCG_THRSHLD",
+    fcg_threshold = PropertyTypeAssignment(
+        code="FCG_THRESHOLD",
         data_type="BOOLEAN",
         property_label="Threshold Determination",
         description="Threshold Stress Intensity Factor Range Determination",
         mandatory=False,
-        section="Experimental Details FCG",
+        section="FCG Test Details",
         prev_versions=["FCG_THRSHLD:v0"],
     )
 
@@ -48,7 +48,7 @@ class FCGTest(Test):
         property_label="PARIS Parameters Determination",
         description="PARIS Regime Parameters Determination",
         mandatory=False,
-        section="Experimental Details FCG",
+        section="FCG Test Details",
         prev_versions=["FCG_PARIS:v0"],
     )
 
@@ -58,17 +58,17 @@ class FCGTest(Test):
         property_label="Cyclic R-Curve",
         description="Cyclic R-Curve Determination",
         mandatory=False,
-        section="Experimental Details FCG",
+        section="FCG Test Details",
         prev_versions=["FCG_CYCLIC_R:v0"],
     )
 
-    fcg_result_thrshld = PropertyTypeAssignment(
-        code="FCG_RESULT_THRSHLD",
+    fcg_result_threshold = PropertyTypeAssignment(
+        code="FCG_RESULT_THRESHOLD",
         data_type="REAL",
-        property_label="Threshold Stress intensity Factor Range",
+        property_label="Threshold stress intensity factor range",
         description="Threshold Stress Intensity Factor Range",
         mandatory=False,
-        section="Experimental Results",
+        section="FCG Test Details",
         prev_versions=["FCG_RESULT_THRSHLD:v0"],
     )
 
@@ -78,7 +78,7 @@ class FCGTest(Test):
         property_label="PARIS Parameter C",
         description="PARIS Parameter C",
         mandatory=False,
-        section="Experimental Results",
+        section="FCG Test Details",
         prev_versions=["FCG_RESULT_PARIS_C:v0"],
     )
 
@@ -88,27 +88,27 @@ class FCGTest(Test):
         property_label="PARIS Parameter m",
         description="PARIS Parameter m",
         mandatory=False,
-        section="Experimental Results",
+        section="FCG Test Details",
         prev_versions=["FCG_RESULT_PARIS_M:v0"],
     )
 
-    fcg_result_cyclicr_a = PropertyTypeAssignment(
-        code="FCG_RESULT_CYCLICR_A",
+    fcg_result_cyclic_r_a = PropertyTypeAssignment(
+        code="FCG_RESULT_CYCLIC_R_A",
         data_type="REAL",
         property_label="Cyclic R-Curve Parameter A",
         description="Cyclic R-Curve Parameter A",
         mandatory=False,
-        section="Experimental Results",
+        section="FCG Test Details",
         prev_versions=["FCG_RESULT_CYCLICR_A:v0"],
     )
 
-    fcg_result_cyclicr_b = PropertyTypeAssignment(
-        code="FCG_RESULT_CYCLICR_B",
+    fcg_result_cyclic_r_b = PropertyTypeAssignment(
+        code="FCG_RESULT_CYCLIC_R_B",
         data_type="REAL",
         property_label="Cyclic R-Curve Parameter b",
         description="Cyclic R-Curve Parameter b",
         mandatory=False,
-        section="Experimental Results",
+        section="FCG Test Details",
         prev_versions=["FCG_RESULT_CYCLICR_B:v0"],
     )
 

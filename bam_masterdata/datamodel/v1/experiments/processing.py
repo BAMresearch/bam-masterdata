@@ -102,14 +102,14 @@ class Welding(Processing):
 
     # TODO: describes the workpiece, not the welding; move to a workpiece/sample entity
     # once it exists.
-    workpiece_thickness = PropertyTypeAssignment(
-        code="WORKPIECE_THICKNESS",
+    workpiece_thickness_millimeter = PropertyTypeAssignment(
+        code="WORKPIECE_THICKNESS_MILLIMETER",
         data_type="REAL",
         property_label="Thickness of the workpiece",
-        units="mm",
+        units="millimeter",
         description="Workpiece thickness",
         mandatory=False,
-        section="Workpiece Parameters",
+        section="Welding Details",
         prev_versions=[
             "EXPERIMENTAL_STEP.WELDMENT.WORKPIECE_THICKNESS:v0",
             "WORKPIECE_THICKNESS:v0",
@@ -122,35 +122,35 @@ class Welding(Processing):
         property_label="Groove preparation",
         description="Groove or Joint preparation description",
         mandatory=False,
-        section="Workpiece Parameters",
+        section="Welding Details",
         prev_versions=[
             "EXPERIMENTAL_STEP.WELDMENT.GROOVE_PREPARATION:v0",
             "WELDMENT_GROOVE_PREPARATION:v0",
         ],
     )
 
-    weld_travel_speed = PropertyTypeAssignment(
-        code="WELD_TRAVEL_SPEED",
+    weld_travel_speed_centimeter_per_minute = PropertyTypeAssignment(
+        code="WELD_TRAVEL_SPEED_CENTIMETER_PER_MINUTE",
         data_type="REAL",
         property_label="Welding travel speed",
-        units="cm/min",
+        units="centimeter/minute",
         description="Welding travel speed",
         mandatory=False,
-        section="Welding Parameters",
+        section="Welding Details",
         prev_versions=[
             "EXPERIMENTAL_STEP.WELDMENT.WELD_TRAVEL_SPEED:v0",
             "WELDING_TRAVEL_SPEED:v0",
         ],
     )
 
-    shielding_gas_flow = PropertyTypeAssignment(
-        code="SHIELDING_GAS_FLOW",
+    shielding_gas_flow_liter_per_minute = PropertyTypeAssignment(
+        code="SHIELDING_GAS_FLOW_LITER_PER_MINUTE",
         data_type="REAL",
         property_label="Shielding gas flowrate",
-        units="l/min",
+        units="liter/minute",
         description="Shielding gas flowrate",
         mandatory=False,
-        section="Welding Parameters",
+        section="Welding Details",
         prev_versions=[
             "EXPERIMENTAL_STEP.WELDMENT.SHIELDING_GAS_FLOW:v0",
             "SHIELDING_GAS_FLOWRATE:v0",
@@ -163,7 +163,7 @@ class Welding(Processing):
         property_label="Joint Number",
         description="Consecutive numbering of weld joints of a workpiece or component",
         mandatory=False,
-        section="Identifiers",
+        section="Welding Details",
         prev_versions=["WELD_JOINT_NUMBER:v0"],
     )
 
@@ -173,7 +173,7 @@ class Welding(Processing):
         property_label="Layer Number",
         description="Consecutive numbering of weld layers for a parent joint",
         mandatory=False,
-        section="Identifiers",
+        section="Welding Details",
         prev_versions=["WELD_LAYER_NUMBER:v0"],
     )
 
@@ -183,7 +183,7 @@ class Welding(Processing):
         property_label="Bead Number",
         description="Consecutive numbering of weld beads or tracks for a parent layer",
         mandatory=False,
-        section="Identifiers",
+        section="Welding Details",
         prev_versions=["WELD_BEAD_NUMBER:v0"],
     )
 
@@ -193,7 +193,7 @@ class Welding(Processing):
         property_label="Weldment Number",
         description="Consecutive numbering of uninterrupted weldments in a single bead",
         mandatory=False,
-        section="Identifiers",
+        section="Welding Details",
         prev_versions=["WELD_WELDMENT_NUMBER:v0"],
     )
 
@@ -204,7 +204,7 @@ class Welding(Processing):
         property_label="Type of weld",
         description="Type of weldment made",
         mandatory=False,
-        section="Weldment Information",
+        section="Welding Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT_TYPE:v0"],
     )
 
@@ -224,51 +224,51 @@ class ArcWelding(Welding):
         property_label="Arc welding process",
         description="Name of the selected arc welding process",
         mandatory=False,
-        section="Arc Welding Parameters",
+        section="Arc Welding Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.ARC_PROCESS:v0"],
     )
 
-    arc_voltage = PropertyTypeAssignment(
-        code="ARC_VOLTAGE",
+    arc_voltage_volt = PropertyTypeAssignment(
+        code="ARC_VOLTAGE_VOLT",
         data_type="REAL",
         property_label="Arc voltage",
-        units="V",
+        units="volt",
         description="Welding arc voltage",
         mandatory=False,
-        section="Arc Welding Parameters",
+        section="Arc Welding Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.ARC_VOLTAGE:v0"],
     )
 
-    arc_current = PropertyTypeAssignment(
-        code="ARC_CURRENT",
+    arc_current_ampere = PropertyTypeAssignment(
+        code="ARC_CURRENT_AMPERE",
         data_type="REAL",
         property_label="Arc current",
-        units="A",
+        units="ampere",
         description="Welding arc current",
         mandatory=False,
-        section="Arc Welding Parameters",
+        section="Arc Welding Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.ARC_CURRENT:v0"],
     )
 
-    wire_stickout_length = PropertyTypeAssignment(
-        code="WIRE_STICKOUT_LENGTH",
+    wire_stickout_length_millimeter = PropertyTypeAssignment(
+        code="WIRE_STICKOUT_LENGTH_MILLIMETER",
         data_type="REAL",
         property_label="Wire stickout",
-        units="mm",
+        units="millimeter",
         description="Length of the wire stickout",
         mandatory=False,
-        section="Arc Welding Parameters",
+        section="Arc Welding Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.WIRE_STICKOUT_LENGTH:v0"],
     )
 
-    wire_feed_rate = PropertyTypeAssignment(
-        code="WIRE_FEED_RATE",
+    wire_feed_rate_meter_per_minute = PropertyTypeAssignment(
+        code="WIRE_FEED_RATE_METER_PER_MINUTE",
         data_type="REAL",
         property_label="Wire feed rate",
-        units="m/min",
+        units="meter/minute",
         description="Welding wire feed rate",
         mandatory=False,
-        section="Arc Welding Parameters",
+        section="Arc Welding Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.WIRE_FEED_RATE:v0"],
     )
 
@@ -292,91 +292,91 @@ class LaserHybridMagnet(ArcWelding):
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.LASER_HYBRID_MAGNET:v0"],
     )
 
-    laser_wire_offset = PropertyTypeAssignment(
-        code="LASER_WIRE_OFFSET",
+    laser_wire_offset_millimeter = PropertyTypeAssignment(
+        code="LASER_WIRE_OFFSET_MILLIMETER",
         data_type="REAL",
         property_label="Laser distance to wire",
-        units="mm",
+        units="millimeter",
         description="Distance from laser spot to wire feed",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Hybrid Magnet Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.LASER_WIRE_OFFSET:v0"],
     )
 
-    laser_power = PropertyTypeAssignment(
-        code="LASER_POWER",
+    laser_power_kilowatt = PropertyTypeAssignment(
+        code="LASER_POWER_KILOWATT",
         data_type="REAL",
         property_label="Laser power",
-        units="kW",
+        units="kilowatt",
         description="Laser power",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Hybrid Magnet Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.LASER_POWER:v0"],
     )
 
-    laser_focus = PropertyTypeAssignment(
-        code="LASER_FOCUS",
+    laser_focus_millimeter = PropertyTypeAssignment(
+        code="LASER_FOCUS_MILLIMETER",
         data_type="REAL",
         property_label="Laser focus",
-        units="mm",
+        units="millimeter",
         description="Laser focus position",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Hybrid Magnet Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.LASER_FOCUS:v0"],
     )
 
-    magnet_capacitance = PropertyTypeAssignment(
-        code="MAGNET_CAPACITANCE",
+    magnet_capacitance_microfarad = PropertyTypeAssignment(
+        code="MAGNET_CAPACITANCE_MICROFARAD",
         data_type="REAL",
         property_label="Capacitance C",
         units="microfarad",
         description="Capacitance",
         mandatory=False,
-        section="Magnet Parameters",
+        section="Laser Hybrid Magnet Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.MAGNET_CAPACITANCE:v0"],
     )
 
-    magnet_frequency = PropertyTypeAssignment(
-        code="MAGNET_FREQUENCY",
+    magnet_frequency_hertz = PropertyTypeAssignment(
+        code="MAGNET_FREQUENCY_HERTZ",
         data_type="REAL",
         property_label="Frequency F",
-        units="Hz",
+        units="hertz",
         description="Frequency",
         mandatory=False,
-        section="Magnet Parameters",
+        section="Laser Hybrid Magnet Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.MAGNET_FREQUENCY:v0"],
     )
 
-    current_transformer = PropertyTypeAssignment(
-        code="CURRENT_TRANSFORMER",
+    current_transformer_millivolt_per_ampere = PropertyTypeAssignment(
+        code="CURRENT_TRANSFORMER_MILLIVOLT_PER_AMPERE",
         data_type="REAL",
         property_label="Current transformer HAS 50-S",
-        units="mV/A",
+        units="millivolt/ampere",
         description="Current transformer HAS 50-S",
         mandatory=False,
-        section="Magnet Parameters",
+        section="Laser Hybrid Magnet Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.CURRENT_TRANSFORMER:v0"],
     )
 
-    magnet_u_1 = PropertyTypeAssignment(
-        code="MAGNET_U_1",
+    magnet_u_1_millivolt = PropertyTypeAssignment(
+        code="MAGNET_U_1_MILLIVOLT",
         data_type="REAL",
         property_label="U_1",
-        units="mV",
+        units="millivolt",
         description="Magnet U_1 value",
         mandatory=False,
-        section="Magnet Parameters",
+        section="Laser Hybrid Magnet Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.MAGNET_U_1:v0"],
     )
 
-    magnet_i_1 = PropertyTypeAssignment(
-        code="MAGNET_I_1",
+    magnet_i_1_ampere = PropertyTypeAssignment(
+        code="MAGNET_I_1_AMPERE",
         data_type="REAL",
         property_label="I_1",
-        units="A",
+        units="ampere",
         description="Magnet I_1 value",
         mandatory=False,
-        section="Magnet Parameters",
+        section="Laser Hybrid Magnet Details",
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.MAGNET_I_1:v0"],
     )
 
@@ -390,16 +390,16 @@ class LaserMagnet(Welding):
         prev_versions=["EXPERIMENTAL_STEP.WELDMENT.LASER_MAGNET:v0"],
     )
 
-    # TODO: WORKPIECE_MATERIAL, WORKPIECE_MATERIAL_TREATMENTS, WORKPIECE_WIDTH, WORKPIECE_LENGTH
-    # and SURFACE_PREPARATION describe the workpiece, not the welding; move them to a
-    # workpiece/sample entity once it exists.
+    # TODO: WORKPIECE_MATERIAL, WORKPIECE_MATERIAL_TREATMENTS, WORKPIECE_WIDTH_MILLIMETER,
+    # WORKPIECE_LENGTH_MILLIMETER and SURFACE_PREPARATION describe the workpiece, not the welding;
+    # move them to a workpiece/sample entity once it exists.
     workpiece_material = PropertyTypeAssignment(
         code="WORKPIECE_MATERIAL",
         data_type="VARCHAR",
         property_label="Material",
         description="Material classification of the workpiece base material",
         mandatory=False,
-        section="Workpiece",
+        section="Laser Magnet Details",
         prev_versions=["WORKPIECE_MATERIAL:v0"],
     )
 
@@ -409,29 +409,29 @@ class LaserMagnet(Welding):
         property_label="Material Treatments",
         description="Additional material treatments (heat treatments, rolling etc.)",
         mandatory=False,
-        section="Workpiece",
+        section="Laser Magnet Details",
         prev_versions=["WORKPIECE_MATERIAL_TREATMENTS:v0"],
     )
 
-    workpiece_width = PropertyTypeAssignment(
-        code="WORKPIECE_WIDTH",
+    workpiece_width_millimeter = PropertyTypeAssignment(
+        code="WORKPIECE_WIDTH_MILLIMETER",
         data_type="REAL",
         property_label="Workpiece Width",
-        units="mm",
+        units="millimeter",
         description="Width of workpiece perpendicular to weld seam direction in [mm]",
         mandatory=False,
-        section="Workpiece",
+        section="Laser Magnet Details",
         prev_versions=["WORKPIECE_WIDTH:v0"],
     )
 
-    workpiece_length = PropertyTypeAssignment(
-        code="WORKPIECE_LENGTH",
+    workpiece_length_millimeter = PropertyTypeAssignment(
+        code="WORKPIECE_LENGTH_MILLIMETER",
         data_type="REAL",
         property_label="Workpiece Length",
-        units="mm",
+        units="millimeter",
         description="Length of Workpiece in weld seam direction in [mm]",
         mandatory=False,
-        section="Workpiece",
+        section="Laser Magnet Details",
         prev_versions=["WORKPIECE_LENGTH:v0"],
     )
 
@@ -441,7 +441,7 @@ class LaserMagnet(Welding):
         property_label="Surface Preparation",
         description="Surface preparation",
         mandatory=False,
-        section="Workpiece",
+        section="Laser Magnet Details",
         prev_versions=["SURFACE_PREPARATION:v0"],
     )
 
@@ -451,18 +451,18 @@ class LaserMagnet(Welding):
         property_label="Full penetration",
         description="Full penetration",
         mandatory=False,
-        section="Joint Configuration",
+        section="Laser Magnet Details",
         prev_versions=["WELDMENT_FULL_PENETRATION:v0"],
     )
 
-    weld_seam_length = PropertyTypeAssignment(
-        code="WELD_SEAM_LENGTH",
+    weld_seam_length_millimeter = PropertyTypeAssignment(
+        code="WELD_SEAM_LENGTH_MILLIMETER",
         data_type="REAL",
         property_label="Weld seam length",
-        units="mm",
+        units="millimeter",
         description="Weld seam length in [mm]",
         mandatory=False,
-        section="Welding Parameters",
+        section="Laser Magnet Details",
         prev_versions=["WELD_SEAM_LENGTH:v0"],
     )
 
@@ -473,150 +473,150 @@ class LaserMagnet(Welding):
         description="Shielding gas composition listing all components with their "
         "volume percentage, e.g., '82% Ar, 18% CO2'",
         mandatory=False,
-        section="Welding Parameters",
+        section="Laser Magnet Details",
         prev_versions=["SHIELDING_GAS_COMPOSITION:v0"],
     )
 
-    shielding_gas_nozzle_distance = PropertyTypeAssignment(
-        code="SHIELDING_GAS_NOZZLE_DISTANCE",
+    shielding_gas_nozzle_distance_millimeter = PropertyTypeAssignment(
+        code="SHIELDING_GAS_NOZZLE_DISTANCE_MILLIMETER",
         data_type="REAL",
         property_label="Shielding gas nozzle distance",
-        units="mm",
+        units="millimeter",
         description="Shielding gas nozzle distance in vertical direction in [mm]",
         mandatory=False,
-        section="Welding Parameters",
+        section="Laser Magnet Details",
         prev_versions=["SHIELDING_GAS_NOZZLE_DISTANCE:v0"],
     )
 
-    shielding_gas_nozzle_angle = PropertyTypeAssignment(
-        code="SHIELDING_GAS_NOZZLE_ANGLE",
+    shielding_gas_nozzle_angle_degrees = PropertyTypeAssignment(
+        code="SHIELDING_GAS_NOZZLE_ANGLE_DEGREES",
         data_type="REAL",
         property_label="Shielding gas nozzle angle",
         units="degree",
         description="Shielding gas nozzle angle in [deg]",
         mandatory=False,
-        section="Welding Parameters",
+        section="Laser Magnet Details",
         prev_versions=["SHIELDING_GAS_NOZZLE_ANGLE:v0"],
     )
 
-    laser_power = PropertyTypeAssignment(
-        code="LASER_POWER",
+    laser_power_kilowatt = PropertyTypeAssignment(
+        code="LASER_POWER_KILOWATT",
         data_type="REAL",
         property_label="Laser power",
-        units="kW",
+        units="kilowatt",
         description="Laser power",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Magnet Details",
         prev_versions=["LASER_POWER:v0"],
     )
 
-    laser_angle = PropertyTypeAssignment(
-        code="LASER_ANGLE",
+    laser_angle_degrees = PropertyTypeAssignment(
+        code="LASER_ANGLE_DEGREES",
         data_type="REAL",
         property_label="Laser angle",
         units="degree",
         description="Laser angle in [deg]",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Magnet Details",
         prev_versions=["LASER_ANGLE:v0"],
     )
 
-    laser_focal_length = PropertyTypeAssignment(
-        code="LASER_FOCAL_LENGTH",
+    laser_focal_length_millimeter = PropertyTypeAssignment(
+        code="LASER_FOCAL_LENGTH_MILLIMETER",
         data_type="REAL",
         property_label="Focal length",
-        units="mm",
+        units="millimeter",
         description="Laser focal length in [mm]",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Magnet Details",
         prev_versions=["LASER_FOCAL_LENGTH:v0"],
     )
 
-    laser_focal_position = PropertyTypeAssignment(
-        code="LASER_FOCAL_POSITION",
+    laser_focal_position_millimeter = PropertyTypeAssignment(
+        code="LASER_FOCAL_POSITION_MILLIMETER",
         data_type="REAL",
         property_label="Focal position",
-        units="mm",
+        units="millimeter",
         description="Laser focal position in [mm]",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Magnet Details",
         prev_versions=["LASER_FOCAL_POSITION:v0"],
     )
 
-    laser_focal_diameter = PropertyTypeAssignment(
-        code="LASER_FOCAL_DIAMETER",
+    laser_focal_diameter_millimeter = PropertyTypeAssignment(
+        code="LASER_FOCAL_DIAMETER_MILLIMETER",
         data_type="REAL",
         property_label="Focal diameter",
-        units="mm",
+        units="millimeter",
         description="Laser focal diameter in [mm]",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Magnet Details",
         prev_versions=["LASER_FOCAL_DIAMETER:v0"],
     )
 
-    laser_beam_parameter_prod = PropertyTypeAssignment(
-        code="LASER_BEAM_PARAMETER_PROD",
+    laser_beam_parameter_product_millimeter_milliradian = PropertyTypeAssignment(
+        code="LASER_BEAM_PARAMETER_PRODUCT_MILLIMETER_MILLIRADIAN",
         data_type="REAL",
         property_label="Beam parameter product",
-        units="mm*mrad",
+        units="millimeter*milliradian",
         description="Beam parameter product in [mm*mrad]",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Magnet Details",
         prev_versions=["LASER_BEAM_PARAMETER_PROD:v0"],
     )
 
-    laser_rayleigh_length = PropertyTypeAssignment(
-        code="LASER_RAYLEIGH_LENGTH",
+    laser_rayleigh_length_millimeter = PropertyTypeAssignment(
+        code="LASER_RAYLEIGH_LENGTH_MILLIMETER",
         data_type="REAL",
         property_label="Rayleigh length",
-        units="mm",
+        units="millimeter",
         description="Rayleigh length in [mm]",
         mandatory=False,
-        section="Laser Parameters",
+        section="Laser Magnet Details",
         prev_versions=["LASER_RAYLEIGH_LENGTH:v0"],
     )
 
-    magnet_max_flux_density = PropertyTypeAssignment(
-        code="MAGNET_MAX_FLUX_DENSITY",
+    max_magnet_flux_density_millitesla = PropertyTypeAssignment(
+        code="MAX_MAGNET_FLUX_DENSITY_MILLITESLA",
         data_type="REAL",
         property_label="Max flux density",
-        units="mT",
+        units="millitesla",
         description="Maximum flux density in [mT]",
         mandatory=False,
-        section="Magnet Parameters",
+        section="Laser Magnet Details",
         prev_versions=["MAGNET_MAX_FLUX_DENSITY:v0"],
     )
 
-    magnet_frequency = PropertyTypeAssignment(
-        code="MAGNET_FREQUENCY",
+    magnet_frequency_hertz = PropertyTypeAssignment(
+        code="MAGNET_FREQUENCY_HERTZ",
         data_type="REAL",
         property_label="Frequency F",
-        units="Hz",
+        units="hertz",
         description="Frequency",
         mandatory=False,
-        section="Magnet Parameters",
+        section="Laser Magnet Details",
         prev_versions=["MAGNET_FREQUENCY:v0"],
     )
 
-    magnet_primary_circuit_voltage = PropertyTypeAssignment(
-        code="MAGNET_PRIMARY_CIRCUIT_VOLTAGE",
+    magnet_primary_circuit_voltage_millivolt = PropertyTypeAssignment(
+        code="MAGNET_PRIMARY_CIRCUIT_VOLTAGE_MILLIVOLT",
         data_type="REAL",
         property_label="Primary Circuit Voltage",
-        units="mV",
+        units="millivolt",
         description="Voltage set in the primary magnet circuit (U_1) in [mV]",
         mandatory=False,
-        section="Magnet Parameters",
+        section="Laser Magnet Details",
         prev_versions=["MAGNET_PRIMARY_CIRCUIT_VOLTAGE:v0"],
     )
 
-    magnet_primary_circuit_current = PropertyTypeAssignment(
-        code="MAGNET_PRIMARY_CIRCUIT_CURRENT",
+    magnet_primary_circuit_current_ampere = PropertyTypeAssignment(
+        code="MAGNET_PRIMARY_CIRCUIT_CURRENT_AMPERE",
         data_type="REAL",
         property_label="Primary Circuit Current",
-        units="A",
+        units="ampere",
         description="Current measured in the primary magnet circuit (I_1) in [A]",
         mandatory=False,
-        section="Magnet Parameters",
+        section="Laser Magnet Details",
         prev_versions=["MAGNET_PRIMARY_CIRCUIT_CURRENT:v0"],
     )
 
@@ -626,7 +626,7 @@ class LaserMagnet(Welding):
         property_label="Laser Program Name",
         description="Name of the laser program used for welding",
         mandatory=False,
-        section="TLC 1005",
+        section="Laser Magnet Details",
         prev_versions=["TLC_LASER_PROGRAM_NAME:v0"],
     )
 
@@ -636,7 +636,7 @@ class LaserMagnet(Welding):
         property_label="Robot Program Name",
         description="Name of the robot program used for welding",
         mandatory=False,
-        section="TLC 1005",
+        section="Laser Magnet Details",
         prev_versions=["TLC_ROBOT_PROGRAM_NAME:v0"],
     )
 
@@ -647,7 +647,7 @@ class LaserMagnet(Welding):
         description="Structured description of all Thermocouples measurement and "
         "positioning along the workpiece",
         mandatory=False,
-        section="Measurements",
+        section="Laser Magnet Details",
         prev_versions=["THERMOCOUPLES_SETUP:v0"],
     )
 
@@ -657,7 +657,7 @@ class LaserMagnet(Welding):
         property_label="Camera setup",
         description="Structured description of the Camera setup used",
         mandatory=False,
-        section="Measurements",
+        section="Laser Magnet Details",
         prev_versions=["CAMERAS_SETUP:v0"],
     )
 
@@ -671,45 +671,45 @@ class RazorbladeNotching(Processing):
         prev_versions=["EXPERIMENTAL_STEP.RAZORBLADE_NOTCHING:v0"],
     )
 
-    razor_strokelength = PropertyTypeAssignment(
-        code="RAZOR_STROKELENGTH",
+    razor_stroke_length_millimeter = PropertyTypeAssignment(
+        code="RAZOR_STROKE_LENGTH_MILLIMETER",
         data_type="REAL",
         property_label="Stroke Length",
-        units="mm",
+        units="millimeter",
         description="Stroke Length [mm]",
         mandatory=False,
-        section="Process Parameters",
+        section="Razorblade Notching Details",
         prev_versions=["RAZOR_STROKELENGTH:v0"],
     )
 
-    razor_strokespeed = PropertyTypeAssignment(
-        code="RAZOR_STROKESPEED",
+    razor_stroke_speed_millimeter_per_second = PropertyTypeAssignment(
+        code="RAZOR_STROKE_SPEED_MILLIMETER_PER_SECOND",
         data_type="REAL",
         property_label="Stroke Speed",
-        units="mm/s",
+        units="millimeter/second",
         description="Stroke Speed [mm/s]",
         mandatory=False,
-        section="Process Parameters",
+        section="Razorblade Notching Details",
         prev_versions=["RAZOR_STROKESPEED:v0"],
     )
 
-    razor_strokecount = PropertyTypeAssignment(
-        code="RAZOR_STROKECOUNT",
+    razor_n_strokes = PropertyTypeAssignment(
+        code="RAZOR_N_STROKES",
         data_type="INTEGER",
         property_label="Stroke Count",
         description="Stroke Count",
         mandatory=False,
-        section="Process Parameters",
+        section="Razorblade Notching Details",
         prev_versions=["RAZOR_STROKECOUNT:v0"],
     )
 
-    razor_depth = PropertyTypeAssignment(
-        code="RAZOR_DEPTH",
+    razor_depth_micrometer = PropertyTypeAssignment(
+        code="RAZOR_DEPTH_MICROMETER",
         data_type="REAL",
         property_label="Notch Depth Increase according to Gauge",
         units="micrometer",
         description="Notch Depth Increase according to Gauge [µm]",
         mandatory=False,
-        section="Results",
+        section="Razorblade Notching Details",
         prev_versions=["RAZOR_DEPTH:v0"],
     )
