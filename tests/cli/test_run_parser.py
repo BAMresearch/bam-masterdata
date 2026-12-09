@@ -241,6 +241,7 @@ def test_get_existing_collection_returns_requested_collection(openbis_runner_moc
 
 def test_get_existing_collection_raises_without_creating(openbis_runner_mock):
     runner = make_runner(openbis_runner_mock)
+    openbis_runner_mock.new_collection.reset_mock()
     runner.project.get_collections.return_value = []
 
     with pytest.raises(
@@ -377,6 +378,21 @@ def test_content_hash_is_deterministic_and_respects_length(openbis_runner_mock):
 
     assert runner._content_hash(obj, length=12) == expected
     assert runner._content_hash(obj, length=12) == runner._content_hash(obj, length=12)
+
+
+def test_content_hash_uses_object_reference_identity(openbis_runner_mock):
+    runner = make_runner(openbis_runner_mock)
+    person = PersonObjectType(name="John", code="PERSON_001")
+    instrument = InstrumentObjectType(name="Instrument")
+    instrument.responsible_person = person
+    original_hash = runner._content_hash(instrument)
+
+    # A separate Python instance of the same record has the same identity.
+    instrument.responsible_person = PersonObjectType(name="Renamed", code="PERSON_001")
+    assert runner._content_hash(instrument) == original_hash
+
+    instrument.responsible_person = PersonObjectType(name="John", code="PERSON_002")
+    assert runner._content_hash(instrument) != original_hash
 
 
 def test_identifier_uses_explicit_code(openbis_runner_mock):
@@ -546,9 +562,8 @@ def test_load_openbis_props_resolves_object_property(openbis_runner_mock):
 def test_load_openbis_props_skips_unresolved_object_property(openbis_runner_mock):
     runner = make_runner(openbis_runner_mock)
     runner.openbis_id_map = {}
-    person = PersonObjectType(name="John")
     instrument = InstrumentObjectType(name="Instrument", code="INS_001")
-    instrument.responsible_person = person
+    instrument.responsible_person = "/TEST_SPACE/TEST_PROJECT/MISSING_PERSON"
 
     props = runner._load_openbis_props(instrument)
 

@@ -43,7 +43,7 @@ def test_entities_to_excel(
     )
 
     # Get the Python modules to process the datamodel
-    module_path = os.path.join("./bam_masterdata/datamodel", f"{module_name}.py")
+    module_path = os.path.join("./bam_masterdata/datamodel/v0", f"{module_name}.py")
     wb = Workbook()
     ws = wb.active
     ws.title = (
