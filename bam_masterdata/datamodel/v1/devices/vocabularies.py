@@ -1,3 +1,5 @@
+"""Controlled vocabularies used by the device types in this subpackage."""
+
 from bam_masterdata.metadata.definitions import VocabularyTerm, VocabularyTypeDef
 from bam_masterdata.metadata.entities import VocabularyType
 
@@ -279,94 +281,6 @@ class ChromatographyType(VocabularyType):
         code="NONE",
         label="none",
         description="Without Chromatography",
-    )
-
-
-class OperatingSystem(VocabularyType):
-    defs = VocabularyTypeDef(
-        code="OPERATING_SYSTEM",
-        description="Operating System (OS)",
-        prev_versions=["OPERATING_SYSTEM:v0"],
-    )
-
-    debian_11_bullseye = VocabularyTerm(
-        code="DEBIAN_11_BULLSEYE",
-        label="Debian GNU/Linux 11 (bullseye)",
-        description="Debian website",
-    )
-
-    debian_12_bookworm = VocabularyTerm(
-        code="DEBIAN_12_BOOKWORM",
-        label="Debian GNU/Linux 12 (bookworm)",
-        description="Debian website",
-    )
-
-    rhel_8_10_ootpa = VocabularyTerm(
-        code="RHEL_8_10_OOTPA",
-        label="Red Hat Enterprise Linux 8.10 (Ootpa)",
-        description="RHEL website",
-    )
-
-    rhel_9_3_plow = VocabularyTerm(
-        code="RHEL_9_3_PLOW",
-        label="Red Hat Enterprise Linux 9.3 (Plow)",
-        description="RHEL website",
-    )
-
-    suse_sles_15_sp5 = VocabularyTerm(
-        code="SUSE_SLES_15_SP5",
-        label="SUSE Linux Enterprise Server 15 SP5",
-        description="SLES website",
-    )
-
-    ubuntu_22_04_4 = VocabularyTerm(
-        code="UBUNTU_22_04_4",
-        label="Ubuntu 22.04.4 LTS",
-        description="Ubuntu website",
-    )
-
-    windows_11_ent = VocabularyTerm(
-        code="WINDOWS_11_ENT",
-        label="Windows 11 Enterprise",
-        description="Windows website",
-    )
-
-
-class QueuingSystem(VocabularyType):
-    defs = VocabularyTypeDef(
-        code="QUEUING_SYSTEM",
-        description="Queuing System used by HPC",
-        prev_versions=["QUEUING_SYSTEM:v0"],
-    )
-
-    open_pbs = VocabularyTerm(
-        code="OPEN_PBS",
-        label="openPBS",
-        description="openPBS documentation",
-    )
-
-    oracle_ge = VocabularyTerm(
-        code="ORACLE_GE",
-        label="Oracle Grid Engine",
-        description="Oracle Grid Engine documentation",
-    )
-
-    pbs_pro = VocabularyTerm(
-        code="PBS_PRO",
-        label="PBS Pro",
-        description="PBS Pro documentation",
-    )
-
-    slurm = VocabularyTerm(
-        code="SLURM",
-        label="SLURM",
-        description="SLURM documentation",
-    )
-
-    torque = VocabularyTerm(
-        code="TORQUE",
-        label="TORQUE",
-        description="TORQUE documentation",
     )
 
 

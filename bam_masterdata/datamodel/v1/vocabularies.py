@@ -325,6 +325,37 @@ class CalibrationStatus(VocabularyType):
     )
 
 
+class ControlInterface(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="CONTROL_INTERFACE",
+        description="Interface through which an instrument can be controlled.",
+    )
+
+    gpib = VocabularyTerm(
+        code="GPIB",
+        label="GPIB",
+        description="General Purpose Interface Bus (IEEE 488).",
+    )
+
+    rs232 = VocabularyTerm(
+        code="RS232",
+        label="RS232",
+        description="RS232 serial interface.",
+    )
+
+    ethernet = VocabularyTerm(
+        code="ETHERNET",
+        label="Ethernet",
+        description="Ethernet network interface.",
+    )
+
+    usb = VocabularyTerm(
+        code="USB",
+        label="USB",
+        description="Universal Serial Bus interface.",
+    )
+
+
 class WindDirection(VocabularyType):
     defs = VocabularyTypeDef(
         code="WIND_DIRECTION",

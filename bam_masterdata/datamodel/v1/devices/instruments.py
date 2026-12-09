@@ -3,16 +3,15 @@
 # Instrument*
 # ├── Camera
 # ├── Centrifuge
-# ├── Laser
-# ├── LaserLineScanner
 # ├── Ellipsometer
 # ├── ChromatographySystem
 # │   ├── LCSystem
 # │   └── GCSystem
 # ├── MassSpectrometer
-# ├── HPC
+# ├── Laser
+# ├── LaserLineScanner
 # ├── Nanovoltmeter
-# ├── TestingMachine
+# ├── MechanicalTestingInstrument
 # ├── LoadFrame
 # └── SpectrometerOptical
 #
@@ -23,12 +22,18 @@ from bam_masterdata.datamodel.v1.entities import Instrument
 from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
 
 # v0 fields not redefined here:
-# - Fields inherited from Device/Instrument (e.g. firmware version, last system check,
-#   calibration details, command interfaces, inventory and BAM fields) are linked to their
-#   v0 codes in entities.py.
+# - Fields inherited from Entity/Device/Instrument (e.g. alias, firmware version, last system
+#   check, calibration details, control interface, inventory and organization fields, safety
+#   inspection and compatible components) are linked to their v0 codes in base_objects.py and
+#   entities.py.
 # - BAM_HOUSE, BAM_FLOOR, BAM_ROOM, BAM_LOCATION, BAM_LOCATION_COMPLETE map to LOCATION.
 # - NOTES, $XMLCOMMENTS and $ANNOTATIONS_STATE are not migrated to v1 (OPEN, as for
 #   the other v1 types).
+# - HPC (v0 HPC) is defined as HPC(Device) in PR #435, not here.
+#
+# Naming rules (PR #494 review): no instrument prefixes when the meaning is generic, MIN_/MAX_
+# at the start, N_ instead of NUMBER_OF_, and the unit written out in full as a code suffix
+# matching units=.
 
 
 class Camera(Instrument):
@@ -39,55 +44,59 @@ class Camera(Instrument):
         prev_versions=["INSTRUMENT.CAMERA:v0"],
     )
 
+    # Image sensor properties stay on Camera for now; an ImageSensor(Sensor) type may be
+    # introduced later if needed (see review discussion in PR #494).
+
     image_sensor_name = PropertyTypeAssignment(
         code="IMAGE_SENSOR_NAME",
         data_type="VARCHAR",
-        property_label="Sensor",
+        property_label="Image sensor",
         description="Name of the image sensor model",
         mandatory=False,
-        section="Camera Information",
+        section="Camera Specifications",
         prev_versions=["IMAGE_SENSOR_NAME:v0"],
     )
 
+    # TODO: clarify what this property means in the main instance and v0
     image_sensor_size = PropertyTypeAssignment(
         code="IMAGE_SENSOR_SIZE",
         data_type="VARCHAR",
         property_label="Sensor size",
         description="Size of the image sensor",
         mandatory=False,
-        section="Camera Information",
+        section="Camera Specifications",
         prev_versions=["IMAGE_SENSOR_SIZE:v0"],
     )
 
-    image_sensor_resolution_horizontal = PropertyTypeAssignment(
-        code="IMAGE_SENSOR_RESOLUTION_HORIZONTAL",
+    image_sensor_resolution_horizontal_pixels = PropertyTypeAssignment(
+        code="IMAGE_SENSOR_RESOLUTION_HORIZONTAL_PIXELS",
         data_type="INTEGER",
         property_label="Horizontal sensor resolution",
         units="pixels",
         description="Horizontal camera resolution in pixel",
         mandatory=True,
-        section="Camera Information",
+        section="Camera Specifications",
         prev_versions=["IMAGE_SENSOR_RESOLUTION_HORIZONTAL:v0"],
     )
 
-    image_sensor_resolution_vertical = PropertyTypeAssignment(
-        code="IMAGE_SENSOR_RESOLUTION_VERTICAL",
+    image_sensor_resolution_vertical_pixels = PropertyTypeAssignment(
+        code="IMAGE_SENSOR_RESOLUTION_VERTICAL_PIXELS",
         data_type="INTEGER",
-        property_label="Vertical camera resolution",
+        property_label="Vertical sensor resolution",
         units="pixels",
-        description="Vertical camera resolution in pixel",
+        description="Vertical resolution of the image sensor.",
         mandatory=True,
-        section="Camera Information",
+        section="Camera Specifications",
         prev_versions=["IMAGE_SENSOR_RESOLUTION_VERTICAL:v0"],
     )
 
-    image_sensor_framerate = PropertyTypeAssignment(
-        code="IMAGE_SENSOR_FRAMERATE",
+    image_sensor_frame_rate = PropertyTypeAssignment(
+        code="IMAGE_SENSOR_FRAME_RATE",
         data_type="REAL",
-        property_label="Framerate (at max. resolution)",
-        description="Highest framerate at indicated maximum resolution",
+        property_label="Frame rate (at maximum resolution)",
+        description="Maximum frame rate of the image sensor at maximum resolution, in frames per second.",
         mandatory=False,
-        section="Camera Information",
+        section="Camera Specifications",
         prev_versions=["IMAGE_SENSOR_FRAMERATE:v0"],
     )
 
@@ -97,7 +106,7 @@ class Camera(Instrument):
         property_label="Lens mount",
         description="The lens mount of a camera or lens",
         mandatory=False,
-        section="Camera Information",
+        section="Camera Specifications",
         prev_versions=["LENS_MOUNT_TYPE:v0"],
     )
 
@@ -110,244 +119,58 @@ class Centrifuge(Instrument):
         prev_versions=["INSTRUMENT.CENTRIFUGE:v0"],
     )
 
-    centrifuge_maximum_speed_rpm = PropertyTypeAssignment(
-        code="CENTRIFUGE_MAXIMUM_SPEED_RPM",
+    max_rotational_speed_revolutions_per_minute = PropertyTypeAssignment(
+        code="MAX_ROTATIONAL_SPEED_REVOLUTIONS_PER_MINUTE",
         data_type="INTEGER",
-        property_label="Maximum centrifugation speed (depending on rotor)",
-        units="rpm",
-        description="Maximum Centrifugation Speed (depending on rotor) [rpm]",
+        property_label="Maximum rotational speed (depending on rotor)",
+        units="revolutions_per_minute",
+        description="Maximum rotational speed of the centrifuge, depending on the rotor.",
         mandatory=False,
-        section="Instrument Specification",
+        section="Centrifuge Specifications",
         prev_versions=["CENTRIFUGE.MAXIMUM_SPEED_RPM:v0"],
     )
 
-    centrifuge_maximum_speed_rcf = PropertyTypeAssignment(
-        code="CENTRIFUGE_MAXIMUM_SPEED_RCF",
+    max_relative_centrifugal_force_standard_gravity = PropertyTypeAssignment(
+        code="MAX_RELATIVE_CENTRIFUGAL_FORCE_STANDARD_GRAVITY",
         data_type="INTEGER",
-        property_label="Maximum centrifugation speed in rcf (depending on rotor)",
-        description="Maximum Centrifugation Speed (depending on rotor) [rcf]",
+        property_label="Maximum relative centrifugal force (depending on rotor)",
+        units="standard_gravity",
+        description="Maximum relative centrifugal force (RCF) as a multiple of standard gravity (g), depending on the rotor.",
         mandatory=False,
-        section="Instrument Specification",
+        section="Centrifuge Specifications",
         prev_versions=["CENTRIFUGE.MAXIMUM_SPEED_RCF:v0"],
     )
 
-    centrifuge_is_temperature_controlled = PropertyTypeAssignment(
-        code="CENTRIFUGE_IS_TEMPERATURE_CONTROLLED",
+    is_temperature_controlled = PropertyTypeAssignment(
+        code="IS_TEMPERATURE_CONTROLLED",
         data_type="BOOLEAN",
         property_label="Temperature can be set",
-        description="Centrifuge Temperature can be set",
+        description="Whether the temperature of the centrifuge can be set.",
         mandatory=False,
-        section="Instrument Specification",
+        section="Centrifuge Specifications",
         prev_versions=["CENTRIFUGE.IS_TEMPERATURE_CONTROLLED:v0"],
     )
 
-    centrifuge_minimum_temperature = PropertyTypeAssignment(
-        code="CENTRIFUGE_MINIMUM_TEMPERATURE",
+    min_temperature_celsius = PropertyTypeAssignment(
+        code="MIN_TEMPERATURE_CELSIUS",
         data_type="INTEGER",
-        property_label="Minimum Temperature",
+        property_label="Minimum temperature",
         units="celsius",
-        description="Minimum Centrifuge Temperature [°C]",
+        description="Minimum temperature that can be set.",
         mandatory=False,
-        section="Instrument Specification",
+        section="Centrifuge Specifications",
         prev_versions=["CENTRIFUGE.MINIMUM_TEMPERATURE:v0"],
     )
 
-    centrifuge_maximum_temperature = PropertyTypeAssignment(
-        code="CENTRIFUGE_MAXIMUM_TEMPERATURE",
+    max_temperature_celsius = PropertyTypeAssignment(
+        code="MAX_TEMPERATURE_CELSIUS",
         data_type="INTEGER",
-        property_label="Maximum Temperature",
+        property_label="Maximum temperature",
         units="celsius",
-        description="Maximum Centrifuge Temperature [°C]",
+        description="Maximum temperature that can be set.",
         mandatory=False,
-        section="Instrument Specification",
+        section="Centrifuge Specifications",
         prev_versions=["CENTRIFUGE.MAXIMUM_TEMPERATURE:v0"],
-    )
-
-    centrifuge_compatible_rotors = PropertyTypeAssignment(
-        code="CENTRIFUGE_COMPATIBLE_ROTORS",
-        data_type="VARCHAR",
-        property_label="Compatible Rotors",
-        description="Compatible Rotors with this Centrifuge",
-        mandatory=False,
-        section="Instrument Specification",
-        prev_versions=["CENTRIFUGE.COMPATIBLE_ROTORS:v0"],
-    )
-
-    centrifuge_requires_dguv_checking = PropertyTypeAssignment(
-        code="CENTRIFUGE_REQUIRES_DGUV_CHECKING",
-        data_type="BOOLEAN",
-        property_label="Requires DGUV check",
-        description="Requires checks according to DGUV Paragraph 3 Rule 100-500",
-        mandatory=False,
-        section="Instrument Specification",
-        prev_versions=["CENTRIFUGE.REQUIRES_DGUV_CHECKING:v0"],
-    )
-
-    centrifuge_date_last_dguv_checking = PropertyTypeAssignment(
-        code="CENTRIFUGE_DATE_LAST_DGUV_CHECKING",
-        data_type="DATE",
-        property_label="Date of last DGUV check",
-        description="Date of last checks according to DGUV Paragraph 3 Rule 100-500",
-        mandatory=False,
-        section="Instrument Specification",
-        prev_versions=["CENTRIFUGE.DATE_LAST_DGUV_CHECKING:v0"],
-    )
-
-
-class Laser(Instrument):
-    defs = ObjectTypeDef(
-        code="LASER",
-        description="A Laser is an instrument that emits coherent light for processing, measurement, or excitation.",
-        generated_code_prefix="LASER",
-        prev_versions=["INSTRUMENT.LASER_GENERAL:v0"],
-    )
-
-    laser_pulse_energy_normal = PropertyTypeAssignment(
-        code="LASER_PULSE_ENERGY_NORMAL",
-        data_type="REAL",
-        property_label="Nominal Pulse Energy",
-        units="mJ",
-        description="Nominal pulse energy in mJ",
-        mandatory=False,
-        section="Laser Specifications",
-        prev_versions=["LASER_PULSE_ENERGY_NORMAL_IN_MJ:v0"],
-    )
-
-    laser_beam_diameter = PropertyTypeAssignment(
-        code="LASER_BEAM_DIAMETER",
-        data_type="REAL",
-        property_label="Beam Diameter",
-        units="mm",
-        description="Output laser beam diameter in mm",
-        mandatory=False,
-        section="Laser Specifications",
-        prev_versions=["LASER_BEAM_DIAMETER_IN_MM:v0"],
-    )
-
-    laser_operating_wavelengths = PropertyTypeAssignment(
-        code="LASER_OPERATING_WAVELENGTHS",
-        data_type="XML",
-        property_label="Operating Wavelength(s) (nm)",
-        description="List all allowed wavelengths following the XML schema given",
-        mandatory=False,
-        section="Laser Specifications",
-        prev_versions=["LASER_WAVELENGTH_IN_NM:v0"],
-    )
-
-    laser_repetition_rate = PropertyTypeAssignment(
-        code="LASER_REPETITION_RATE",
-        data_type="REAL",
-        property_label="Repetition Rate",
-        units="Hz",
-        description="Maximum repetition rate (-1 for CW) in Hz",
-        mandatory=False,
-        section="Laser Specifications",
-        prev_versions=["LASER_REPETITION_RATE_IN_HZ:v0"],
-    )
-
-    laser_m2 = PropertyTypeAssignment(
-        code="LASER_M2",
-        data_type="REAL",
-        property_label="M²",
-        description="M² (parameter which relates the beam divergence of a laser beam to the minimum focussed spot size that can be achieved)",
-        mandatory=False,
-        section="Laser Specifications",
-        prev_versions=["LASER_M2:v0"],
-    )
-
-    laser_type = PropertyTypeAssignment(
-        code="LASER_TYPE",
-        data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="LASER_TYPE",
-        property_label="Laser Type",
-        description="Type of the laser",
-        mandatory=False,
-        section="Laser Specifications",
-        prev_versions=["LASER_TYPE:v0"],
-    )
-
-
-class LaserLineScanner(Instrument):
-    defs = ObjectTypeDef(
-        code="LASER_LINE_SCANNER",
-        description="A LaserLineScanner is an instrument that measures 2D profiles along a projected laser line.",
-        generated_code_prefix="LASER_LS",
-        prev_versions=["INSTRUMENT.LASER_LINE_SCANNER:v0"],
-    )
-
-    laser_scanner_z_min = PropertyTypeAssignment(
-        code="LASER_SCANNER_Z_MIN",
-        data_type="REAL",
-        property_label="Minimum z distance",
-        units="mm",
-        description="Minimal measuring distance in z-Direction",
-        mandatory=False,
-        section="Laser Sensor Information",
-        prev_versions=["INSTRUMENT.LASER_SCANNER.Z_MIN:v0"],
-    )
-
-    laser_scanner_z_max = PropertyTypeAssignment(
-        code="LASER_SCANNER_Z_MAX",
-        data_type="REAL",
-        property_label="Maximum z distance",
-        units="mm",
-        description="Maximum measuring distance in z-Direction",
-        mandatory=False,
-        section="Laser Sensor Information",
-        prev_versions=["INSTRUMENT.LASER_SCANNER.Z_MAX:v0"],
-    )
-
-    laser_scanner_x_min = PropertyTypeAssignment(
-        code="LASER_SCANNER_X_MIN",
-        data_type="REAL",
-        property_label="Minimum x measuring range",
-        units="mm",
-        description="Minimal measuring distance in z-Direction",
-        mandatory=False,
-        section="Laser Sensor Information",
-        prev_versions=["INSTRUMENT.LASER_SCANNER.X_MIN:v0"],
-    )
-
-    laser_scanner_x_max = PropertyTypeAssignment(
-        code="LASER_SCANNER_X_MAX",
-        data_type="REAL",
-        property_label="Maximum x measuring range",
-        units="mm",
-        description="Maximum measuring distance in z-Direction",
-        mandatory=False,
-        section="Laser Sensor Information",
-        prev_versions=["INSTRUMENT.LASER_SCANNER.X_MAX:v0"],
-    )
-
-    laser_scanner_line_resolution = PropertyTypeAssignment(
-        code="LASER_SCANNER_LINE_RESOLUTION",
-        data_type="INTEGER",
-        property_label="Maximum line resolution",
-        units="pixels",
-        description="Maximum resolution per laser line",
-        mandatory=False,
-        section="Laser Sensor Information",
-        prev_versions=["INSTRUMENT.LASER_SCANNER.LINE_RESOLUTION:v0"],
-    )
-
-    laser_wavelength = PropertyTypeAssignment(
-        code="LASER_WAVELENGTH",
-        data_type="VARCHAR",
-        property_label="Laser wavelength (nm)",
-        description="Wavelength of emitted laser light",
-        mandatory=False,
-        section="Laser Sensor Information",
-        prev_versions=["LASER_WAVELENGTH:v0"],
-    )
-
-    laser_class = PropertyTypeAssignment(
-        code="LASER_CLASS",
-        data_type="VARCHAR",
-        property_label="Laser class",
-        description="Laser class rating according to DIN EN 60825-1",
-        mandatory=False,
-        section="Laser Sensor Information",
-        prev_versions=["LASER_CLASS:v0"],
     )
 
 
@@ -365,7 +188,7 @@ class Ellipsometer(Instrument):
         property_label="Available ellipsometric configuration",
         description="Ellipsometric configuration supported by the instrument",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLIPSOMETRIC_CONFIGURATION:v0"],
     )
 
@@ -375,201 +198,202 @@ class Ellipsometer(Instrument):
         property_label="Available ellipsometric arrangement",
         description="Ellipsometric arrangement supported by the instrument",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLIPSOMETRIC_ARRANGEMENT:v0"],
     )
 
-    elli_spectral_range_lower = PropertyTypeAssignment(
-        code="ELLI_SPECTRAL_RANGE_LOWER",
+    # The unit of the spectral range is stored in SPECTRAL_RANGE_UNITS, so these codes have no unit suffix.
+    min_spectral_range = PropertyTypeAssignment(
+        code="MIN_SPECTRAL_RANGE",
         data_type="REAL",
-        property_label="Lowest supported spectral range value",
+        property_label="Minimum spectral range",
         description="Lowest spectral value supported by the instrument",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_SPECTRAL_RANGE_LOWER:v0"],
     )
 
-    elli_spectral_range_upper = PropertyTypeAssignment(
-        code="ELLI_SPECTRAL_RANGE_UPPER",
+    max_spectral_range = PropertyTypeAssignment(
+        code="MAX_SPECTRAL_RANGE",
         data_type="REAL",
-        property_label="Highest supported spectral range value",
+        property_label="Maximum spectral range",
         description="Highest spectral value supported by the instrument",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_SPECTRAL_RANGE_UPPER:v0"],
     )
 
-    elli_spectral_range_units = PropertyTypeAssignment(
-        code="ELLI_SPECTRAL_RANGE_UNITS",
+    spectral_range_units = PropertyTypeAssignment(
+        code="SPECTRAL_RANGE_UNITS",
         data_type="VARCHAR",
         property_label="Spectral range units",
         description="Spectral range units (eV, nm, cm-1, meV...)",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_SPECTRAL_RANGE_UNITS:v0"],
     )
 
-    elli_aoi_range_lower = PropertyTypeAssignment(
-        code="ELLI_AOI_RANGE_LOWER",
+    min_angle_of_incidence_degrees = PropertyTypeAssignment(
+        code="MIN_ANGLE_OF_INCIDENCE_DEGREES",
         data_type="REAL",
-        property_label="Lowest supported angle of incidence (AOI)",
+        property_label="Minimum angle of incidence",
         units="degree",
         description="Lowest angle of incidence (AOI) supported by the instrument",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_AOI_RANGE_LOWER:v0"],
     )
 
-    elli_aoi_range_upper = PropertyTypeAssignment(
-        code="ELLI_AOI_RANGE_UPPER",
+    max_angle_of_incidence_degrees = PropertyTypeAssignment(
+        code="MAX_ANGLE_OF_INCIDENCE_DEGREES",
         data_type="REAL",
-        property_label="Highest supported angle of incidence (AOI)",
+        property_label="Maximum angle of incidence",
         units="degree",
         description="Highest angle of incidence (AOI) supported by the instrument",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_AOI_RANGE_UPPER:v0"],
     )
 
-    elli_auto_align_option = PropertyTypeAssignment(
-        code="ELLI_AUTO_ALIGN_OPTION",
+    auto_alignment_option = PropertyTypeAssignment(
+        code="AUTO_ALIGNMENT_OPTION",
         data_type="BOOLEAN",
-        property_label="Is auto alignment option present?",
+        property_label="Auto alignment option",
         description="Automatic sample align option present?",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_AUTO_ALIGN_OPTION:v0"],
     )
 
-    elli_azimuth_angle_option = PropertyTypeAssignment(
-        code="ELLI_AZIMUTH_ANGLE_OPTION",
+    azimuth_angle_option = PropertyTypeAssignment(
+        code="AZIMUTH_ANGLE_OPTION",
         data_type="BOOLEAN",
-        property_label="Is azimuth angle variable?",
+        property_label="Variable azimuth angle",
         description="Azimuth angle variable?",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_AZIMUTH_ANGLE_OPTION:v0"],
     )
 
-    elli_light_sources = PropertyTypeAssignment(
-        code="ELLI_LIGHT_SOURCES",
+    light_sources = PropertyTypeAssignment(
+        code="LIGHT_SOURCES",
         data_type="VARCHAR",
         property_label="Light sources",
         description="Light sources",
         mandatory=False,
-        section="Ellipsometer Information",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_LIGHT_SOURCES:v0"],
     )
 
-    elli_focusing_option = PropertyTypeAssignment(
-        code="ELLI_FOCUSING_OPTION",
+    focusing_option = PropertyTypeAssignment(
+        code="FOCUSING_OPTION",
         data_type="BOOLEAN",
-        property_label="Is focusing option present?",
+        property_label="Focusing option",
         description="Focusing option present?",
         mandatory=False,
-        section="Ellipsometer Information Accessory",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_FOCUSING_OPTION:v0"],
     )
 
-    elli_temperature_control_option = PropertyTypeAssignment(
-        code="ELLI_TEMPERATURE_CONTROL_OPTION",
+    temperature_control_option = PropertyTypeAssignment(
+        code="TEMPERATURE_CONTROL_OPTION",
         data_type="BOOLEAN",
-        property_label="Is temperature control option present?",
+        property_label="Temperature control option",
         description="Temperature control option present?",
         mandatory=False,
-        section="Ellipsometer Information Accessory",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_TEMPERATURE_CONTROL_OPTION:v0"],
     )
 
-    elli_liquid_cell_option = PropertyTypeAssignment(
-        code="ELLI_LIQUID_CELL_OPTION",
+    liquid_cell_option = PropertyTypeAssignment(
+        code="LIQUID_CELL_OPTION",
         data_type="BOOLEAN",
-        property_label="Is liquid cell option present?",
+        property_label="Liquid cell option",
         description="Liquid cell option present?",
         mandatory=False,
-        section="Ellipsometer Information Accessory",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_LIQUID_CELL_OPTION:v0"],
     )
 
-    elli_other_accessory = PropertyTypeAssignment(
-        code="ELLI_OTHER_ACCESSORY",
+    other_accessories = PropertyTypeAssignment(
+        code="OTHER_ACCESSORIES",
         data_type="MULTILINE_VARCHAR",
-        property_label="List of other accessory devices",
+        property_label="Other accessories",
         description="List of other accessory devices (e.g., gas cell, electrochemistry, adsorption, etc.)",
         mandatory=False,
-        section="Ellipsometer Information Accessory",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_OTHER_ACCESSORY:v0"],
     )
 
-    elli_mapping_option = PropertyTypeAssignment(
-        code="ELLI_MAPPING_OPTION",
+    mapping_option = PropertyTypeAssignment(
+        code="MAPPING_OPTION",
         data_type="BOOLEAN",
-        property_label="Is mapping option present?",
+        property_label="Mapping option",
         description="Mapping option present?",
         mandatory=False,
-        section="Ellipsometer Information Mapping",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_MAPPING_OPTION:v0"],
     )
 
-    elli_mapping_range = PropertyTypeAssignment(
-        code="ELLI_MAPPING_RANGE",
+    mapping_range = PropertyTypeAssignment(
+        code="MAPPING_RANGE",
         data_type="VARCHAR",
-        property_label="Mapping range in X x Y format (cm x cm)",
+        property_label="Mapping range (X x Y, in cm)",
         description="Mapping range (e.g., 20 cm x 20 cm)",
         mandatory=False,
-        section="Ellipsometer Information Mapping",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_MAPPING_RANGE:v0"],
     )
 
-    elli_imaging_option = PropertyTypeAssignment(
-        code="ELLI_IMAGING_OPTION",
+    imaging_option = PropertyTypeAssignment(
+        code="IMAGING_OPTION",
         data_type="BOOLEAN",
-        property_label="Is imaging option present?",
+        property_label="Imaging option",
         description="Imaging option present?",
         mandatory=False,
-        section="Ellipsometer Information Imaging",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_IMAGING_OPTION:v0"],
     )
 
-    elli_imaging_elli_lenses = PropertyTypeAssignment(
-        code="ELLI_IMAGING_ELLI_LENSES",
+    imaging_lenses = PropertyTypeAssignment(
+        code="IMAGING_LENSES",
         data_type="MULTILINE_VARCHAR",
-        property_label="Imaging ellipsometer list of focusing lenses",
+        property_label="Imaging focusing lenses",
         description="Imaging ellipsometer lenses (Nikon 2.5x, Nikon 5x, Nikon 10x, Nikon 20x, Nikon 50x, etc.)",
         mandatory=False,
-        section="Ellipsometer Information Imaging",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_IMAGING_ELLI_LENSES:v0"],
     )
 
-    elli_imaging_cameras = PropertyTypeAssignment(
-        code="ELLI_IMAGING_CAMERAS",
+    imaging_cameras = PropertyTypeAssignment(
+        code="IMAGING_CAMERAS",
         data_type="MULTILINE_VARCHAR",
-        property_label="Available imaging cameras",
+        property_label="Imaging cameras",
         description="Cameras installed or available on the imaging ellipsometer, e.g. VIS, NIR, UV",
         mandatory=False,
-        section="Ellipsometer Information Imaging",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_IMAGING_CAMERAS:v0"],
     )
 
-    elli_imaging_camera_x = PropertyTypeAssignment(
-        code="ELLI_IMAGING_CAMERA_X",
+    imaging_camera_resolution_x_pixels = PropertyTypeAssignment(
+        code="IMAGING_CAMERA_RESOLUTION_X_PIXELS",
         data_type="INTEGER",
-        property_label="Camera resolution in X direction",
+        property_label="Imaging camera resolution X",
         units="pixels",
         description="Native or available camera resolution in X direction (e.g., 1024)",
         mandatory=False,
-        section="Ellipsometer Information Imaging",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_IMAGING_CAMERA_X:v0"],
     )
 
-    elli_imaging_camera_y = PropertyTypeAssignment(
-        code="ELLI_IMAGING_CAMERA_Y",
+    imaging_camera_resolution_y_pixels = PropertyTypeAssignment(
+        code="IMAGING_CAMERA_RESOLUTION_Y_PIXELS",
         data_type="INTEGER",
-        property_label="Camera resolution in Y direction",
+        property_label="Imaging camera resolution Y",
         units="pixels",
         description="Native or available camera resolution in Y direction (e.g., 1024)",
         mandatory=False,
-        section="Ellipsometer Information Imaging",
+        section="Ellipsometer Specifications",
         prev_versions=["ELLI_IMAGING_CAMERA_Y:v0"],
     )
 
@@ -588,7 +412,7 @@ class ChromatographySystem(Instrument):
         property_label="Detector",
         description="Detector Type",
         mandatory=False,
-        section="Technical Details",
+        section="Chromatography Specifications",
         prev_versions=["DETECTOR_TYPE:v0"],
     )
 
@@ -596,10 +420,10 @@ class ChromatographySystem(Instrument):
         code="DETECTOR_TYPE_SECONDARY",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="DETECTOR_TYPE",
-        property_label="Detector",
-        description="Detector Type",
+        property_label="Secondary detector",
+        description="Secondary detector of the system.",
         mandatory=False,
-        section="Technical Details",
+        section="Chromatography Specifications",
         prev_versions=["DETECTOR_TYPE_SECONDARY:v0"],
     )
 
@@ -630,14 +454,14 @@ class MassSpectrometer(Instrument):
         prev_versions=["INSTRUMENT.MASS_SPEC:v0"],
     )
 
-    mass_spec_type = PropertyTypeAssignment(
-        code="MASS_SPEC_TYPE",
+    mass_spectrometer_type = PropertyTypeAssignment(
+        code="MASS_SPECTROMETER_TYPE",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="MASS_SPEC_TYPE",
-        property_label="MS Type",
+        property_label="Mass spectrometer type",
         description="Mass Spectrometer Type",
         mandatory=False,
-        section="Technical Details",
+        section="Mass Spectrometer Specifications",
         prev_versions=["MASS_SPEC_TYPE:v0"],
     )
 
@@ -648,7 +472,7 @@ class MassSpectrometer(Instrument):
         property_label="Ion source",
         description="Ionization Type",
         mandatory=False,
-        section="Technical Details",
+        section="Mass Spectrometer Specifications",
         prev_versions=["IONIZATION_TYPE:v0"],
     )
 
@@ -659,7 +483,7 @@ class MassSpectrometer(Instrument):
         property_label="Chromatography",
         description="Separator Type",
         mandatory=False,
-        section="Technical Details",
+        section="Mass Spectrometer Specifications",
         prev_versions=["CHROMATOGRAPHY_TYPE:v0"],
     )
 
@@ -670,99 +494,167 @@ class MassSpectrometer(Instrument):
         property_label="Detector",
         description="Detector Type",
         mandatory=False,
-        section="Technical Details",
+        section="Mass Spectrometer Specifications",
         prev_versions=["DETECTOR_TYPE:v0"],
     )
 
 
-class HPC(Instrument):
+class Laser(Instrument):
     defs = ObjectTypeDef(
-        code="HPC",
-        description="An HPC is an instrument that provides high-performance computing resources, such as a compute cluster.",
-        generated_code_prefix="HPC",
-        prev_versions=["HPC:v0"],
+        code="LASER",
+        description="A Laser is an instrument that emits coherent light for processing, measurement, or excitation.",
+        generated_code_prefix="LASER",
+        prev_versions=["INSTRUMENT.LASER_GENERAL:v0"],
     )
 
-    hpc_ext_phys_address = PropertyTypeAssignment(
-        code="HPC_EXT_PHYS_ADDRESS",
-        data_type="VARCHAR",
-        property_label="Physical Address of External HPC",
-        description="Physical address of external HPC",
+    nominal_pulse_energy_millijoule = PropertyTypeAssignment(
+        code="NOMINAL_PULSE_ENERGY_MILLIJOULE",
+        data_type="REAL",
+        property_label="Nominal pulse energy",
+        units="millijoule",
+        description="Nominal pulse energy of the laser.",
         mandatory=False,
-        section="General Information",
-        prev_versions=["HPC_EXT_PHYS_ADDRESS:v0"],
+        section="Laser Specifications",
+        prev_versions=["LASER_PULSE_ENERGY_NORMAL_IN_MJ:v0"],
     )
 
-    hpc_ext_email_address = PropertyTypeAssignment(
-        code="HPC_EXT_EMAIL_ADDRESS",
-        data_type="VARCHAR",
-        property_label="Email Address/Contact for External HPC",
-        description="Email address/point of contact for the external HPC",
+    beam_diameter_millimeter = PropertyTypeAssignment(
+        code="BEAM_DIAMETER_MILLIMETER",
+        data_type="REAL",
+        property_label="Beam diameter",
+        units="millimeter",
+        description="Output laser beam diameter in mm",
         mandatory=False,
-        section="General Information",
-        prev_versions=["HPC_EXT_EMAIL_ADDRESS:v0"],
+        section="Laser Specifications",
+        prev_versions=["LASER_BEAM_DIAMETER_IN_MM:v0"],
     )
 
-    operating_system = PropertyTypeAssignment(
-        code="OPERATING_SYSTEM",
+    # XML list, so no units= is possible; the values are in nanometers.
+    operating_wavelengths_nanometer = PropertyTypeAssignment(
+        code="OPERATING_WAVELENGTHS_NANOMETER",
+        data_type="XML",
+        property_label="Operating wavelength(s)",
+        description="Operating wavelength(s) of the laser, in nm.",
+        mandatory=False,
+        section="Laser Specifications",
+        prev_versions=["LASER_WAVELENGTH_IN_NM:v0"],
+    )
+
+    repetition_rate_hertz = PropertyTypeAssignment(
+        code="REPETITION_RATE_HERTZ",
+        data_type="REAL",
+        property_label="Repetition rate",
+        units="hertz",
+        description="Maximum repetition rate (-1 for CW) in Hz",
+        mandatory=False,
+        section="Laser Specifications",
+        prev_versions=["LASER_REPETITION_RATE_IN_HZ:v0"],
+    )
+
+    beam_quality_factor_m2 = PropertyTypeAssignment(
+        code="BEAM_QUALITY_FACTOR_M2",
+        data_type="REAL",
+        property_label="Beam quality factor (M²)",
+        description="M² (parameter which relates the beam divergence of a laser beam to the minimum focussed spot size that can be achieved)",
+        mandatory=False,
+        section="Laser Specifications",
+        prev_versions=["LASER_M2:v0"],
+    )
+
+    laser_type = PropertyTypeAssignment(
+        code="LASER_TYPE",
         data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="OPERATING_SYSTEM",
-        property_label="Operating System",
-        description="Operating System (OS)",
+        vocabulary_code="LASER_TYPE",
+        property_label="Laser type",
+        description="Type of the laser",
         mandatory=False,
-        section="Technical Information",
-        prev_versions=["OPERATING_SYSTEM:v0"],
+        section="Laser Specifications",
+        prev_versions=["LASER_TYPE:v0"],
     )
 
-    queuing_system = PropertyTypeAssignment(
-        code="QUEUING_SYSTEM",
-        data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="QUEUING_SYSTEM",
-        property_label="Queuing System",
-        description="Queuing System used by HPC",
-        mandatory=False,
-        section="Technical Information",
-        prev_versions=["QUEUING_SYSTEM:v0"],
+
+class LaserLineScanner(Instrument):
+    defs = ObjectTypeDef(
+        code="LASER_LINE_SCANNER",
+        description="A LaserLineScanner is an instrument that measures 2D profiles along a projected laser line.",
+        generated_code_prefix="LASER_LS",
+        prev_versions=["INSTRUMENT.LASER_LINE_SCANNER:v0"],
     )
 
-    cpu_nodes_config = PropertyTypeAssignment(
-        code="CPU_NODES_CONFIG",
-        data_type="MULTILINE_VARCHAR",
-        property_label="CPU Node Configuration",
-        description="CPU node configuration",
+    min_distance_z_millimeter = PropertyTypeAssignment(
+        code="MIN_DISTANCE_Z_MILLIMETER",
+        data_type="REAL",
+        property_label="Minimum z distance",
+        units="millimeter",
+        description="Minimal measuring distance in z-Direction",
         mandatory=False,
-        section="Technical Information",
-        prev_versions=["CPU_NODES_CONFIG:v0"],
+        section="Laser Line Scanner Specifications",
+        prev_versions=["INSTRUMENT.LASER_SCANNER.Z_MIN:v0"],
     )
 
-    gpu_nodes_config = PropertyTypeAssignment(
-        code="GPU_NODES_CONFIG",
-        data_type="MULTILINE_VARCHAR",
-        property_label="GPU Node Configuration",
-        description="GPU node configuration",
+    max_distance_z_millimeter = PropertyTypeAssignment(
+        code="MAX_DISTANCE_Z_MILLIMETER",
+        data_type="REAL",
+        property_label="Maximum z distance",
+        units="millimeter",
+        description="Maximum measuring distance in z-Direction",
         mandatory=False,
-        section="Technical Information",
-        prev_versions=["GPU_NODES_CONFIG:v0"],
+        section="Laser Line Scanner Specifications",
+        prev_versions=["INSTRUMENT.LASER_SCANNER.Z_MAX:v0"],
     )
 
-    file_system_config = PropertyTypeAssignment(
-        code="FILE_SYSTEM_CONFIG",
-        data_type="MULTILINE_VARCHAR",
-        property_label="File System Configuration",
-        description="File system configuration",
+    min_measuring_range_x_millimeter = PropertyTypeAssignment(
+        code="MIN_MEASURING_RANGE_X_MILLIMETER",
+        data_type="REAL",
+        property_label="Minimum x measuring range",
+        units="millimeter",
+        description="Minimal measuring distance in z-Direction",
         mandatory=False,
-        section="Technical Information",
-        prev_versions=["FILE_SYSTEM_CONFIG:v0"],
+        section="Laser Line Scanner Specifications",
+        prev_versions=["INSTRUMENT.LASER_SCANNER.X_MIN:v0"],
     )
 
-    reference = PropertyTypeAssignment(
-        code="REFERENCE",
-        data_type="MULTILINE_VARCHAR",
-        property_label="References",
-        description="Useful refences",
+    max_measuring_range_x_millimeter = PropertyTypeAssignment(
+        code="MAX_MEASURING_RANGE_X_MILLIMETER",
+        data_type="REAL",
+        property_label="Maximum x measuring range",
+        units="millimeter",
+        description="Maximum measuring distance in z-Direction",
         mandatory=False,
-        section="External Documentation",
-        prev_versions=["REFERENCE:v0"],
+        section="Laser Line Scanner Specifications",
+        prev_versions=["INSTRUMENT.LASER_SCANNER.X_MAX:v0"],
+    )
+
+    max_line_resolution_pixels = PropertyTypeAssignment(
+        code="MAX_LINE_RESOLUTION_PIXELS",
+        data_type="INTEGER",
+        property_label="Maximum line resolution",
+        units="pixels",
+        description="Maximum resolution per laser line",
+        mandatory=False,
+        section="Laser Line Scanner Specifications",
+        prev_versions=["INSTRUMENT.LASER_SCANNER.LINE_RESOLUTION:v0"],
+    )
+
+    # TODO: clarify relation with operating_wavelengths_nanometer (Laser)
+    laser_wavelength = PropertyTypeAssignment(
+        code="LASER_WAVELENGTH",
+        data_type="VARCHAR",
+        property_label="Laser wavelength (nm)",
+        description="Wavelength of emitted laser light",
+        mandatory=False,
+        section="Laser Line Scanner Specifications",
+        prev_versions=["LASER_WAVELENGTH:v0"],
+    )
+
+    laser_class = PropertyTypeAssignment(
+        code="LASER_CLASS",
+        data_type="VARCHAR",
+        property_label="Laser class",
+        description="Laser class rating according to DIN EN 60825-1",
+        mandatory=False,
+        section="Laser Line Scanner Specifications",
+        prev_versions=["LASER_CLASS:v0"],
     )
 
 
@@ -774,171 +666,227 @@ class Nanovoltmeter(Instrument):
         prev_versions=["INSTRUMENT.NANOVOLTMETER:v0"],
     )
 
-    number_of_channels = PropertyTypeAssignment(
-        code="NUMBER_OF_CHANNELS",
+    n_channels = PropertyTypeAssignment(
+        code="N_CHANNELS",
         data_type="INTEGER",
-        property_label="Number of Channels",
+        property_label="Number of channels",
         description="Number of Channels",
         mandatory=False,
-        section="Inputs",
+        section="Nanovoltmeter Specifications",
         prev_versions=["NUMBER_OF_CHANNELS:v0"],
     )
 
-    minrange = PropertyTypeAssignment(
-        code="MINRANGE",
+    min_range_volt = PropertyTypeAssignment(
+        code="MIN_RANGE_VOLT",
         data_type="REAL",
-        property_label="Minimum Range",
-        units="V",
-        description="Minimum Range [V]",
+        property_label="Minimum range",
+        units="volt",
+        description="Minimum Range",
         mandatory=False,
-        section="Inputs",
+        section="Nanovoltmeter Specifications",
         prev_versions=["MINRANGE:v0"],
     )
 
-    minrange_resolution = PropertyTypeAssignment(
-        code="MINRANGE_RESOLUTION",
+    min_range_resolution_nanovolt = PropertyTypeAssignment(
+        code="MIN_RANGE_RESOLUTION_NANOVOLT",
         data_type="REAL",
-        property_label="Resolution at minimum Range",
-        units="nV",
-        description="Resolution at minimum Range [nV]",
+        property_label="Resolution at minimum range",
+        units="nanovolt",
+        description="Resolution at minimum Range",
         mandatory=False,
-        section="Inputs",
+        section="Nanovoltmeter Specifications",
         prev_versions=["MINRANGE_RESOLUTION:v0"],
     )
 
-    maxrange = PropertyTypeAssignment(
-        code="MAXRANGE",
+    max_range_volt = PropertyTypeAssignment(
+        code="MAX_RANGE_VOLT",
         data_type="REAL",
-        property_label="Maximum Range",
-        units="V",
-        description="Maximum Range [V]",
+        property_label="Maximum range",
+        units="volt",
+        description="Maximum Range",
         mandatory=False,
-        section="Inputs",
+        section="Nanovoltmeter Specifications",
         prev_versions=["MAXRANGE:v0"],
     )
 
-    maxrange_resolution = PropertyTypeAssignment(
-        code="MAXRANGE_RESOLUTION",
+    max_range_resolution_nanovolt = PropertyTypeAssignment(
+        code="MAX_RANGE_RESOLUTION_NANOVOLT",
         data_type="REAL",
-        property_label="Resolution at maximum Range",
-        units="nV",
-        description="Resolution at maximum Range [nV]",
+        property_label="Resolution at maximum range",
+        units="nanovolt",
+        description="Resolution at maximum Range",
         mandatory=False,
-        section="Inputs",
+        section="Nanovoltmeter Specifications",
         prev_versions=["MAXRANGE_RESOLUTION:v0"],
     )
 
-    number_of_analog_outputs = PropertyTypeAssignment(
-        code="NUMBER_OF_ANALOG_OUTPUTS",
+    n_analog_outputs = PropertyTypeAssignment(
+        code="N_ANALOG_OUTPUTS",
         data_type="INTEGER",
-        property_label="Number of Analog Outputs",
+        property_label="Number of analog outputs",
         description="Number of Analog Outputs",
         mandatory=False,
-        section="Outputs",
+        section="Nanovoltmeter Specifications",
         prev_versions=["NUMBER_OF_ANALOG_OUTPUTS:v0"],
     )
 
-    analog_output_voltage_min = PropertyTypeAssignment(
-        code="ANALOG_OUTPUT_VOLTAGE_MIN",
+    min_analog_output_voltage_volt = PropertyTypeAssignment(
+        code="MIN_ANALOG_OUTPUT_VOLTAGE_VOLT",
         data_type="REAL",
-        property_label="Analog Output Minimum Voltage",
-        units="V",
-        description="Analog Output Minimum Voltage [V]",
+        property_label="Minimum analog output voltage",
+        units="volt",
+        description="Analog Output Minimum Voltage",
         mandatory=False,
-        section="Outputs",
+        section="Nanovoltmeter Specifications",
         prev_versions=["ANALOG_OUTPUT_VOLTAGE_MIN:v0"],
     )
 
-    analog_output_voltage_max = PropertyTypeAssignment(
-        code="ANALOG_OUTPUT_VOLTAGE_MAX",
+    max_analog_output_voltage_volt = PropertyTypeAssignment(
+        code="MAX_ANALOG_OUTPUT_VOLTAGE_VOLT",
         data_type="REAL",
-        property_label="Analog Output Maximum Voltage",
-        units="V",
-        description="Analog Output Maximum Voltage [V]",
+        property_label="Maximum analog output voltage",
+        units="volt",
+        description="Analog Output Maximum Voltage",
         mandatory=False,
-        section="Outputs",
+        section="Nanovoltmeter Specifications",
         prev_versions=["ANALOG_OUTPUT_VOLTAGE_MAX:v0"],
     )
 
 
-class TestingMachine(Instrument):
+class MechanicalTestingInstrument(Instrument):
     defs = ObjectTypeDef(
-        code="TESTING_MACHINE",
-        description="A TestingMachine is an instrument that performs mechanical tests on specimens or components.",
-        generated_code_prefix="TEST_MACH",
+        code="MECHANICAL_TESTING_INSTRUMENT",
+        description="A MechanicalTestingInstrument is an instrument that performs mechanical tests on specimens or components.",
+        generated_code_prefix="MECH_TEST_INST",
         prev_versions=["TESTING_MACHINE:v0"],
     )
 
-    testing_machine_drive_type = PropertyTypeAssignment(
-        code="TESTING_MACHINE_DRIVE_TYPE",
+    drive_type = PropertyTypeAssignment(
+        code="DRIVE_TYPE",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="TESTING_MACHINE_DRIVE_TYPE",
-        property_label="Drive Type",
+        property_label="Drive type",
         description="Drive Type",
         mandatory=True,
-        section="Machine Details",
+        section="Mechanical Testing Instrument Specifications",
         prev_versions=["TESTING_MACHINE_DRIVE_TYPE:v0"],
     )
 
-    testing_machine_load_type = PropertyTypeAssignment(
-        code="TESTING_MACHINE_LOAD_TYPE",
+    load_type = PropertyTypeAssignment(
+        code="LOAD_TYPE",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="TESTING_MACHINE_LOAD_TYPE",
-        property_label="Load Type",
+        property_label="Load type",
         description="Load type",
         mandatory=True,
-        section="Machine Details",
+        section="Mechanical Testing Instrument Specifications",
         prev_versions=["TESTING_MACHINE_LOAD_TYPE:v0"],
     )
 
-    max_load_static_primary = PropertyTypeAssignment(
-        code="MAX_LOAD_STATIC_PRIMARY",
+    # MAX_LOAD_STATIC_PRIMARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
+    # field; migration fills the one matching LOAD_TYPE.
+    max_static_force_primary_kilonewton = PropertyTypeAssignment(
+        code="MAX_STATIC_FORCE_PRIMARY_KILONEWTON",
         data_type="REAL",
-        property_label="Maximum Static Load (Primary) (kN/kNm)",
-        description="Maximum static load of primary load type",
-        mandatory=True,
-        section="Machine Details",
+        property_label="Maximum static force (primary)",
+        units="kilonewton",
+        description="Maximum static force of the primary axis (tension/compression machines).",
+        mandatory=False,
+        section="Mechanical Testing Instrument Specifications",
         prev_versions=["MAX_LOAD_STATIC_PRIMARY:v0"],
     )
 
-    max_load_dynamic_primary = PropertyTypeAssignment(
-        code="MAX_LOAD_DYNAMIC_PRIMARY",
+    max_static_torque_primary_kilonewton_meter = PropertyTypeAssignment(
+        code="MAX_STATIC_TORQUE_PRIMARY_KILONEWTON_METER",
         data_type="REAL",
-        property_label="Maximum Dynamic Load (Primary) (kN/kNm)",
-        description="Maximum dynamic load of primary load type",
-        mandatory=True,
-        section="Machine Details",
-        prev_versions=["MAX_LOAD_DYNAMIC_PRIMARY:v0"],
+        property_label="Maximum static torque (primary)",
+        units="kilonewton*meter",
+        description="Maximum static torque of the primary axis (torsion machines).",
+        mandatory=False,
+        section="Mechanical Testing Instrument Specifications",
+        prev_versions=["MAX_LOAD_STATIC_PRIMARY:v0"],
     )
 
-    max_load_static_secondary = PropertyTypeAssignment(
-        code="MAX_LOAD_STATIC_SECONDARY",
+    # MAX_LOAD_STATIC_SECONDARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
+    # field; migration fills the one matching LOAD_TYPE.
+    max_static_force_secondary_kilonewton = PropertyTypeAssignment(
+        code="MAX_STATIC_FORCE_SECONDARY_KILONEWTON",
         data_type="REAL",
-        property_label="Maximum Static Load (Secondary) (kN/kNm)",
-        description="Maximum static load of secondary load type (in case of combined load-type)",
+        property_label="Maximum static force (secondary)",
+        units="kilonewton",
+        description="Maximum static force of the secondary axis (tension/compression machines).",
         mandatory=False,
-        section="Machine Details",
+        section="Mechanical Testing Instrument Specifications",
         prev_versions=["MAX_LOAD_STATIC_SECONDARY:v0"],
     )
 
-    max_load_dynamic_secondary = PropertyTypeAssignment(
-        code="MAX_LOAD_DYNAMIC_SECONDARY",
+    max_static_torque_secondary_kilonewton_meter = PropertyTypeAssignment(
+        code="MAX_STATIC_TORQUE_SECONDARY_KILONEWTON_METER",
         data_type="REAL",
-        property_label="Maximum Dynamic Load (Secondary) (kN/kNm)",
-        description="Maximum dynamic load of secondary load type",
+        property_label="Maximum static torque (secondary)",
+        units="kilonewton*meter",
+        description="Maximum static torque of the secondary axis (torsion machines).",
         mandatory=False,
-        section="Machine Details",
+        section="Mechanical Testing Instrument Specifications",
+        prev_versions=["MAX_LOAD_STATIC_SECONDARY:v0"],
+    )
+
+    # MAX_LOAD_DYNAMIC_PRIMARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
+    # field; migration fills the one matching LOAD_TYPE.
+    max_dynamic_force_primary_kilonewton = PropertyTypeAssignment(
+        code="MAX_DYNAMIC_FORCE_PRIMARY_KILONEWTON",
+        data_type="REAL",
+        property_label="Maximum dynamic force (primary)",
+        units="kilonewton",
+        description="Maximum dynamic force of the primary axis (tension/compression machines).",
+        mandatory=False,
+        section="Mechanical Testing Instrument Specifications",
+        prev_versions=["MAX_LOAD_DYNAMIC_PRIMARY:v0"],
+    )
+
+    max_dynamic_torque_primary_kilonewton_meter = PropertyTypeAssignment(
+        code="MAX_DYNAMIC_TORQUE_PRIMARY_KILONEWTON_METER",
+        data_type="REAL",
+        property_label="Maximum dynamic torque (primary)",
+        units="kilonewton*meter",
+        description="Maximum dynamic torque of the primary axis (torsion machines).",
+        mandatory=False,
+        section="Mechanical Testing Instrument Specifications",
+        prev_versions=["MAX_LOAD_DYNAMIC_PRIMARY:v0"],
+    )
+
+    # MAX_LOAD_DYNAMIC_SECONDARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
+    # field; migration fills the one matching LOAD_TYPE.
+    max_dynamic_force_secondary_kilonewton = PropertyTypeAssignment(
+        code="MAX_DYNAMIC_FORCE_SECONDARY_KILONEWTON",
+        data_type="REAL",
+        property_label="Maximum dynamic force (secondary)",
+        units="kilonewton",
+        description="Maximum dynamic force of the secondary axis (tension/compression machines).",
+        mandatory=False,
+        section="Mechanical Testing Instrument Specifications",
         prev_versions=["MAX_LOAD_DYNAMIC_SECONDARY:v0"],
     )
 
-    max_stroke = PropertyTypeAssignment(
-        code="MAX_STROKE",
+    max_dynamic_torque_secondary_kilonewton_meter = PropertyTypeAssignment(
+        code="MAX_DYNAMIC_TORQUE_SECONDARY_KILONEWTON_METER",
         data_type="REAL",
-        property_label="Maximum Stroke",
-        units="mm",
+        property_label="Maximum dynamic torque (secondary)",
+        units="kilonewton*meter",
+        description="Maximum dynamic torque of the secondary axis (torsion machines).",
+        mandatory=False,
+        section="Mechanical Testing Instrument Specifications",
+        prev_versions=["MAX_LOAD_DYNAMIC_SECONDARY:v0"],
+    )
+
+    max_stroke_millimeter = PropertyTypeAssignment(
+        code="MAX_STROKE_MILLIMETER",
+        data_type="REAL",
+        property_label="Maximum stroke",
+        units="millimeter",
         description="Maximum Stroke",
         mandatory=False,
-        section="Machine Details",
+        section="Mechanical Testing Instrument Specifications",
         prev_versions=["MAX_STROKE:v0"],
     )
 
@@ -954,32 +902,32 @@ class LoadFrame(Instrument):
     load_frame_type = PropertyTypeAssignment(
         code="LOAD_FRAME_TYPE",
         data_type="VARCHAR",
-        property_label="Load Frame Type Code as specified by Manufacturer",
+        property_label="Load frame type code (as specified by manufacturer)",
         description="Load Frame Type Code as specified by Manufacturer",
         mandatory=False,
-        section="Technical Details",
+        section="Load Frame Specifications",
         prev_versions=["LOAD_FRAME_TYPE:v0"],
     )
 
-    max_static_force = PropertyTypeAssignment(
-        code="MAX_STATIC_FORCE",
+    max_static_force_kilonewton = PropertyTypeAssignment(
+        code="MAX_STATIC_FORCE_KILONEWTON",
         data_type="REAL",
-        property_label="Maximum Static Force",
-        units="kN",
+        property_label="Maximum static force",
+        units="kilonewton",
         description="Maximum Static Force in kN",
         mandatory=False,
-        section="Technical Details",
+        section="Load Frame Specifications",
         prev_versions=["MAX_STATIC_FORCE:v0"],
     )
 
-    max_dynamic_force = PropertyTypeAssignment(
-        code="MAX_DYNAMIC_FORCE",
+    max_dynamic_force_kilonewton = PropertyTypeAssignment(
+        code="MAX_DYNAMIC_FORCE_KILONEWTON",
         data_type="REAL",
-        property_label="Maximum Dynamic Force",
-        units="kN",
+        property_label="Maximum dynamic force",
+        units="kilonewton",
         description="Maximum Dynamic Force in kN",
         mandatory=False,
-        section="Technical Details",
+        section="Load Frame Specifications",
         prev_versions=["MAX_DYNAMIC_FORCE:v0"],
     )
 
@@ -987,32 +935,32 @@ class LoadFrame(Instrument):
         code="LOAD_FRAME_ORIENTATION",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="LOAD_FRAME_ORIENTATION",
-        property_label="Load Frame Orientation",
+        property_label="Load frame orientation",
         description="Load Frame Orientation",
         mandatory=False,
-        section="Technical Details",
+        section="Load Frame Specifications",
         prev_versions=["LOAD_FRAME_ORIENTATION:v0"],
     )
 
-    max_space_vert = PropertyTypeAssignment(
-        code="MAX_SPACE_VERT",
+    max_space_vertical_millimeter = PropertyTypeAssignment(
+        code="MAX_SPACE_VERTICAL_MILLIMETER",
         data_type="REAL",
-        property_label="Maximum vertical space for Specimens and Grips",
-        units="mm",
-        description="Maximum vertical space for Specimens and Grips [mm]",
+        property_label="Maximum vertical space for specimens and grips",
+        units="millimeter",
+        description="Maximum vertical space for Specimens and Grips",
         mandatory=False,
-        section="Technical Details",
+        section="Load Frame Specifications",
         prev_versions=["MAX_SPACE_VERT:v0"],
     )
 
-    max_space_hor = PropertyTypeAssignment(
-        code="MAX_SPACE_HOR",
+    max_space_horizontal_millimeter = PropertyTypeAssignment(
+        code="MAX_SPACE_HORIZONTAL_MILLIMETER",
         data_type="REAL",
-        property_label="Maximum horizontal space between Columns",
-        units="mm",
-        description="Maximum horizontal space between Columns [mm]",
+        property_label="Maximum horizontal space between columns",
+        units="millimeter",
+        description="Maximum horizontal space between Columns",
         mandatory=False,
-        section="Technical Details",
+        section="Load Frame Specifications",
         prev_versions=["MAX_SPACE_HOR:v0"],
     )
 
@@ -1025,25 +973,25 @@ class SpectrometerOptical(Instrument):
         prev_versions=["INSTRUMENT.SPECTROMETER_OPTICAL:v0"],
     )
 
-    detection_range_min = PropertyTypeAssignment(
-        code="DETECTION_RANGE_MIN",
+    min_detection_range_nanometer = PropertyTypeAssignment(
+        code="MIN_DETECTION_RANGE_NANOMETER",
         data_type="REAL",
-        property_label="Detection Range Min",
-        units="nm",
-        description="Minimal detectable wavelength [nm]",
+        property_label="Minimum detection range",
+        units="nanometer",
+        description="Minimal detectable wavelength",
         mandatory=False,
-        section="Specifications",
+        section="Optical Spectrometer Specifications",
         prev_versions=["DETECTION_RANGE_MIN_IN_NM:v0"],
     )
 
-    detection_range_max = PropertyTypeAssignment(
-        code="DETECTION_RANGE_MAX",
+    max_detection_range_nanometer = PropertyTypeAssignment(
+        code="MAX_DETECTION_RANGE_NANOMETER",
         data_type="REAL",
-        property_label="Detection Range Max",
-        units="nm",
-        description="Maximal detectable wavelength [nm]",
+        property_label="Maximum detection range",
+        units="nanometer",
+        description="Maximal detectable wavelength",
         mandatory=False,
-        section="Specifications",
+        section="Optical Spectrometer Specifications",
         prev_versions=["DETECTION_RANGE_MAX_IN_NM:v0"],
     )
 
@@ -1051,9 +999,9 @@ class SpectrometerOptical(Instrument):
         code="SPECTROMETER_TYPE",
         data_type="CONTROLLEDVOCABULARY",
         vocabulary_code="OPTICAL_SPECTROMETER_TYPE",
-        property_label="Spectrometer Type",
+        property_label="Spectrometer type",
         description="Type of spectrometer",
         mandatory=False,
-        section="Specifications",
+        section="Optical Spectrometer Specifications",
         prev_versions=["SPECTROMETER_TYPE:v0"],
     )
