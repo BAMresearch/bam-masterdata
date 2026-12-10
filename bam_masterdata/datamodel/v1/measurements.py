@@ -1668,7 +1668,7 @@ class SEM(ElectronMicroscopy):
 
     sem_working_distance_mm = PropertyTypeAssignment(
         code="SEM_WORKING_DISTANCE_MM",
-        data_type="VARCHAR",
+        data_type="REAL",
         property_label="Working Distance",
         units="mm",
         description="Working Distance",
