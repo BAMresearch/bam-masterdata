@@ -383,6 +383,20 @@ class Calibration(Experiment):
         prev_versions=["CALIBRATION_CERTIFICATE_NUMBER:v0"],
     )
 
+    # Moved here from Instrument (PR review): a certificate documents a specific calibration.
+    # Migration note: v0 creep/tensile instruments store certificate data on the instrument;
+    # migration creates one Calibration record per instrument to hold it.
+    calibration_certificate = PropertyTypeAssignment(
+        code="CALIBRATION_CERTIFICATE",
+        data_type="MULTILINE_VARCHAR",
+        property_label="Calibration certificate",
+        description="Link or reference to the calibration certificate, preferably with "
+        "machine-readable metadata.",
+        mandatory=False,
+        section="Calibration Details",
+        prev_versions=["TENSILE_TEST_CALIBRATION_CERTIFICATE:v0"],
+    )
+
     accredited_calibration_lab = PropertyTypeAssignment(
         code="ACCREDITED_CALIBRATION_LAB",
         data_type="BOOLEAN",
