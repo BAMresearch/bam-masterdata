@@ -145,7 +145,7 @@ class Simulation(Computation):
         multivalued=True,
     )
 
-    walltime_h = PropertyTypeAssignment(
+    walltime_h = PropertyTypeAssignment(  # ! overlaps with duration_s in Activity
         code="WALLTIME_H",
         data_type="REAL",
         property_label="Walltime",

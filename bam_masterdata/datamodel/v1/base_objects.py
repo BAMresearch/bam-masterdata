@@ -27,7 +27,7 @@ class Root(ObjectType):
         description="Human-readable name identifying the object.",
         mandatory=True,
         section="General Information",
-        prev_versions=["$NAME:v0", "DLS.MATERIAL:v0"],
+        prev_versions=["$NAME:v0"],
     )
 
     description = PropertyTypeAssignment(

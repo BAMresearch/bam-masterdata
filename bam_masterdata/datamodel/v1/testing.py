@@ -514,23 +514,3 @@ class MechanicalTest(Test):
         generated_code_prefix="MECH_TEST",
         prev_versions=["EXPERIMENTAL_STEP.MECHANICAL_TEST:v0"],
     )
-
-
-class IndentationTest(MechanicalTest):
-    defs = ObjectTypeDef(
-        code="INDENTATION_TEST",
-        description="An IndentationTest is a mechanical test that determines hardness "
-        "or elastic properties by pressing an indenter into the surface of "
-        "a material.",
-        generated_code_prefix="INDENT_TEST",
-    )
-
-
-class NanoIndentationTest(IndentationTest):
-    defs = ObjectTypeDef(
-        code="NANOINDENTATION_TEST",
-        description="A NanoIndentationTest is an indentation test with loads and "
-        "penetration depths small enough to probe material properties at "
-        "the nanometre scale.",
-        generated_code_prefix="NANOINDENT_TEST",
-    )

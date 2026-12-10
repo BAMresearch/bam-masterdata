@@ -119,11 +119,12 @@ class VideoRecording(ImagingMeasurement):
         prev_versions=["EXPERIMENTAL_STEP.VIDEO_RECORDING:v0"],
     )
 
-    video_frame_rate = PropertyTypeAssignment(
-        code="VIDEO_FRAME_RATE",
-        data_type="INTEGER",
-        property_label="Average video frame rate (frames per second)",
-        description="Average video framerate [frames per second]",
+    video_frame_rate_per_second = PropertyTypeAssignment(
+        code="VIDEO_FRAME_RATE_PER_SECOND",
+        data_type="REAL",
+        property_label="Average video frame rate",
+        units="1/second",
+        description="Average video frame rate (frames per second)",
         mandatory=False,
         section="Video Recording Details",
         prev_versions=["VIDEO_FRAME_PER_SECONDS:v0"],
@@ -481,7 +482,7 @@ class FTIR(Measurement):
 
     ftir_resolution_per_centimeter = PropertyTypeAssignment(
         code="FTIR_RESOLUTION_PER_CENTIMETER",
-        data_type="INTEGER",
+        data_type="REAL",
         property_label="Resolution",
         units="1/centimeter",
         description="Resolution [1/cm]",
@@ -562,7 +563,7 @@ class DLS(Measurement):
         prev_versions=["DLS.ATTENUATOR:v0"],
     )
 
-    dls_z_average = PropertyTypeAssignment(
+    dls_z_average = PropertyTypeAssignment(  # ! unclear property (units?)
         code="DLS_Z_AVERAGE",
         data_type="REAL",
         property_label="Z-Average",
@@ -1028,6 +1029,9 @@ class DLS(Measurement):
         section="DLS Details",
         prev_versions=["DLS.COND:v0"],
     )
+
+    # Properties not migrated from v0 of EXPERIMENTAL_STEP.DLS:
+    # DLS.MATERIAL
 
 
 class DCPD(Measurement):
@@ -1636,11 +1640,12 @@ class ElectronMicroscopy(Measurement):
         prev_versions=["SEM.PROJECTORMODE:v0", "TEM.PROJECTORMODE:v0"],
     )
 
-    acceleration_voltage = PropertyTypeAssignment(
-        code="ACCELERATION_VOLTAGE",
-        data_type="VARCHAR",
-        property_label="Acceleration voltage (keV)",
-        description="Acceleration voltage of the electron beam [keV].",
+    acceleration_voltage_kV = PropertyTypeAssignment(
+        code="ACCELERATION_VOLTAGE_KV",
+        data_type="REAL",
+        property_label="Acceleration voltage",
+        units="kV",  # ! clarify why this was defined with keV and not kV
+        description="Acceleration voltage of the electron beam in kV.",
         mandatory=False,
         section="Electron Microscopy Details",
         prev_versions=["SEM.ACCELERATIONVOLTAGE:v0", "TEM.ACCELERATIONVOLTAGE:v0"],
