@@ -262,6 +262,17 @@ class Experiment(Activity):
         prev_versions=["MEASUREMENT_ID:v0"],
     )
 
+    customer = PropertyTypeAssignment(
+        code="CUSTOMER",
+        data_type="OBJECT",
+        object_code="PERSON",
+        property_label="Customer",
+        description="Person for whom the experiment is performed.",
+        mandatory=False,
+        section="Experiment Details",
+        prev_versions=["CUSTOMER:v0"],
+    )
+
 
 class Processing(Experiment):
     defs = ObjectTypeDef(
