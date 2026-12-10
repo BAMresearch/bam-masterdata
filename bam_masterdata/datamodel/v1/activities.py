@@ -145,7 +145,7 @@ class Simulation(Computation):
         multivalued=True,
     )
 
-    walltime_h = PropertyTypeAssignment(
+    walltime_h = PropertyTypeAssignment(  # ! overlaps with duration_s in Activity
         code="WALLTIME_H",
         data_type="REAL",
         property_label="Walltime",
@@ -250,6 +250,43 @@ class Experiment(Activity):
         section="Experiment Details",
     )
 
+    experiment_id = PropertyTypeAssignment(
+        code="EXPERIMENT_ID",
+        data_type="VARCHAR",
+        property_label="Experiment ID",
+        description="Primary local identifier assigned to the experiment by the laboratory "
+        "or acquisition system, such as a run number or laboratory reference. "
+        "It is unique only within the assigning system or organizational context.",
+        mandatory=False,
+        section="Experiment Details",
+        prev_versions=["MEASUREMENT_ID:v0"],
+    )
+
+    sample_id = PropertyTypeAssignment(
+        code="SAMPLE_ID",
+        data_type="VARCHAR",
+        property_label="Sample ID",
+        description="The identifier of the sample.",
+        mandatory=False,
+        section="Experiment Details",
+        prev_versions=[
+            "SAMPLE_ID:v0",
+            "SAMPLE_ID_NUMBER:v0",
+            "CREEP_TEST_TEST_PIECE_ID:v0",
+        ],
+    )
+
+    customer = PropertyTypeAssignment(
+        code="CUSTOMER",
+        data_type="OBJECT",
+        object_code="PERSON",
+        property_label="Customer",
+        description="Person for whom the experiment is performed.",
+        mandatory=False,
+        section="Experiment Details",
+        prev_versions=["CUSTOMER:v0"],
+    )
+
 
 class Processing(Experiment):
     defs = ObjectTypeDef(
@@ -261,6 +298,10 @@ class Processing(Experiment):
         prev_versions=["SAMPLE_PRETREATMENT:v0"],
     )
 
+    # Properties from v0 intentionally not migrated (from SAMPLE_PRETREATMENT:v0):
+    # DURATION_IN_SECONDS  (Processing is broader in v1; time is covered by the
+    #                       inherited START_DATE and END_DATE, not a mandatory duration)
+
 
 class Measurement(Experiment):
     defs = ObjectTypeDef(
@@ -271,6 +312,31 @@ class Measurement(Experiment):
         iri=["http://purl.obolibrary.org/obo/OBI_0000070"],
         prev_versions=["MEASUREMENT:v0"],
     )
+
+    # The temperature can be given in Celsius or in Kelvin: fill only one of the two fields.
+    # All v0 values (DLS, SAXS cell, dispersing medium of LaserDiffPSD) are in °C.
+    measurement_temperature_celsius = PropertyTypeAssignment(
+        code="MEASUREMENT_TEMPERATURE_CELSIUS",
+        data_type="REAL",
+        property_label="Measurement temperature",
+        units="celsius",
+        description="Temperature of the sample, sample cell or measurement medium during the "
+        "measurement, in degrees Celsius.",
+        mandatory=False,
+        section="Measurement Details",
+        prev_versions=[
+            "DLS.TEMPERATURE:v0",
+            "CELL_TEMPERATURE_IN_CELSIUS:v0",
+            "MEAS_MEDIUM_TEMPERATURE_IN_CELSIUS:v0",
+        ],
+    )
+
+    # Some properties from v0 specific activities where not migrated to v1:
+    # FTIR.INSTRUMENT:v0
+    # NMR.INSTRUMENT:v0
+    # SEM.INSTRUMENT:v0
+    # "TEM.INSTRUMENT:v0
+    # ! this must become parent-child relationships
 
 
 class Calibration(Experiment):
@@ -293,6 +359,8 @@ class Calibration(Experiment):
         prev_versions=["CALIBRATION_DATE:v0"],
     )
 
+    # ! v0 CALIBRATION_PROVIDER was a controlled vocabulary (terms BAM_FB8_1, MPA_KALIBRIERDIENST_GMBH).
+    # ! When migrating v0 data, write the term label (e.g. "BAM FB 8.1"), not the term code.
     calibration_provider = PropertyTypeAssignment(
         code="CALIBRATION_PROVIDER",
         data_type="VARCHAR",
@@ -316,7 +384,7 @@ class Calibration(Experiment):
     )
 
     accredited_calibration_lab = PropertyTypeAssignment(
-        code="ACCREDITATED_CALIBRATION_LAB",
+        code="ACCREDITED_CALIBRATION_LAB",
         data_type="BOOLEAN",
         property_label="Accredited calibration laboratory",
         description="Whether the calibration was performed by an accredited calibration laboratory",
@@ -337,6 +405,7 @@ class Calibration(Experiment):
 
     # Properties from v0 that need to be migrated to v1 (from CALIBRATION:v0):
     # INSTRUMENT
+    # ! this must become a parent-child relationships
 
 
 class Synthesis(Experiment):
@@ -345,14 +414,14 @@ class Synthesis(Experiment):
         description="A Synthesis is an experiment that creates or assembles materials through chemical "
         "or physical means.",
         generated_code_prefix="SYNTH",
+        iri=["https://w3id.org/wcso/WCSO_0000020"],
     )
 
 
 class Test(Experiment):
     defs = ObjectTypeDef(
         code="TEST",
-        description="A Test is an experiment that evaluates the behavior or performance of a system under "
-        "specified conditions.",
+        description="A Test is an experiment that subjects materials to specific conditions to evaluate their performance, reliability, or compliance with certain standards.",
         generated_code_prefix="TEST",
     )
 
