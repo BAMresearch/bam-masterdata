@@ -15,9 +15,7 @@
 #
 # END AUTO-GENERATED CLASS HIERARCHY
 
-from bam_masterdata.datamodel import v0
 from bam_masterdata.datamodel.v1.base_objects import Activity
-from bam_masterdata.datamodel.v1.experiments.measurements import FTIR
 from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
 
 
