@@ -1089,3 +1089,66 @@ class NmrExperimentTypes(VocabularyType):
         label="TOCSY (2D)",
         description="TOCSY (2D)",
     )
+
+
+class FCGLoadingProgram(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="FCG_LOADING_PROGRAM",
+        description="Loading programs for fatigue crack growth tests, specifying the "
+        "controlled force or stress intensity parameters and their variation.",
+        prev_versions=["FCG_STEP_TYPE:v0"],
+    )
+
+    delta_f_const = VocabularyTerm(
+        code="DELTA_F_CONST",
+        label="Constant force range",
+        description="The applied force range is held constant during cyclic loading.",
+    )
+
+    delta_k_const = VocabularyTerm(
+        code="DELTA_K_CONST",
+        label="Constant stress intensity factor range",
+        description="The stress intensity factor range is held constant during cyclic loading.",
+    )
+
+    delta_k_decr_kmax_const = VocabularyTerm(
+        code="DELTA_K_DECR_KMAX_CONST",
+        label="Decreasing stress intensity range at constant maximum",
+        description="The stress intensity factor range is decreased while the maximum "
+        "stress intensity factor is held constant.",
+    )
+
+    delta_k_decr_kmean_const = VocabularyTerm(
+        code="DELTA_K_DECR_KMEAN_CONST",
+        label="Decreasing stress intensity range at constant mean",
+        description="The stress intensity factor range is decreased while the mean stress "
+        "intensity factor is held constant.",
+    )
+
+    delta_k_decr_r_const = VocabularyTerm(
+        code="DELTA_K_DECR_R_CONST",
+        label="Decreasing stress intensity range at constant R-ratio",
+        description="The stress intensity factor range is decreased while the ratio of "
+        "minimum to maximum loading is held constant.",
+    )
+
+    delta_k_incr_kmax_const = VocabularyTerm(
+        code="DELTA_K_INCR_KMAX_CONST",
+        label="Increasing stress intensity range at constant maximum",
+        description="The stress intensity factor range is increased while the maximum "
+        "stress intensity factor is held constant.",
+    )
+
+    delta_k_incr_kmean_const = VocabularyTerm(
+        code="DELTA_K_INCR_KMEAN_CONST",
+        label="Increasing stress intensity range at constant mean",
+        description="The stress intensity factor range is increased while the mean stress "
+        "intensity factor is held constant.",
+    )
+
+    delta_k_incr_r_const = VocabularyTerm(
+        code="DELTA_K_INCR_R_CONST",
+        label="Increasing stress intensity range at constant R-ratio",
+        description="The stress intensity factor range is increased while the ratio of "
+        "minimum to maximum loading is held constant.",
+    )
