@@ -3,8 +3,6 @@
 # Test*
 # ├── FCGTest
 # └── MechanicalTest
-#     └── IndentationTest
-#         └── NanoIndentationTest
 #
 # END AUTO-GENERATED CLASS HIERARCHY
 

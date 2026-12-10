@@ -1,13 +1,6 @@
 # AUTO-GENERATED CLASS HIERARCHY — DO NOT EDIT
 #
 # Processing*
-# ├── AdditiveManufacturing
-# │   ├── TwoPhotonPolymerization
-# │   ├── MSLA
-# │   └── Xolography
-# ├── ThermalTreatment
-# │   ├── Debinding
-# │   └── Sintering
 # └── RazorbladeNotching
 #
 # END AUTO-GENERATED CLASS HIERARCHY
