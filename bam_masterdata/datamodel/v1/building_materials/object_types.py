@@ -315,7 +315,7 @@ class BuildingSampleBAM(BuildingSample):
         description="PARFIS project number: `VhXXXX`",
         mandatory=False,
         section="Building Sample Details",
-        prev_versions=["PROJECT_NAME:v0"],
+        prev_versions=["PARFIS_PROJECT_NO:v0"],
     )
 
     funding_grant_no = PropertyTypeAssignment(

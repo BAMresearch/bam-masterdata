@@ -48,6 +48,7 @@ class Root(ObjectType):
         mandatory=False,
         section="General Information",
         multivalued=True,
+        prev_versions=["BARCODE_EXTERNAL:v0"],
     )
 
     external_references = PropertyTypeAssignment(

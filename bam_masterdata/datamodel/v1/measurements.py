@@ -369,9 +369,6 @@ class LaserDiffPSD(Measurement):
         prev_versions=["MODE_COUNT:v0"],
     )
 
-    # v0 properties of EXPERIMENTAL_STEP.LASER_DIFF_PSD_MEASUREMENT not redefined here:
-    # SAMPLE_ID: already migrated to v1 Sample (SAMPLE_ID)
-
 
 class MSBatch(Measurement):
     defs = ObjectTypeDef(

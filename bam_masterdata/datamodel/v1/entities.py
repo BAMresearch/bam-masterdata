@@ -642,7 +642,11 @@ class Sample(PhysicalObject):
         description="The identifier of the sample.",
         mandatory=True,
         section="Sample Details",
-        prev_versions=["SAMPLE_ID:v0"],
+        prev_versions=[
+            "SAMPLE_ID:v0",
+            "SAMPLE_ID_NUMBER:v0",
+            "CREEP_TEST_TEST_PIECE_ID:v0",
+        ],
     )
 
     sample_geometry = PropertyTypeAssignment(

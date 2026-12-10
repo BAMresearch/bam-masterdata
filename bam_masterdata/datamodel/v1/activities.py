@@ -262,6 +262,20 @@ class Experiment(Activity):
         prev_versions=["MEASUREMENT_ID:v0"],
     )
 
+    sample_id = PropertyTypeAssignment(
+        code="SAMPLE_ID",
+        data_type="VARCHAR",
+        property_label="Sample ID",
+        description="The identifier of the sample.",
+        mandatory=False,
+        section="Experiment Details",
+        prev_versions=[
+            "SAMPLE_ID:v0",
+            "SAMPLE_ID_NUMBER:v0",
+            "CREEP_TEST_TEST_PIECE_ID:v0",
+        ],
+    )
+
     customer = PropertyTypeAssignment(
         code="CUSTOMER",
         data_type="OBJECT",
