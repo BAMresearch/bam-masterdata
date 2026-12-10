@@ -15,7 +15,9 @@
 #
 # END AUTO-GENERATED CLASS HIERARCHY
 
+from bam_masterdata.datamodel import v0
 from bam_masterdata.datamodel.v1.base_objects import Activity
+from bam_masterdata.datamodel.v1.experiments.measurements import FTIR
 from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
 
 
@@ -250,15 +252,16 @@ class Experiment(Activity):
         section="Experiment Details",
     )
 
-    # Moved up from Welding, ImageSeries, ProfileScan and VideoRecording (same v0 code in all).
-    uuid = PropertyTypeAssignment(
-        code="UUID",
+    experiment_id = PropertyTypeAssignment(
+        code="EXPERIMENT_ID",
         data_type="VARCHAR",
-        property_label="UUID",
-        description="A Universally Unique IDentifier (UUID/GUID) according to RFC 4122",
+        property_label="Experiment ID",
+        description="Primary local identifier assigned to the experiment by the laboratory "
+        "or acquisition system, such as a run number or laboratory reference. "
+        "It is unique only within the assigning system or organizational context.",
         mandatory=False,
         section="Experiment Details",
-        prev_versions=["UUID:v0"],
+        prev_versions=["MEASUREMENT_ID:v0"],
     )
 
 
@@ -287,36 +290,6 @@ class Measurement(Experiment):
         prev_versions=["MEASUREMENT:v0"],
     )
 
-    # Replaces the free-text FTIR/NMR/SEM/TEM instrument fields. Migration note: v0 values
-    # are names; each must be matched to a v1 Instrument object (unmatched need manual handling).
-    instrument = PropertyTypeAssignment(
-        code="INSTRUMENT",
-        data_type="OBJECT",
-        object_code="INSTRUMENT",
-        property_label="Instruments",
-        description="Instruments used to perform the measurement.",
-        mandatory=False,
-        multivalued=True,
-        section="Measurement Details",
-        prev_versions=[
-            "FTIR.INSTRUMENT:v0",
-            "NMR.INSTRUMENT:v0",
-            "SEM.INSTRUMENT:v0",
-            "TEM.INSTRUMENT:v0",
-        ],
-    )
-
-    # Moved up from LaserDiffPSD and SAXSMeasurement (same v0 code in both).
-    measurement_id = PropertyTypeAssignment(
-        code="MEASUREMENT_ID",
-        data_type="INTEGER",
-        property_label="Measurement ID",
-        description="Internal measurement ID, e.g. assigned by the division or the instrument software.",
-        mandatory=False,
-        section="Measurement Details",
-        prev_versions=["MEASUREMENT_ID:v0"],
-    )
-
     # The temperature can be given in Celsius or in Kelvin: fill only one of the two fields.
     # All v0 values (DLS, SAXS cell, dispersing medium of LaserDiffPSD) are in °C.
     measurement_temperature_celsius = PropertyTypeAssignment(
@@ -335,16 +308,12 @@ class Measurement(Experiment):
         ],
     )
 
-    measurement_temperature_kelvin = PropertyTypeAssignment(
-        code="MEASUREMENT_TEMPERATURE_KELVIN",
-        data_type="REAL",
-        property_label="Measurement temperature",
-        units="kelvin",
-        description="Temperature of the sample, sample cell or measurement medium during the "
-        "measurement, in kelvin.",
-        mandatory=False,
-        section="Measurement Details",
-    )
+    # Some properties from v0 specific activities where not migrated to v1:
+    # FTIR.INSTRUMENT:v0
+    # NMR.INSTRUMENT:v0
+    # SEM.INSTRUMENT:v0
+    # "TEM.INSTRUMENT:v0
+    # ! this must become parent-child relationships
 
 
 class Calibration(Experiment):
@@ -367,8 +336,8 @@ class Calibration(Experiment):
         prev_versions=["CALIBRATION_DATE:v0"],
     )
 
-    # v0 CALIBRATION_PROVIDER was a controlled vocabulary (terms BAM_FB8_1, MPA_KALIBRIERDIENST_GMBH).
-    # When migrating v0 data, write the term label (e.g. "BAM FB 8.1"), not the term code.
+    # ! v0 CALIBRATION_PROVIDER was a controlled vocabulary (terms BAM_FB8_1, MPA_KALIBRIERDIENST_GMBH).
+    # ! When migrating v0 data, write the term label (e.g. "BAM FB 8.1"), not the term code.
     calibration_provider = PropertyTypeAssignment(
         code="CALIBRATION_PROVIDER",
         data_type="VARCHAR",
@@ -412,8 +381,8 @@ class Calibration(Experiment):
     )
 
     # Properties from v0 that need to be migrated to v1 (from CALIBRATION:v0):
-    # INSTRUMENT  (mandatory OBJECT in v0: the calibrated device. OPEN, under discussion:
-    #              link it via the inherited INPUT, or add an OBJECT property to INSTRUMENT)
+    # INSTRUMENT
+    # ! this must become a parent-child relationships
 
 
 class Synthesis(Experiment):

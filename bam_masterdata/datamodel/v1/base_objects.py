@@ -83,10 +83,12 @@ class Root(ObjectType):
         code="GLOBAL_ID",
         data_type="VARCHAR",
         property_label="Global ID",
-        description="Immutable global ID to identify the object and that can be used, for example, to generate barcodes or QR codes.",
+        description="Persistent, globally unique identifier of the object, expressed as a UUID. "
+        "Assigned once and preserved when the same object is transferred between systems.",
         mandatory=False,
         show_in_edit_views=False,
         section="General Information",
+        prev_versions=["UUID:v0"],
     )
 
     hash = PropertyTypeAssignment(
@@ -113,7 +115,7 @@ class Activity(Root):
         ],
     )
 
-    # MEASUREMENT_DATE:v0 (SAXS measurements) was a DATE; migrated values get the time 00:00.
+    # ! MEASUREMENT_DATE:v0 (SAXS measurements) was a DATE; migrated values get the time 00:00.
     start_date = PropertyTypeAssignment(
         code="START_DATE",
         data_type="TIMESTAMP",
@@ -131,6 +133,18 @@ class Activity(Root):
         description="Date and time when the activity ended.",
         mandatory=False,
         section="Activity Details",
+    )
+
+    duration_s = PropertyTypeAssignment(
+        code="DURATION_S",
+        data_type="REAL",
+        property_label="Duration",
+        units="s",
+        description="Elapsed time from the start to the end of the activity, in seconds. "
+        "May be recorded when exact start and end timestamps are unavailable.",
+        mandatory=False,
+        section="Activity Details",
+        prev_versions=["DURATION_IN_SECONDS:v0"],
     )
 
     activity_status = PropertyTypeAssignment(
