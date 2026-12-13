@@ -179,6 +179,16 @@ class Method(Context):
     # TEST_METHOD_KIND
 
 
+class DFGDeviceCode(Context):
+    defs = ObjectTypeDef(
+        code="DFG_DEVICE_CODE",
+        description="A DFGDeviceCode is a context that specifies a device group code used by the "
+        "Deutsche Forschungsgemeinschaft (DFG) to classify devices. Read more in https://www.dfg.de/de/foerderung/foerdermoeglichkeiten/programme/infrastruktur/wgi/geraetegruppenschluessel.",
+        generated_code_prefix="DFG_DEV_CODE",
+        prev_versions=["DFG_DEVICE_CODE:v0"],
+    )
+
+
 class Location(Entity):
     defs = ObjectTypeDef(
         code="LOCATION",
@@ -522,6 +532,7 @@ class Device(PhysicalObject):
         prev_versions=["SERIAL_NUMBER:v0"],
     )
 
+    # ! INVENTORY_NO:v0 was an INTEGER; its values convert to text without loss.
     inventory_number = PropertyTypeAssignment(
         code="INVENTORY_NUMBER",
         data_type="VARCHAR",
@@ -529,7 +540,6 @@ class Device(PhysicalObject):
         description="Inventory number.",
         mandatory=False,
         section="Device Details",
-        # INVENTORY_NO:v0 was an INTEGER; its values convert to text without loss.
         prev_versions=["BAM_INVENTORY_NUMBER:v0", "INVENTORY_NO:v0"],
     )
 
@@ -543,8 +553,7 @@ class Device(PhysicalObject):
         prev_versions=["INVENTORY_NO_ADD:v0"],
     )
 
-    # BAM_OE:v0 was a vocabulary of BAM units; migration maps each v0 term to an
-    # Organization object (e.g. a BAMOrganization).
+    # ! BAM_OE:v0 was a vocabulary of BAM units; migration maps each v0 term to an Organization object (e.g. a BAMOrganization).
     responsible_organization = PropertyTypeAssignment(
         code="RESPONSIBLE_ORGANIZATION",
         data_type="OBJECT",
@@ -622,10 +631,16 @@ class Instrument(Device):
         ],
     )
 
-    # Migration mapping: CREEP_TEST_CALIBRATION_STATUS terms Calibrated -> VALID,
-    # Not calibrated -> NOT_CALIBRATED, Expired -> EXPIRED, Unknown -> UNKNOWN,
-    # Not applicable -> NOT_REQUIRED. TENSILE_TEST_CALIBRATION_STATUS (BOOLEAN):
-    # true -> VALID, false -> NOT_CALIBRATED.
+    # ! Migration mapping:
+    # 1) CREEP_TEST_CALIBRATION_STATUS terms:
+    #     - Calibrated -> VALID,
+    #     - Not calibrated -> NOT_CALIBRATED,
+    #     - Expired -> EXPIRED,
+    #     - Unknown -> UNKNOWN,
+    #     - Not applicable -> NOT_REQUIRED.
+    # 2) TENSILE_TEST_CALIBRATION_STATUS (BOOLEAN):
+    #     - true -> VALID,
+    #     - false -> NOT_CALIBRATED.
     calibration_status = PropertyTypeAssignment(
         code="CALIBRATION_STATUS",
         data_type="CONTROLLEDVOCABULARY",
@@ -640,12 +655,12 @@ class Instrument(Device):
         ],
     )
 
-    # Migration note: CALIBRATION_INTERVAL:v0 is in months (INTEGER).
-    # CREEP_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0 is a REAL without unit (OPEN: confirm
-    # it is months). TENSILE_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0 is free text and must
-    # be converted to a number of months.
-    calibration_interval_months = PropertyTypeAssignment(
-        code="CALIBRATION_INTERVAL_MONTHS",
+    # ! Migration note:
+    # - CALIBRATION_INTERVAL:v0 is in months (INTEGER).
+    # - CREEP_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0 is a REAL without unit (OPEN: confirm it is months).
+    # - TENSILE_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0 is free text and must be converted to a number of months.
+    calibration_interval_month = PropertyTypeAssignment(
+        code="CALIBRATION_INTERVAL_MONTH",
         data_type="REAL",
         property_label="Calibration interval",
         units="month",
@@ -659,19 +674,13 @@ class Instrument(Device):
         ],
     )
 
-    # Calibration certificate and certificate number document a specific calibration and are
-    # defined on the Calibration activity (activities.py).
-
-    # Generic safety and component fields (PR #494 review), replacing the centrifuge-specific
-    # v0 DGUV and rotor fields. Regulations are not hard-coded: APPLICABLE_SAFETY_REQUIREMENTS
-    # names them (e.g. "DGUV" for migrated v0 centrifuges).
-    # REQUIRES_SAFETY_INSPECTION: true / false / empty (= not determined or documented).
+    # ! Substituting DGUV centrifuge-specific properties and making them more generic
     requires_safety_inspection = PropertyTypeAssignment(
         code="REQUIRES_SAFETY_INSPECTION",
         data_type="BOOLEAN",
         property_label="Requires safety inspection",
         description="Indicates whether the instrument is subject to mandatory safety inspections in "
-        "accordance with applicable regulations or safety requirements.",
+        "accordance with applicable regulations or safety requirements (e.g., DGUV Pargraph 3, Rule 100-500).",
         mandatory=False,
         section="Instrument Specifications",
         prev_versions=["CENTRIFUGE.REQUIRES_DGUV_CHECKING:v0"],
@@ -679,7 +688,7 @@ class Instrument(Device):
 
     applicable_safety_requirements = PropertyTypeAssignment(
         code="APPLICABLE_SAFETY_REQUIREMENTS",
-        data_type="VARCHAR",
+        data_type="MULTILINE_VARCHAR",
         property_label="Applicable safety requirements",
         description="Regulations, standards, or other safety requirements applicable to the safe "
         "operation and inspection of the instrument.",
@@ -697,19 +706,6 @@ class Instrument(Device):
         prev_versions=["CENTRIFUGE.DATE_LAST_DGUV_CHECKING:v0"],
     )
 
-    compatible_components = PropertyTypeAssignment(
-        code="COMPATIBLE_COMPONENTS",
-        data_type="VARCHAR",
-        property_label="Compatible components",
-        description="Components that are designed, specified, or approved for use with this "
-        "instrument, e.g. rotors for a centrifuge or detectors for a microscope.",
-        mandatory=False,
-        section="Instrument Specifications",
-        prev_versions=["CENTRIFUGE.COMPATIBLE_ROTORS:v0"],
-    )
-
-    # Replaces the v0 yes/no fields GPIB, RS232, ETHERNET and USB. Migration: each v0 field
-    # that is true becomes one selected term.
     control_interface = PropertyTypeAssignment(
         code="CONTROL_INTERFACE",
         data_type="CONTROLLEDVOCABULARY",
@@ -723,17 +719,19 @@ class Instrument(Device):
         prev_versions=["GPIB:v0", "RS232:v0", "ETHERNET:v0", "USB:v0"],
     )
 
-    # Check later if a new object type for `DFGDevice` is worth it to define the code
-    # information and its description.
     dfg_device_code = PropertyTypeAssignment(
         code="DFG_DEVICE_CODE",
-        data_type="VARCHAR",
+        data_type="OBJECT",
+        object_code="DFG_DEVICE_CODE",
         property_label="DFG device code",
         description="DFG device group code of the instrument.",
         mandatory=False,
         section="Extra Information",
         prev_versions=["DFG_DEVICE_CODE:v0"],
     )
+
+    # Not migrated from v0:
+    # - TENSILE_TEST_CALIBRATION_CERTIFICATE (from TensileTest specific sub-classes) --> these are datasets attached to the instruments directly
 
 
 class Sensor(Device):
