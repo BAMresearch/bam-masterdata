@@ -6,7 +6,8 @@
 # │   ├── ParameterSet
 # │   ├── Classification
 # │   ├── Document
-# │   └── Method
+# │   ├── Method
+# │   └── DFGDeviceCode
 # ├── Location
 # └── MaterialEntity
 #     ├── GentechFacility
