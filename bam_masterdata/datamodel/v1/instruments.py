@@ -21,20 +21,6 @@
 from bam_masterdata.datamodel.v1.entities import Instrument
 from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
 
-# v0 fields not redefined here:
-# - Fields inherited from Entity/Device/Instrument (e.g. alias, firmware version, last system
-#   check, calibration details, control interface, inventory and organization fields, safety
-#   inspection and compatible components) are linked to their v0 codes in base_objects.py and
-#   entities.py.
-# - BAM_HOUSE, BAM_FLOOR, BAM_ROOM, BAM_LOCATION, BAM_LOCATION_COMPLETE map to LOCATION.
-# - NOTES, $XMLCOMMENTS and $ANNOTATIONS_STATE are not migrated to v1 (OPEN, as for
-#   the other v1 types).
-# - HPC (v0 HPC) is defined as HPC(Device) in PR #435, not here.
-#
-# Naming rules (PR #494 review): no instrument prefixes when the meaning is generic, MIN_/MAX_
-# at the start, N_ instead of NUMBER_OF_, and the unit written out in full as a code suffix
-# matching units=.
-
 
 class Camera(Instrument):
     defs = ObjectTypeDef(
@@ -43,9 +29,6 @@ class Camera(Instrument):
         generated_code_prefix="CAM",
         prev_versions=["INSTRUMENT.CAMERA:v0"],
     )
-
-    # Image sensor properties stay on Camera for now; an ImageSensor(Sensor) type may be
-    # introduced later if needed (see review discussion in PR #494).
 
     image_sensor_name = PropertyTypeAssignment(
         code="IMAGE_SENSOR_NAME",
@@ -119,11 +102,11 @@ class Centrifuge(Instrument):
         prev_versions=["INSTRUMENT.CENTRIFUGE:v0"],
     )
 
-    max_rotational_speed_revolutions_per_minute = PropertyTypeAssignment(
-        code="MAX_ROTATIONAL_SPEED_REVOLUTIONS_PER_MINUTE",
-        data_type="INTEGER",
-        property_label="Maximum rotational speed (depending on rotor)",
-        units="revolutions_per_minute",
+    max_rotational_speed_rpm = PropertyTypeAssignment(
+        code="MAX_ROTATIONAL_SPEED_RPM",
+        data_type="REAL",
+        property_label="Maximum rotational speed",
+        units="rpm",
         description="Maximum rotational speed of the centrifuge, depending on the rotor.",
         mandatory=False,
         section="Centrifuge Specifications",
@@ -132,8 +115,8 @@ class Centrifuge(Instrument):
 
     max_relative_centrifugal_force_standard_gravity = PropertyTypeAssignment(
         code="MAX_RELATIVE_CENTRIFUGAL_FORCE_STANDARD_GRAVITY",
-        data_type="INTEGER",
-        property_label="Maximum relative centrifugal force (depending on rotor)",
+        data_type="REAL",
+        property_label="Maximum relative centrifugal force",
         units="standard_gravity",
         description="Maximum relative centrifugal force (RCF) as a multiple of standard gravity (g), depending on the rotor.",
         mandatory=False,
@@ -153,7 +136,7 @@ class Centrifuge(Instrument):
 
     min_temperature_celsius = PropertyTypeAssignment(
         code="MIN_TEMPERATURE_CELSIUS",
-        data_type="INTEGER",
+        data_type="REAL",
         property_label="Minimum temperature",
         units="celsius",
         description="Minimum temperature that can be set.",
@@ -164,13 +147,24 @@ class Centrifuge(Instrument):
 
     max_temperature_celsius = PropertyTypeAssignment(
         code="MAX_TEMPERATURE_CELSIUS",
-        data_type="INTEGER",
+        data_type="REAL",
         property_label="Maximum temperature",
         units="celsius",
         description="Maximum temperature that can be set.",
         mandatory=False,
         section="Centrifuge Specifications",
         prev_versions=["CENTRIFUGE.MAXIMUM_TEMPERATURE:v0"],
+    )
+
+    compatible_rotors = PropertyTypeAssignment(
+        code="COMPATIBLE_ROTORS",
+        data_type="VARCHAR",
+        property_label="Compatible rotors",
+        description="Rotors that are designed, specified, or approved for use with this "
+        "centrifuge.",
+        mandatory=False,
+        section="Centrifuge Specifications",
+        prev_versions=["CENTRIFUGE.COMPATIBLE_ROTORS:v0"],
     )
 
 
@@ -202,7 +196,6 @@ class Ellipsometer(Instrument):
         prev_versions=["ELLIPSOMETRIC_ARRANGEMENT:v0"],
     )
 
-    # The unit of the spectral range is stored in SPECTRAL_RANGE_UNITS, so these codes have no unit suffix.
     min_spectral_range = PropertyTypeAssignment(
         code="MIN_SPECTRAL_RANGE",
         data_type="REAL",
@@ -555,7 +548,7 @@ class Laser(Instrument):
         code="BEAM_QUALITY_FACTOR_M2",
         data_type="REAL",
         property_label="Beam quality factor (M²)",
-        description="M² (parameter which relates the beam divergence of a laser beam to the minimum focussed spot size that can be achieved)",
+        description="M², parameter which relates the beam divergence of a laser beam to the minimum focussed spot size that can be achieved",
         mandatory=False,
         section="Laser Specifications",
         prev_versions=["LASER_M2:v0"],
@@ -637,10 +630,11 @@ class LaserLineScanner(Instrument):
     )
 
     # TODO: clarify relation with operating_wavelengths_nanometer (Laser)
-    laser_wavelength = PropertyTypeAssignment(
-        code="LASER_WAVELENGTH",
-        data_type="VARCHAR",
-        property_label="Laser wavelength (nm)",
+    laser_wavelength_nanometer = PropertyTypeAssignment(
+        code="LASER_WAVELENGTH_NANOMETER",
+        data_type="REAL",
+        property_label="Laser wavelength",
+        units="nanometer",
         description="Wavelength of emitted laser light",
         mandatory=False,
         section="Laser Line Scanner Specifications",
@@ -783,8 +777,8 @@ class MechanicalTestingInstrument(Instrument):
         prev_versions=["TESTING_MACHINE_LOAD_TYPE:v0"],
     )
 
-    # MAX_LOAD_STATIC_PRIMARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
-    # field; migration fills the one matching LOAD_TYPE.
+    # ! MAX_LOAD_STATIC_PRIMARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
+    # ! field; migration fills the one matching LOAD_TYPE.
     max_static_force_primary_kilonewton = PropertyTypeAssignment(
         code="MAX_STATIC_FORCE_PRIMARY_KILONEWTON",
         data_type="REAL",
@@ -807,8 +801,8 @@ class MechanicalTestingInstrument(Instrument):
         prev_versions=["MAX_LOAD_STATIC_PRIMARY:v0"],
     )
 
-    # MAX_LOAD_STATIC_SECONDARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
-    # field; migration fills the one matching LOAD_TYPE.
+    # ! MAX_LOAD_STATIC_SECONDARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
+    # ! field; migration fills the one matching LOAD_TYPE.
     max_static_force_secondary_kilonewton = PropertyTypeAssignment(
         code="MAX_STATIC_FORCE_SECONDARY_KILONEWTON",
         data_type="REAL",
@@ -831,8 +825,8 @@ class MechanicalTestingInstrument(Instrument):
         prev_versions=["MAX_LOAD_STATIC_SECONDARY:v0"],
     )
 
-    # MAX_LOAD_DYNAMIC_PRIMARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
-    # field; migration fills the one matching LOAD_TYPE.
+    # ! MAX_LOAD_DYNAMIC_PRIMARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
+    # ! field; migration fills the one matching LOAD_TYPE.
     max_dynamic_force_primary_kilonewton = PropertyTypeAssignment(
         code="MAX_DYNAMIC_FORCE_PRIMARY_KILONEWTON",
         data_type="REAL",
@@ -855,8 +849,8 @@ class MechanicalTestingInstrument(Instrument):
         prev_versions=["MAX_LOAD_DYNAMIC_PRIMARY:v0"],
     )
 
-    # MAX_LOAD_DYNAMIC_SECONDARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
-    # field; migration fills the one matching LOAD_TYPE.
+    # ! MAX_LOAD_DYNAMIC_SECONDARY:v0 was one field in kN or kN*m depending on LOAD_TYPE. It is split into a force and a torque
+    # ! field; migration fills the one matching LOAD_TYPE.
     max_dynamic_force_secondary_kilonewton = PropertyTypeAssignment(
         code="MAX_DYNAMIC_FORCE_SECONDARY_KILONEWTON",
         data_type="REAL",
