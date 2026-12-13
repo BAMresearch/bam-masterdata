@@ -225,3 +225,13 @@ class Entity(Root):
             "http://www.w3.org/ns/prov#Entity",
         ],
     )
+
+    alias = PropertyTypeAssignment(
+        code="ALIAS",
+        data_type="VARCHAR",
+        property_label="Alternative name",
+        description="Alternative name of the entity, for example an abbreviation or nickname.",
+        mandatory=False,
+        section="General Information",
+        prev_versions=["ALIAS:v0"],
+    )
