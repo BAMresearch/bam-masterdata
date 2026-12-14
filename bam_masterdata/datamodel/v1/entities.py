@@ -490,6 +490,7 @@ class Person(Animal):
         description="The role of the person in the context of a project or activity.",
         mandatory=False,
         section="Personal Details",
+        prev_versions=["PERSON_ROLE:v0"],
     )
 
 

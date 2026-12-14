@@ -284,17 +284,6 @@ class DrmdResponsiblePerson(Person):
         prev_versions=["PERSON.DRMD_RESPONSIBLE_PERSON:v0"],
     )
 
-    role = PropertyTypeAssignment(
-        code="ROLE",
-        data_type="VARCHAR",
-        property_label="Role",
-        description="Function of the named person for this document, for example approving "
-        "officer or technical reviewer.",
-        mandatory=False,
-        section="Responsibility",
-        prev_versions=["ROLE:v0"],
-    )
-
     drmd_main_signer = PropertyTypeAssignment(
         code="DRMD_MAIN_SIGNER",
         data_type="BOOLEAN",
