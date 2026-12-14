@@ -172,6 +172,7 @@ class Method(Context):
         description="A Method is a context that specifies a procedure or technique "
         "for carrying out an activity",
         generated_code_prefix="METHO",
+        iri=["http://purl.obolibrary.org/obo/IAO_0000104"],
         prev_versions=["TEST_METHOD:v0"],
     )
 
@@ -271,6 +272,95 @@ class Organization(MaterialEntity):
         "to pursue common objectives",
         generated_code_prefix="ORGANIZ",
         iri=["http://purl.obolibrary.org/obo/OBI_0000245"],
+    )
+
+    contact_name = PropertyTypeAssignment(
+        code="DRMD_CONTACT_NAME",
+        data_type="VARCHAR",
+        property_label="Contact name",
+        description="Name of the person or department designated as the contact point.",
+        mandatory=True,
+        section="Contact Information",
+    )
+
+    contact_email = PropertyTypeAssignment(
+        code="CONTACT_EMAIL",
+        data_type="VARCHAR",
+        property_label="Contact email",
+        description="Email address of the published contact point.",
+        mandatory=False,
+        section="Contact Information",
+        prev_versions=["EMAIL:v0"],
+    )
+
+    contact_telephone = PropertyTypeAssignment(
+        code="CONTACT_TELEPHONE",
+        data_type="VARCHAR",
+        property_label="Contact telephone",
+        description="Telephone number of the published contact point.",
+        mandatory=False,
+        section="Contact Information",
+        prev_versions=["TELEPHONE:v0"],
+    )
+
+    homepage = PropertyTypeAssignment(
+        code="HOMEPAGE",
+        data_type="HYPERLINK",
+        property_label="Homepage",
+        description="Website of the organization or its contact point.",
+        mandatory=False,
+        section="Contact Information",
+        prev_versions=["HOMEPAGE:v0"],
+    )
+
+    street = PropertyTypeAssignment(
+        code="STREET",
+        data_type="VARCHAR",
+        property_label="Street",
+        description="Street name in the postal address.",
+        mandatory=False,
+        section="Postal Address",
+        prev_versions=["STREET:v0"],
+    )
+
+    street_number = PropertyTypeAssignment(
+        code="STREET_NUMBER",
+        data_type="VARCHAR",
+        property_label="Street number",
+        description="Building number, including any suffix, in the postal address.",
+        mandatory=False,
+        section="Postal Address",
+        prev_versions=["STREET_NUMBER:v0"],
+    )
+
+    postal_code = PropertyTypeAssignment(
+        code="POSTAL_CODE",
+        data_type="VARCHAR",
+        property_label="Postal code",
+        description="Postal code as written in the address, including any leading zeros.",
+        mandatory=False,
+        section="Postal Address",
+        prev_versions=["POSTAL_CODE:v0"],
+    )
+
+    city = PropertyTypeAssignment(
+        code="CITY",
+        data_type="VARCHAR",
+        property_label="City",
+        description="City or locality in the postal address.",
+        mandatory=False,
+        section="Postal Address",
+        prev_versions=["CITY:v0"],
+    )
+
+    country_code = PropertyTypeAssignment(
+        code="COUNTRY_CODE",
+        data_type="VARCHAR",
+        property_label="Country code",
+        description="Two-letter ISO 3166-1 country code of the postal address, for example DE.",
+        mandatory=False,
+        section="Postal Address",
+        prev_versions=["COUNTRY_CODE:v0"],
     )
 
 
