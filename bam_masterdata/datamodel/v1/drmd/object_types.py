@@ -6,8 +6,10 @@
 # Organization*
 # └── DrmdProducer
 #
+# Person*
+# └── DrmdResponsiblePerson
+#
 # Context*
-# ├── DrmdResponsibility
 # ├── DrmdIdentifier
 # ├── DrmdPropertySet
 # ├── DrmdResult
