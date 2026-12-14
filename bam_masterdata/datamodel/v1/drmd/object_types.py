@@ -269,7 +269,7 @@ class DrmdProducer(Organization):
     # together and reuse this record only while those details are unchanged.
     name = Root.name.model_copy(update={"prev_versions": ["AFFILIATION:v0"]})
     contact_name = Organization.contact_name.model_copy(
-        update={"prev_versions": ["$NAME:v0"]}
+        update={"mandatory": True, "prev_versions": ["$NAME:v0"]}
     )
 
     # ! most of the properties were transfered to Organization
@@ -278,8 +278,8 @@ class DrmdProducer(Organization):
 class DrmdResponsiblePerson(Person):
     defs = ObjectTypeDef(
         code="DRMD_RESPONSIBLE_PERSON",
-        description="A document responsibility is a context that records a person's role in "
-        "issuing or approving one particular reference material document.",
+        description="A document responsibility is a person responsible for issuing or approving "
+        "one particular reference material document.",
         generated_code_prefix="DRMD_RESP_PER",
         prev_versions=["PERSON.DRMD_RESPONSIBLE_PERSON:v0"],
     )

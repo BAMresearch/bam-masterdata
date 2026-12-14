@@ -275,11 +275,11 @@ class Organization(MaterialEntity):
     )
 
     contact_name = PropertyTypeAssignment(
-        code="DRMD_CONTACT_NAME",
+        code="CONTACT_NAME",
         data_type="VARCHAR",
         property_label="Contact name",
         description="Name of the person or department designated as the contact point.",
-        mandatory=True,
+        mandatory=False,
         section="Contact Information",
     )
 
