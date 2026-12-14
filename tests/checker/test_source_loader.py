@@ -383,6 +383,7 @@ def expected_transformed_data_python():
                     "validation_script": None,
                     "generated_code_prefix": "ACT",
                     "auto_generate_codes": True,
+                    "external_annotations": None,
                 },
             }
         },

@@ -174,6 +174,7 @@ class TestBaseEntity:
                 "validation_script": None,
                 "generated_code_prefix": "MOCKENT",
                 "auto_generate_codes": True,
+                "external_annotations": None,
             },
         }
 

@@ -222,6 +222,7 @@ class TestEntityDef:
             "validation_script": "Validation script",
             "generated_code_prefix": "Generated code prefix",
             "auto_generate_codes": "Auto generate codes",
+            "external_annotations": "External annotations",
         }
 
 
