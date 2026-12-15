@@ -384,6 +384,15 @@ class ObjectTypeDef(BaseObjectTypeDef):
         """,
     )
 
+    external_annotations: dict[str, str] | None = Field(
+        default=None,
+        description="""
+        Dictionary of external annotations for the object type. The keys are the names of the external
+        systems, and the values are the fully qualified names of the corresponding classes in those
+        systems.
+        """,
+    )
+
     auto_generate_codes: bool = Field(
         True,
         description="""
