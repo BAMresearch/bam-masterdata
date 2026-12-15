@@ -100,10 +100,17 @@ class TestEntityDef:
         assert entity.description == "Instrument"
         assert entity.description_de == ("Messgerät" if german else None)
 
-    def test_invalid_description(self):
-        """Descriptions must be strings."""
-        with pytest.raises(ValidationError):
-            EntityDef(code="INSTRUMENT", description=2)
+    @pytest.mark.parametrize("field", ["description", "description_de"])
+    @pytest.mark.parametrize("value", ["", " \t", 2])
+    def test_invalid_description(self, field, value):
+        """Descriptions must be nonempty strings when provided."""
+        fields = {"code": "INSTRUMENT", "description": "Instrument"}
+        fields[field] = value
+
+        with pytest.raises(ValidationError) as exc:
+            EntityDef(**fields)
+
+        assert exc.value.errors()[0]["loc"] == (field,)
 
 
 class TestPreviousVersions:
@@ -254,6 +261,12 @@ class TestIRI:
                 "https://example.org/Instrument",
                 "https://example.org/Instrument",
             ],
+            ["$NAME_1"],
+            ["123_3"],
+            ["BFO__123"],
+            ["https://example.org:abc/id"],
+            ["https://example.org:99999/id"],
+            ["https://example.org/abc\x00"],
         ],
     )
     def test_invalid_iri(self, iri):
@@ -365,6 +378,14 @@ class TestPropertyTypeDef:
             "data_type": "VARCHAR",
         }
 
+    def test_property_labels(self, fields):
+        """Property labels are stripped of surrounding whitespace."""
+        fields["property_label"] = "  Record content  "
+        prop = PropertyTypeDef(**fields, property_label_de="  Inhalt  ")
+
+        assert prop.property_label == "Record content"
+        assert prop.property_label_de == "Inhalt"
+
     def test_defaults(self, fields):
         """Optional fields default to None."""
         prop = PropertyTypeDef(**fields)
@@ -397,6 +418,8 @@ class TestPropertyTypeDef:
             ("data_type", "SAMPLE"),
             ("metadata", []),
             ("metadata", {"bad": object()}),
+            ("property_label_de", ""),
+            ("property_label_de", " \t"),
         ],
     )
     def test_invalid_fields(self, fields, field, value):
@@ -524,6 +547,8 @@ class TestPropertyTypeDef:
         "data_type, refs, field",
         [
             # Empty or malformed references
+            ("OBJECT", {"object_code": "A/B"}, "object_code"),
+            ("CONTROLLEDVOCABULARY", {"vocabulary_code": "(ALL)"}, "vocabulary_code"),
             ("OBJECT", {"object_code": ""}, "object_code"),
             ("OBJECT", {"object_code": "A B"}, "object_code"),
             ("CONTROLLEDVOCABULARY", {"vocabulary_code": " "}, "vocabulary_code"),
@@ -544,8 +569,11 @@ class TestPropertyTypeDef:
         """References must agree with the property data type."""
         fields["data_type"] = data_type
 
-        with pytest.raises(ValidationError, match=field):
+        with pytest.raises(ValidationError) as exc:
             PropertyTypeDef(**fields, **refs)
+
+        error = exc.value.errors()[0]
+        assert field in error["loc"] or field in error["msg"]
 
     @pytest.mark.parametrize(
         "data_type, metadata",

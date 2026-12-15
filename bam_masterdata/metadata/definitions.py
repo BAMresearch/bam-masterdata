@@ -90,8 +90,10 @@ _UNIT_REGISTRY = UnitRegistry()
 
 _CODE_PATTERN = r"[\w$.+-]+"
 _PREV_VERSION_PATTERN = re.compile(rf"{_CODE_PATTERN}:v[0-9]+")  # ex: "INSTRUMENT:v0"
+_ONTOLOGY_ID_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9]*_[0-9]+")  # ex: "BFO_0000001"
 
-_ONTOLOGY_ID_PATTERN = re.compile(rf"{_CODE_PATTERN}_[0-9]+")  # ex: "BFO_0000001"
+
+_NonBlankStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class EntityDef(BaseModel):
@@ -113,11 +115,11 @@ class EntityDef(BaseModel):
         """,
     )
 
-    description: str = Field(
+    description: _NonBlankStr = Field(
         description="Human-readable description of the definition.",
     )
 
-    description_de: str | None = Field(
+    description_de: _NonBlankStr | None = Field(
         default=None,
         description="Optional German translation of the description.",
     )
@@ -144,12 +146,6 @@ class EntityDef(BaseModel):
         or `BFO_0000001`.
         """,
     )
-
-    @field_validator("description", "description_de")
-    @classmethod
-    def strip_description(cls, value: str | None) -> str | None:
-        """Remove leading and trailing whitespace from descriptions."""
-        return value.strip() if value is not None else None
 
     @field_validator("prev_versions", "iri")
     @classmethod
@@ -178,9 +174,11 @@ class EntityDef(BaseModel):
 
             try:
                 parsed = urlsplit(reference)
+                _ = parsed.port  # Accessing port validates its format and range.
                 valid = (
                     parsed.scheme in {"http", "https"}
                     and bool(parsed.hostname)
+                    and reference.isprintable()
                     and not any(char.isspace() for char in reference)
                 )
             except ValueError:
@@ -216,12 +214,11 @@ class PropertyTypeDef(EntityDef):
     object types.
     """
 
-    property_label: str = Field(
-        pattern=r"\S",
+    property_label: _NonBlankStr = Field(
         description="Human-readable label of the property.",
     )
 
-    property_label_de: str | None = Field(
+    property_label_de: _NonBlankStr | None = Field(
         default=None,
         description="Optional German translation of the property label.",
     )
@@ -230,9 +227,8 @@ class PropertyTypeDef(EntityDef):
         description="Data type of the property value.",
     )
 
-    units: str | None = Field(
+    units: _NonBlankStr | None = Field(
         default=None,
-        pattern=r"\S",
         description="""
         Unit of measurement associated with a numeric property value.
         For numeric arrays, the same unit applies to every element.
@@ -256,7 +252,7 @@ class PropertyTypeDef(EntityDef):
 
     vocabulary_code: str | None = Field(
         default=None,
-        pattern=r"^\S+$",
+        pattern=rf"^{_CODE_PATTERN}$",
         description="""
         Code of the controlled vocabulary defining the allowed terms
         for this property. Required for CONTROLLEDVOCABULARY properties.
@@ -265,7 +261,7 @@ class PropertyTypeDef(EntityDef):
 
     object_code: str | None = Field(
         default=None,
-        pattern=r"^\S+$",
+        pattern=rf"^(?:{_CODE_PATTERN}|\(ALL\))$",
         description="""
         Code of the object type that can be referenced by this property.
         Required for OBJECT properties.
@@ -294,8 +290,6 @@ class PropertyTypeDef(EntityDef):
         """Validate the unit expression using Pint."""
         if value is None:
             return None
-
-        value = value.strip()
 
         try:
             _UNIT_REGISTRY.Unit(value)
@@ -388,7 +382,7 @@ class PropertyTypeAssignment(PropertyTypeDef):
         description="Whether this object type requires a value for the property.",
     )
 
-    section: str = Field(
+    section: _NonBlankStr = Field(
         description="Section in which this property is grouped on the object type.",
     )
 
@@ -398,24 +392,12 @@ class PropertyTypeAssignment(PropertyTypeDef):
         description="Whether the property is visible when editing an object in the frontend.",
     )
 
-    @field_validator("section")
-    @classmethod
-    def validate_section(cls, value: str) -> str:
-        """Strip surrounding whitespace and reject empty section names."""
-        value = value.strip()
-        if not value:
-            raise ValueError("Section names cannot be empty.")
-        return value
-
 
 class VocabularyDef(EntityDef):
     """
     Definition of a controlled vocabulary that specifies a set
     of allowed terms for one or more properties.
     """
-
-
-_TermLabel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class VocabularyTerm(EntityDef):
@@ -426,11 +408,11 @@ class VocabularyTerm(EntityDef):
     and a human-readable label.
     """
 
-    label: _TermLabel = Field(
+    label: _NonBlankStr = Field(
         description="Human-readable label of the vocabulary term.",
     )
 
-    label_de: _TermLabel | None = Field(
+    label_de: _NonBlankStr | None = Field(
         default=None,
         description="Optional German translation of the term label.",
     )
