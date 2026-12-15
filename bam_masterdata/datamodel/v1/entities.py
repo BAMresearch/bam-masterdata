@@ -748,8 +748,20 @@ class Sensor(Device):
     # INSTRUMENT_CLASSIFICATION
     # TEST_METHOD_KIND
 
-    # Properties from v0 not migrated (from TESTING_EQUIPMENT:v0)
-    # MEASUREMENT_QUANTITY
+    # ! Not migrated (OPEN): LAST_CALIBRATION and CALIBRATION_INTERVAL of v0 instruments that became
+    # ! Sensors; calibration fields are only defined on Instrument.
+
+    # ! MEASUREMENT_QUANTITY:v0 (from TESTING_EQUIPMENT:v0) was a vocabulary; migration writes the term
+    # ! label as text (e.g. "Temperature").
+    measured_quantity = PropertyTypeAssignment(
+        code="MEASURED_QUANTITY",
+        data_type="VARCHAR",
+        property_label="Measured quantity",
+        description="Physical quantity measured by the sensor (e.g., temperature, force, pressure).",
+        mandatory=False,
+        section="Sensor Details",
+        prev_versions=["MEASUREMENT_QUANTITY:v0"],
+    )
 
 
 class Equipment(Device):
