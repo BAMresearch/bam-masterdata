@@ -7,7 +7,14 @@ from urllib.parse import urlsplit
 
 from pint import UnitRegistry
 from pint.errors import PintError
-from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    field_validator,
+    model_validator,
+)
 
 
 class DataType(StrEnum):
@@ -93,6 +100,8 @@ class EntityDef(BaseModel):
     Provides the common attributes shared by entity types, property
     definitions, property assignments and vocabulary terms.
     """
+
+    model_config = ConfigDict(extra="forbid")
 
     code: str = Field(
         pattern=rf"^{_CODE_PATTERN}$",
@@ -362,3 +371,37 @@ class PropertyTypeDef(EntityDef):
             )
 
         return self
+
+
+class PropertyTypeAssignment(PropertyTypeDef):
+    """
+    Assignment of a property to an object type.
+
+    Extends the property definition with settings that determine
+    whether the property is required, where it is displayed and
+    whether it is visible when editing an object.
+    """
+
+    mandatory: bool = Field(
+        strict=True,
+        description="Whether this object type requires a value for the property.",
+    )
+
+    section: str = Field(
+        description="Section in which this property is grouped on the object type.",
+    )
+
+    show_in_edit_views: bool = Field(
+        default=True,
+        strict=True,
+        description="Whether the property is visible when editing an object in the frontend.",
+    )
+
+    @field_validator("section")
+    @classmethod
+    def validate_section(cls, value: str) -> str:
+        """Strip surrounding whitespace and reject empty section names."""
+        value = value.strip()
+        if not value:
+            raise ValueError("Section names cannot be empty.")
+        return value

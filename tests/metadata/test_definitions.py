@@ -7,6 +7,7 @@ from bam_masterdata.metadata.definitions import (
     DataType,
     EntityDef,
     ObjectTypeDef,
+    PropertyTypeAssignment,
     PropertyTypeDef,
 )
 
@@ -582,3 +583,108 @@ class TestPropertyTypeDef:
 
         with pytest.raises(ValidationError, match=r"metadata\.custom_widget"):
             PropertyTypeDef(**fields, metadata={"custom_widget": widget})
+
+
+class TestPropertyTypeAssignment:
+    """Tests for assigning properties to object types."""
+
+    @pytest.fixture
+    def definition(self):
+        """Provide a reusable property definition."""
+        return PropertyTypeDef(
+            code="SAMPLE_ID",
+            description="The identifier of the sample.",
+            property_label="Sample ID",
+            data_type="VARCHAR",
+        )
+
+    @pytest.fixture
+    def fields(self, definition):
+        """Provide the minimum fields for a valid assignment."""
+        return {
+            **definition.model_dump(),
+            "mandatory": True,
+            "section": "Sample Details",
+        }
+
+    def test_assignment(self, fields):
+        """Assignments preserve their settings and normalize section names."""
+        fields["section"] = "  Sample Details  "
+        prop = PropertyTypeAssignment(**fields)
+
+        assert prop.section == "Sample Details"
+        assert prop.mandatory is True
+        assert prop.show_in_edit_views is True
+        assert (
+            PropertyTypeAssignment.model_validate_json(prop.model_dump_json()) == prop
+        )
+
+    def test_reuse_definition(self, definition, fields):
+        """A property definition can be assigned with different settings."""
+        sample = PropertyTypeAssignment(**fields)
+        experiment = PropertyTypeAssignment(
+            **definition.model_dump(),
+            mandatory=False,
+            section="Experiment Details",
+            show_in_edit_views=False,
+        )
+
+        assert sample.code == experiment.code == definition.code
+        assert sample.section == "Sample Details"
+        assert experiment.section == "Experiment Details"
+        assert sample.mandatory is True
+        assert experiment.mandatory is False
+        assert experiment.show_in_edit_views is False
+
+    @pytest.mark.parametrize("field", ["mandatory", "section"])
+    def test_required_fields(self, fields, field):
+        """Mandatory and section must be explicitly defined."""
+        del fields[field]
+
+        with pytest.raises(ValidationError) as exc:
+            PropertyTypeAssignment(**fields)
+
+        error = exc.value.errors()[0]
+        assert error["loc"] == (field,)
+        assert error["type"] == "missing"
+
+    @pytest.mark.parametrize("field", ["mandatory", "show_in_edit_views"])
+    @pytest.mark.parametrize("value", [0, 1, "true", "false", None])
+    def test_strict_booleans(self, fields, field, value):
+        """Assignment flags require actual boolean values."""
+        fields[field] = value
+
+        with pytest.raises(ValidationError) as exc:
+            PropertyTypeAssignment(**fields)
+
+        assert exc.value.errors()[0]["loc"] == (field,)
+
+    @pytest.mark.parametrize("section", ["", " \t", None, 42])
+    def test_invalid_section(self, fields, section):
+        """Sections must be nonempty strings."""
+        fields["section"] = section
+
+        with pytest.raises(ValidationError) as exc:
+            PropertyTypeAssignment(**fields)
+
+        assert exc.value.errors()[0]["loc"] == ("section",)
+
+    def test_inherited_validation(self, fields):
+        """Assignments inherit validation from PropertyTypeDef."""
+        fields["data_type"] = "OBJECT"
+
+        with pytest.raises(ValidationError, match="OBJECT requires object_code"):
+            PropertyTypeAssignment(**fields)
+
+    @pytest.mark.parametrize(
+        "field",
+        ["ordinal", "unique", "internal_assignment", "dynamic_script"],
+    )
+    def test_removed_fields(self, fields, field):
+        """Unsupported assignment settings are explicitly rejected."""
+        fields[field] = 1
+
+        with pytest.raises(ValidationError) as exc:
+            PropertyTypeAssignment(**fields)
+
+        assert exc.value.errors()[0]["type"] == "extra_forbidden"
