@@ -1,9 +1,12 @@
 import datetime
 import re
 from enum import StrEnum
+from tokenize import TokenError
 from typing import Self
 from urllib.parse import urlsplit
 
+from pint import UnitRegistry
+from pint.errors import PintError
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 
@@ -45,6 +48,9 @@ _PYTHON_TYPES: dict[DataType, type] = {
     DataType.TIMESTAMP: datetime.datetime,
     DataType.VARCHAR: str,
 }
+
+
+_UNIT_REGISTRY = UnitRegistry()
 
 
 _CODE_PATTERN = r"[\w$.+-]+"
@@ -187,6 +193,27 @@ class PropertyTypeDef(EntityDef):
         description="Data type of the property value.",
     )
 
+    units: str | None = Field(
+        default=None,
+        pattern=r"\S",
+        description="""
+        Unit of measurement associated with the property value.
+        Only supported for REAL and INTEGER properties.
+
+        Units must be compatible with Pint. Examples include `mm`,
+        `kg/m^3`, `degC` and `MPa * m**0.5`.
+        """,
+    )
+
+    multivalued: bool = Field(
+        default=False,
+        strict=True,
+        description="""
+        Whether the property can hold multiple values of the
+        declared data type.
+        """,
+    )
+
     vocabulary_code: str | None = Field(
         default=None,
         pattern=r"^\S+$",
@@ -220,6 +247,35 @@ class PropertyTypeDef(EntityDef):
             - `{"custom_widget": "Spreadsheet"}` for XML.
         """,
     )
+
+    @field_validator("units")
+    @classmethod
+    def validate_units(cls, value: str | None) -> str | None:
+        """Validate the unit expression using Pint."""
+        if value is None:
+            return None
+
+        value = value.strip()
+
+        try:
+            _UNIT_REGISTRY.Unit(value)
+        except (PintError, ValueError, TokenError, ArithmeticError) as exc:
+            raise ValueError(f"Invalid units {value!r}.") from exc
+
+        return value
+
+    @model_validator(mode="after")
+    def validate_units_data_type(self) -> Self:
+        """Ensure that units are only assigned to numeric properties."""
+        if self.units is not None and self.data_type not in {
+            DataType.REAL,
+            DataType.INTEGER,
+        }:
+            raise ValueError(
+                "Units are only supported for REAL and INTEGER properties."
+            )
+
+        return self
 
     @model_validator(mode="after")
     def validate_references(self) -> Self:

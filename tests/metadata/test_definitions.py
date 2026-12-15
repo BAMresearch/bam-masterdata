@@ -354,6 +354,8 @@ class TestPropertyTypeDef:
         assert prop.property_label == "Record content"
         assert prop.property_label_de is None
         assert prop.metadata is None
+        assert prop.units is None
+        assert prop.multivalued is False
 
     @pytest.mark.parametrize("field", ["property_label", "data_type"])
     def test_required_fields(self, fields, field):
@@ -387,6 +389,69 @@ class TestPropertyTypeDef:
             PropertyTypeDef(**fields)
 
         assert exc.value.errors()[0]["loc"][0] == field
+
+    @pytest.mark.parametrize(
+        "data_type, units, expected",
+        [
+            ("VARCHAR", None, None),
+            ("INTEGER", "s", "s"),
+            ("REAL", "  kg/m^3  ", "kg/m^3"),
+            ("REAL", "MPa * m**0.5", "MPa * m**0.5"),
+            ("REAL", "µm", "µm"),
+        ],
+    )
+    def test_valid_units(self, fields, data_type, units, expected):
+        """Valid units preserve their notation without modifying the label."""
+        fields["data_type"] = data_type
+        prop = PropertyTypeDef(**fields, units=units)
+
+        assert prop.units == expected
+        assert prop.property_label == fields["property_label"]
+
+    @pytest.mark.parametrize(
+        "units",
+        [
+            "",
+            "  ",
+            42,
+            "unknown_bam_unit",
+            "10 mm",
+            "m/",
+            "kg/(s",
+            "m**(1/0)",
+        ],
+    )
+    def test_invalid_units(self, fields, units):
+        """Empty, malformed and unrecognized units are rejected."""
+        fields["data_type"] = "REAL"
+
+        with pytest.raises(ValidationError) as exc:
+            PropertyTypeDef(**fields, units=units)
+
+        assert exc.value.errors()[0]["loc"] == ("units",)
+
+    @pytest.mark.parametrize("data_type", ["VARCHAR", "BOOLEAN", "DATE"])
+    def test_units_require_numeric_type(self, fields, data_type):
+        """Units are restricted to numeric properties."""
+        fields["data_type"] = data_type
+
+        with pytest.raises(ValidationError, match="REAL and INTEGER"):
+            PropertyTypeDef(**fields, units="m")
+
+    @pytest.mark.parametrize("value", [True, False])
+    def test_multivalued(self, fields, value):
+        """Explicit boolean values are preserved."""
+        prop = PropertyTypeDef(**fields, multivalued=value)
+
+        assert prop.multivalued is value
+
+    @pytest.mark.parametrize("value", [0, 1, "true", "false", None, []])
+    def test_invalid_multivalued(self, fields, value):
+        """Non-boolean values are rejected without implicit conversion."""
+        with pytest.raises(ValidationError) as exc:
+            PropertyTypeDef(**fields, multivalued=value)
+
+        assert exc.value.errors()[0]["loc"] == ("multivalued",)
 
     @pytest.mark.parametrize(
         "data_type, refs",
