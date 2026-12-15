@@ -1603,3 +1603,22 @@ class OpticalSpectrometerType(VocabularyType):
         label="Other Spectrometer Types",
         description="Uncommon spectrometer types (please specify in comments)",
     )
+
+
+class Language(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="LANGUAGE",
+        description="""Language according to ISO 639-1; the term code is the two-letter language code in upper case""",
+    )
+
+    en = VocabularyTerm(
+        code="EN",
+        label="English",
+        description="""English (ISO 639-1 code en)""",
+    )
+
+    de = VocabularyTerm(
+        code="DE",
+        label="German",
+        description="""German (ISO 639-1 code de)""",
+    )
