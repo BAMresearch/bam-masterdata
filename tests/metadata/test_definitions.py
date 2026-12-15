@@ -33,6 +33,21 @@ class TestDataType:
         """Test the Python type associated with each data type."""
         assert data_type.pytype is expected_type
 
+    @pytest.mark.parametrize(
+        "array_type, element_type",
+        [
+            (DataType.ARRAY_STRING, DataType.VARCHAR),
+            (DataType.ARRAY_INTEGER, DataType.INTEGER),
+            (DataType.ARRAY_REAL, DataType.REAL),
+            (DataType.ARRAY_TIMESTAMP, DataType.TIMESTAMP),
+        ],
+    )
+    def test_array_types(self, array_type, element_type):
+        """Array types expose their container and scalar element types."""
+        assert array_type.pytype is list
+        assert array_type.element_type is element_type
+        assert element_type.element_type is None
+
     @pytest.mark.parametrize("data_type", list(DataType))
     def test_string_representation(self, data_type: DataType):
         """Data types preserve their string representation."""
@@ -398,6 +413,8 @@ class TestPropertyTypeDef:
             ("REAL", "  kg/m^3  ", "kg/m^3"),
             ("REAL", "MPa * m**0.5", "MPa * m**0.5"),
             ("REAL", "µm", "µm"),
+            ("ARRAY_INTEGER", "s", "s"),
+            ("ARRAY_REAL", "mm", "mm"),
         ],
     )
     def test_valid_units(self, fields, data_type, units, expected):
@@ -430,20 +447,47 @@ class TestPropertyTypeDef:
 
         assert exc.value.errors()[0]["loc"] == ("units",)
 
-    @pytest.mark.parametrize("data_type", ["VARCHAR", "BOOLEAN", "DATE"])
+    @pytest.mark.parametrize(
+        "data_type",
+        ["VARCHAR", "BOOLEAN", "DATE", "ARRAY_STRING", "ARRAY_TIMESTAMP"],
+    )
     def test_units_require_numeric_type(self, fields, data_type):
-        """Units are restricted to numeric properties."""
+        """Units are restricted to numeric scalars and arrays."""
         fields["data_type"] = data_type
 
-        with pytest.raises(ValidationError, match="REAL and INTEGER"):
+        with pytest.raises(ValidationError, match="numeric scalar or array"):
             PropertyTypeDef(**fields, units="m")
 
-    @pytest.mark.parametrize("value", [True, False])
-    def test_multivalued(self, fields, value):
-        """Explicit boolean values are preserved."""
-        prop = PropertyTypeDef(**fields, multivalued=value)
+    @pytest.mark.parametrize(
+        "data_type, refs",
+        [
+            ("OBJECT", {"object_code": "PERSON"}),
+            ("CONTROLLEDVOCABULARY", {"vocabulary_code": "STATUS"}),
+        ],
+    )
+    def test_multivalued(self, fields, data_type, refs):
+        """Object and vocabulary references support multiple values."""
+        fields["data_type"] = data_type
+        prop = PropertyTypeDef(**fields, **refs, multivalued=True)
 
-        assert prop.multivalued is value
+        assert prop.multivalued is True
+
+    @pytest.mark.parametrize(
+        "data_type",
+        [
+            dt
+            for dt in DataType
+            if dt not in {DataType.OBJECT, DataType.CONTROLLEDVOCABULARY}
+        ],
+    )
+    def test_multivalued_requires_reference(self, fields, data_type):
+        """All other data types reject multivalued properties."""
+        fields["data_type"] = data_type
+
+        PropertyTypeDef(**fields, multivalued=False)
+
+        with pytest.raises(ValidationError, match="multivalued=True requires"):
+            PropertyTypeDef(**fields, multivalued=True)
 
     @pytest.mark.parametrize("value", [0, 1, "true", "false", None, []])
     def test_invalid_multivalued(self, fields, value):

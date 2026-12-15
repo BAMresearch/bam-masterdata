@@ -25,28 +25,55 @@ class DataType(StrEnum):
     OBJECT = "OBJECT"
     XML = "XML"
     JSON = "JSON"
+    ARRAY_STRING = "ARRAY_STRING"
+    ARRAY_INTEGER = "ARRAY_INTEGER"
+    ARRAY_REAL = "ARRAY_REAL"
+    ARRAY_TIMESTAMP = "ARRAY_TIMESTAMP"
+
+    @property
+    def element_type(self) -> "DataType | None":
+        """
+        Return the data type of individual array elements.
+
+        Returns:
+            The corresponding scalar data type, or None if the
+            data type does not represent an array.
+        """
+        return _ARRAY_ELEMENTS.get(self)
 
     @property
     def pytype(self) -> type | None:
         """
         Return the Python type associated with the data type.
 
+        Array types return list. The data type of individual
+        elements is available through element_type.
+
         Returns:
             The corresponding Python type, or None if the data type
             requires specialized handling.
         """
+        if self.element_type is not None:
+            return list
+
         return _PYTHON_TYPES.get(self)
 
 
 _PYTHON_TYPES: dict[DataType, type] = {
-    DataType.BOOLEAN: bool,
-    DataType.DATE: datetime.date,
+    DataType.VARCHAR: str,
+    DataType.MULTILINE_VARCHAR: str,
     DataType.HYPERLINK: str,
     DataType.INTEGER: int,
-    DataType.MULTILINE_VARCHAR: str,
     DataType.REAL: float,
+    DataType.BOOLEAN: bool,
+    DataType.DATE: datetime.date,
     DataType.TIMESTAMP: datetime.datetime,
-    DataType.VARCHAR: str,
+}
+_ARRAY_ELEMENTS: dict[DataType, DataType] = {
+    DataType.ARRAY_STRING: DataType.VARCHAR,
+    DataType.ARRAY_INTEGER: DataType.INTEGER,
+    DataType.ARRAY_REAL: DataType.REAL,
+    DataType.ARRAY_TIMESTAMP: DataType.TIMESTAMP,
 }
 
 
@@ -197,8 +224,8 @@ class PropertyTypeDef(EntityDef):
         default=None,
         pattern=r"\S",
         description="""
-        Unit of measurement associated with the property value.
-        Only supported for REAL and INTEGER properties.
+        Unit of measurement associated with a numeric property value.
+        For numeric arrays, the same unit applies to every element.
 
         Units must be compatible with Pint. Examples include `mm`,
         `kg/m^3`, `degC` and `MPa * m**0.5`.
@@ -209,8 +236,11 @@ class PropertyTypeDef(EntityDef):
         default=False,
         strict=True,
         description="""
-        Whether the property can hold multiple values of the
-        declared data type.
+        Whether the property can reference multiple objects or
+        vocabulary terms.
+
+        Only supported for OBJECT and CONTROLLEDVOCABULARY properties.
+        Use an array data type for collections of primitive values.
         """,
     )
 
@@ -266,13 +296,26 @@ class PropertyTypeDef(EntityDef):
 
     @model_validator(mode="after")
     def validate_units_data_type(self) -> Self:
-        """Ensure that units are only assigned to numeric properties."""
-        if self.units is not None and self.data_type not in {
-            DataType.REAL,
+        """Ensure that units are only assigned to numeric scalars and arrays."""
+        scalar_type = self.data_type.element_type or self.data_type
+
+        if self.units is not None and scalar_type not in {
             DataType.INTEGER,
+            DataType.REAL,
+        }:
+            raise ValueError("Units require a numeric scalar or array.")
+
+        return self
+
+    @model_validator(mode="after")
+    def validate_multivalued(self) -> Self:
+        """Restrict multiple selections to object and vocabulary references."""
+        if self.multivalued and self.data_type not in {
+            DataType.OBJECT,
+            DataType.CONTROLLEDVOCABULARY,
         }:
             raise ValueError(
-                "Units are only supported for REAL and INTEGER properties."
+                "multivalued=True requires OBJECT or CONTROLLEDVOCABULARY."
             )
 
         return self
