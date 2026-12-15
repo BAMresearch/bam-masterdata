@@ -47,8 +47,10 @@ _PYTHON_TYPES: dict[DataType, type] = {
 }
 
 
-_PREV_VERSION_PATTERN = re.compile(r"[A-Za-z0-9_$.]+:v[0-9]+")  # ex: "INSTRUMENT:v0"
-_ONTOLOGY_ID_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9]*_[0-9]+")  # ex: "BFO_0000001"
+_CODE_PATTERN = r"[\w$.+-]+"
+_PREV_VERSION_PATTERN = re.compile(rf"{_CODE_PATTERN}:v[0-9]+")  # ex: "INSTRUMENT:v0"
+
+_ONTOLOGY_ID_PATTERN = re.compile(rf"{_CODE_PATTERN}_[0-9]+")  # ex: "BFO_0000001"
 
 
 class EntityDef(BaseModel):
@@ -60,7 +62,7 @@ class EntityDef(BaseModel):
     """
 
     code: str = Field(
-        pattern=r"^[\w$.+-]+$",
+        pattern=rf"^{_CODE_PATTERN}$",
         description="""
         Code identifying the definition within its scope.
 

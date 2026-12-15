@@ -102,6 +102,8 @@ class TestPreviousVersions:
             ["TEMPERATURE_1:v2"],
             ["EXPERIMENT:v12"],
             ["$NAME:v0"],
+            ["IM-0001:v0"],
+            ["Fe2+:v0"],
         ],
     )
     def test_valid_prev_versions(self, prev_versions):
@@ -129,7 +131,8 @@ class TestPreviousVersions:
             [" EXPERIMENT:v0"],
             ["EXPERIMENT:v0", "INVALID"],
             ["EXPERIMENT:v0", "EXPERIMENT:v0"],
-            ["MATERIAL-ENTITY:v0"],
+            ["MATERIAL/ENTITY:v0"],
+            ["MATERIAL ENTITY:v0"],
         ],
     )
     def test_invalid_prev_versions(self, prev_versions):
