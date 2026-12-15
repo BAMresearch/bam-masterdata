@@ -3,7 +3,7 @@ import datetime
 import pytest
 from pydantic import ValidationError
 
-from bam_masterdata.metadata.definitions import DataType, EntityDef
+from bam_masterdata.metadata.definitions import DataType, EntityDef, ObjectTypeDef
 
 
 class TestDataType:
@@ -285,3 +285,43 @@ class TestIRI:
         serialized = entity.model_dump()
 
         assert serialized["iri"] == references
+
+
+class TestObjectTypeDef:
+    @pytest.mark.parametrize(
+        "prefix",
+        ["SAMP", "THERM_SETUP", "EXP.DCPD", "SEARCH_QUERY."],
+    )
+    def test_code_prefix(self, prefix):
+        """Valid prefixes are preserved during initialization and serialization."""
+        obj = ObjectTypeDef(
+            code="EXAMPLE",
+            description="Example",
+            code_prefix=prefix,
+        )
+
+        assert obj.code_prefix == prefix
+        assert ObjectTypeDef.model_validate(obj.model_dump()) == obj
+
+    @pytest.mark.parametrize(
+        "prefix",
+        [None, "", " ", " A", "A ", "A B", "A\n", 123],
+    )
+    def test_invalid_code_prefix(self, prefix):
+        """Empty, non-string and whitespace-containing prefixes are rejected."""
+        with pytest.raises(ValidationError) as exc:
+            ObjectTypeDef(
+                code="EXAMPLE",
+                description="Example",
+                code_prefix=prefix,
+            )
+
+        assert exc.value.errors()[0]["loc"] == ("code_prefix",)
+
+    def test_code_prefix_required(self):
+        """An explicit code prefix is required."""
+        with pytest.raises(ValidationError) as exc:
+            ObjectTypeDef(code="EXAMPLE", description="Example")
+
+        assert exc.value.errors()[0]["loc"] == ("code_prefix",)
+        assert exc.value.errors()[0]["type"] == "missing"

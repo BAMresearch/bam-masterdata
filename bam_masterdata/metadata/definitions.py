@@ -145,3 +145,21 @@ class EntityDef(BaseModel):
                 raise ValueError(f"Invalid ontology reference {reference!r}.")
 
         return value
+
+
+class ObjectTypeDef(EntityDef):
+    """
+    Definition of an object type and its instance code generation settings.
+    """
+
+    code_prefix: str = Field(
+        min_length=1,
+        pattern=r"^\S+$",
+        description="""
+        Prefix used when generating identifiers for instances of
+        this object type. It should be short, meaningful and
+        distinguishable from the prefixes of other object types.
+
+        Examples include `SAMP`, `INSTR` and `THERM_SETUP`.
+        """,
+    )
