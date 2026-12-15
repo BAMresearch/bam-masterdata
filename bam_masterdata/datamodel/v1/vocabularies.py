@@ -1603,3 +1603,411 @@ class OpticalSpectrometerType(VocabularyType):
         label="Other Spectrometer Types",
         description="Uncommon spectrometer types (please specify in comments)",
     )
+
+
+class SampleHolderMaterial(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="SAMPLE_HOLDER_MATERIAL",
+        description="Material of the sample holder",
+        prev_versions=["SAMPLE_HOLDER_MATERIAL:v0"],
+    )
+
+    sam_hol_mat_glass = VocabularyTerm(
+        code="SAM_HOL_MAT_GLASS",
+        label="Glass (Borosilicate)",
+        description="Borosilicate glass",
+    )
+
+    sam_hol_mat_kapton = VocabularyTerm(
+        code="SAM_HOL_MAT_KAPTON",
+        label="Kapton",
+        description="Kapton",
+    )
+
+    sam_hol_mat_pc = VocabularyTerm(
+        code="SAM_HOL_MAT_PC",
+        label="Polycarbonate",
+        description="Polycarbonate",
+    )
+
+    sam_hol_mat_ptfe = VocabularyTerm(
+        code="SAM_HOL_MAT_PTFE",
+        label="PTFE",
+        description="Polytetrafluoroethylene",
+    )
+
+    sam_hol_mat_quartz = VocabularyTerm(
+        code="SAM_HOL_MAT_QUARTZ",
+        label="Glass (Quartz)",
+        description="Quartz glass",
+    )
+
+    sam_hol_mat_smt = VocabularyTerm(
+        code="SAM_HOL_MAT_SMT",
+        label="Scotch Magic Tape",
+        description="Scotch Magic Tape",
+    )
+
+    sam_hol_mat_none = VocabularyTerm(
+        code="SAM_HOL_MAT_NONE",
+        label="None",
+        description="None",
+    )
+
+
+class FixingTechnique(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="FIXING_TECHNIQUE",
+        description="Technique used to fix a test piece in its holder",
+        prev_versions=["CREEP_TEST_FIXING_TECHNIQUE:v0"],
+    )
+
+    threaded = VocabularyTerm(
+        code="THREADED",
+        label="Threaded",
+        description="threaded",
+    )
+
+    button_head = VocabularyTerm(
+        code="BUTTON_HEAD",
+        label="Button-head",
+        description="Button-head",
+    )
+
+    other_specify = VocabularyTerm(
+        code="OTHER_SPECIFY",
+        label="Other (specify)",
+        description="Other (specify)",
+    )
+
+
+class FlashLampShape(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="FLASH_LAMP_SHAPE",
+        description="Shape of a flash lamp",
+        prev_versions=["FLASH_LAMP_SHAPE:v0"],
+    )
+
+    elongated = VocabularyTerm(
+        code="ELONGATED",
+        label="Elongated",
+        description="Elongated",
+    )
+
+    ring = VocabularyTerm(
+        code="RING",
+        label="Ring",
+        description="Ring",
+    )
+
+    round = VocabularyTerm(
+        code="ROUND",
+        label="Round",
+        description="Round",
+    )
+
+
+class AccuracyClassVde0410(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="ACCURACY_CLASS_VDE0410",
+        description="Accuracy classes according to VDE 0410",
+        prev_versions=["ACCURACY_CLASS_VDE0410:v0"],
+    )
+
+    accuracy_0_1 = VocabularyTerm(
+        code="ACCURACY_0.1",
+        label="Accuracy Class 0,1 (0,1 % Fullscale)",
+        description="Accuracy Class 0,1 (0,1 % Fullscale)",
+    )
+
+    accuracy_0_2 = VocabularyTerm(
+        code="ACCURACY_0.2",
+        label="Accuracy Class 0,2 (0,2 % Fullscale)",
+        description="Accuracy Class 0,2 (0,2 % Fullscale)",
+    )
+
+    accuracy_0_5 = VocabularyTerm(
+        code="ACCURACY_0.5",
+        label="Accuracy Class 0,5 (0,5 % Fullscale)",
+        description="Accuracy Class 0,5 (0,5 % Fullscale)",
+    )
+
+    accuracy_1 = VocabularyTerm(
+        code="ACCURACY_1",
+        label="Accuracy Class 1 (1 % Fullscale)",
+        description="Accuracy Class 1 (1 % Fullscale)",
+    )
+
+    accuracy_1_5 = VocabularyTerm(
+        code="ACCURACY_1.5",
+        label="Accuracy Class 1,5 (1,5 % Fullscale)",
+        description="Accuracy Class 1,5 (1,5 % Fullscale)",
+    )
+
+    accuracy_2_5 = VocabularyTerm(
+        code="ACCURACY_2.5",
+        label="Accuracy Class 2,5 (2,5 % Fullscale)",
+        description="Accuracy Class 2,5 (2,5 % Fullscale)",
+    )
+
+    accuracy_5 = VocabularyTerm(
+        code="ACCURACY_5",
+        label="Accuracy Class 5 (5 % Fullscale)",
+        description="Accuracy Class 5 (5 % Fullscale)",
+    )
+
+
+class RtdType(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="RTD_TYPE",
+        description="Types of resistance temperature detectors (RTD)",
+        prev_versions=["RTD_TYPE:v0"],
+    )
+
+    ni500 = VocabularyTerm(
+        code="NI500",
+        label="Ni500",
+        description="Ni500",
+    )
+
+    ni1000 = VocabularyTerm(
+        code="NI1000",
+        label="Ni1000",
+        description="Ni1000",
+    )
+
+    ni1000tk5000 = VocabularyTerm(
+        code="NI1000TK5000",
+        label="Ni1000TK5000",
+        description="Ni1000TK5000",
+    )
+
+    ntc1_8kohm = VocabularyTerm(
+        code="NTC1.8KOHM",
+        label="NTC 1.8kOhm",
+        description="NTC1.8kOhm",
+    )
+
+    ntc1kohm = VocabularyTerm(
+        code="NTC1KOHM",
+        label="NTC 1kOhm",
+        description="NTC 1kOhm",
+    )
+
+    ntc5kohm = VocabularyTerm(
+        code="NTC5KOHM",
+        label="NTC 5kOhm",
+        description="NTC 5kOhm",
+    )
+
+    ntc10kohm = VocabularyTerm(
+        code="NTC10KOHM",
+        label="NTC 10kOhm",
+        description="NTC 10kOhm",
+    )
+
+    ntc20kohm = VocabularyTerm(
+        code="NTC20KOHM",
+        label="NTC 20kOhm",
+        description="NTC 20kOhm",
+    )
+
+    ntc50kohm = VocabularyTerm(
+        code="NTC50KOHM",
+        label="NTC 50kOhm",
+        description="NTC 50kOhm",
+    )
+
+    pt100 = VocabularyTerm(
+        code="PT100",
+        label="Pt100",
+        description="Pt100",
+    )
+
+    pt500 = VocabularyTerm(
+        code="PT500",
+        label="Pt500",
+        description="Pt500",
+    )
+
+    pt1000 = VocabularyTerm(
+        code="PT1000",
+        label="Pt1000",
+        description="Pt1000",
+    )
+
+    pt2000 = VocabularyTerm(
+        code="PT2000",
+        label="Pt2000",
+        description="Pt2000",
+    )
+
+
+class RtdAccuracyClass(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="RTD_ACCURACY_CLASS",
+        description="Accuracy classes of resistance temperature detectors (RTD)",
+        prev_versions=["RTD_ACCURACY_CLASS:v0"],
+    )
+
+    _1_3 = VocabularyTerm(
+        code="1_3",
+        label="Class 1/3 DIN",
+        description="Class 1/3 DIN",
+    )
+
+    a = VocabularyTerm(
+        code="A",
+        label="Class A",
+        description="Class A",
+    )
+
+    aa = VocabularyTerm(
+        code="AA",
+        label="Class AA",
+        description="Class AA",
+    )
+
+    b = VocabularyTerm(
+        code="B",
+        label="Class B",
+        description="Class B",
+    )
+
+    din_1_10 = VocabularyTerm(
+        code="DIN_1_10",
+        label="Class 1/10 DIN",
+        description="Class 1/10 DIN",
+    )
+
+
+class InsulationMaterial(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="INSULATION_MATERIAL",
+        description="Insulation material of a sensor or its cable",
+        prev_versions=["RTD_INSULATION_MATERIAL:v0"],
+    )
+
+    glas_silk = VocabularyTerm(
+        code="GLAS_SILK",
+        label="Glass Silk",
+        description="Glass Silk",
+    )
+
+    pfa = VocabularyTerm(
+        code="PFA",
+        label="Perfluoralkoxylalkan",
+        description="Perfluoralkoxylalkan",
+    )
+
+    ptfe = VocabularyTerm(
+        code="PTFE",
+        label="Polytetrafluorethylen",
+        description="Polytetrafluorethylen",
+    )
+
+    silicone = VocabularyTerm(
+        code="SILICONE",
+        label="Silicone",
+        description="Silicone",
+    )
+
+
+class RtdConnectionType(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="RTD_CONNECTION_TYPE",
+        description="Wire connection types of resistance temperature detectors (RTD)",
+        prev_versions=["RTD_CONNECTION_TYPE:v0"],
+    )
+
+    _2_wire = VocabularyTerm(
+        code="2_WIRE",
+        label="2-Wire",
+        description="2-Wire",
+    )
+
+    _3_wire = VocabularyTerm(
+        code="3_WIRE",
+        label="3-Wire",
+        description="3-Wire",
+    )
+
+    _4_wire = VocabularyTerm(
+        code="4_WIRE",
+        label="4-Wire",
+        description="4-Wire",
+    )
+
+
+class ThermocoupleType(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="THERMOCOUPLE_TYPE",
+        description="Thermocouple types",
+        prev_versions=["THERMOCOUPLE_TYPE:v0"],
+    )
+
+    a = VocabularyTerm(
+        code="A",
+        label="Type A (W5Re-W20Re)",
+        description="Type A (W5Re-W20Re)",
+    )
+
+    b = VocabularyTerm(
+        code="B",
+        label="Type B (Pt30Rh-Pt6Rh)",
+        description="Type B (Pt30Rh-Pt6Rh)",
+    )
+
+    c = VocabularyTerm(
+        code="C",
+        label="Type C (W5Re-W26Re)",
+        description="Type C (W5Re-W26Re)",
+    )
+
+    e = VocabularyTerm(
+        code="E",
+        label="Type E (NiCr-CuNi)",
+        description="Type E (NiCr-CuNi)",
+    )
+
+    j = VocabularyTerm(
+        code="J",
+        label="Type J (Fe-CuNi)",
+        description="Type J (Fe-CuNi)",
+    )
+
+    k = VocabularyTerm(
+        code="K",
+        label="Type K (NiCr-Ni)",
+        description="Type K (NiCr-Ni)",
+    )
+
+    n = VocabularyTerm(
+        code="N",
+        label="Type N (NiCrSi-NiSi)",
+        description="Type N (NiCrSi-NiSi)",
+    )
+
+    r = VocabularyTerm(
+        code="R",
+        label="Type R (Pt13Rh-Pt)",
+        description="Type R (Pt13Rh-Pt)",
+    )
+
+    s = VocabularyTerm(
+        code="S",
+        label="Type S (Pt10Rh-Pt)",
+        description="Type S (Pt10Rh-Pt)",
+    )
+
+    t = VocabularyTerm(
+        code="T",
+        label="Type T (Cu-CuNi)",
+        description="Type T (Cu-CuNi)",
+    )
+
+    other = VocabularyTerm(
+        code="OTHER",
+        label="Other (specify)",
+        description="Other (specify)",
+    )

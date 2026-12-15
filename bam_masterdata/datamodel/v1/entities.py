@@ -520,7 +520,7 @@ class Device(PhysicalObject):
         description="Manufacturer's model designation of the device.",
         mandatory=False,
         section="Device Details",
-        prev_versions=["DEVICE_MODEL_NAME:v0", "MODEL_NAME:v0"],
+        prev_versions=["DEVICE_MODEL_NAME:v0", "MODEL_NAME:v0", "VALVE_MODEL_ID:v0"],
     )
 
     serial_number = PropertyTypeAssignment(
@@ -607,6 +607,62 @@ class Device(PhysicalObject):
         prev_versions=["INSTRUMENT_STATUS:v0", "EQUIPMENT_STATUS:v0"],
     )
 
+    # ! Substituting DGUV centrifuge-specific properties and making them more generic
+    requires_safety_inspection = PropertyTypeAssignment(
+        code="REQUIRES_SAFETY_INSPECTION",
+        data_type="BOOLEAN",
+        property_label="Requires safety inspection",
+        description="Indicates whether the device is subject to mandatory safety inspections in "
+        "accordance with applicable regulations or safety requirements (e.g., DGUV Pargraph 3, Rule 100-500).",
+        mandatory=False,
+        section="Safety Details",
+        prev_versions=["CENTRIFUGE.REQUIRES_DGUV_CHECKING:v0"],
+    )
+
+    applicable_safety_requirements = PropertyTypeAssignment(
+        code="APPLICABLE_SAFETY_REQUIREMENTS",
+        data_type="MULTILINE_VARCHAR",
+        property_label="Applicable safety requirements",
+        description="Regulations, standards, or other safety requirements applicable to the safe "
+        "operation and inspection of the device.",
+        mandatory=False,
+        section="Safety Details",
+    )
+
+    last_safety_inspection = PropertyTypeAssignment(
+        code="LAST_SAFETY_INSPECTION",
+        data_type="DATE",
+        property_label="Last safety inspection",
+        description="Date of the last safety inspection of the device.",
+        mandatory=False,
+        section="Safety Details",
+        prev_versions=["CENTRIFUGE.DATE_LAST_DGUV_CHECKING:v0"],
+    )
+
+    control_interface = PropertyTypeAssignment(
+        code="CONTROL_INTERFACE",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="CONTROL_INTERFACE",
+        property_label="Control interface",
+        description="The specific control interface of the device, if applicable. E.g., GPIB, "
+        "RS232, USB, or Ethernet.",
+        mandatory=False,
+        multivalued=True,
+        section="Command Interfaces",
+        prev_versions=["GPIB:v0", "RS232:v0", "ETHERNET:v0", "USB:v0"],
+    )
+
+    dfg_device_code = PropertyTypeAssignment(
+        code="DFG_DEVICE_CODE",
+        data_type="OBJECT",
+        object_code="DFG_DEVICE_CODE",
+        property_label="DFG device code",
+        description="DFG device group code of the device.",
+        mandatory=False,
+        section="Extra Information",
+        prev_versions=["DFG_DEVICE_CODE:v0"],
+    )
+
 
 class Instrument(Device):
     defs = ObjectTypeDef(
@@ -675,62 +731,6 @@ class Instrument(Device):
         ],
     )
 
-    # ! Substituting DGUV centrifuge-specific properties and making them more generic
-    requires_safety_inspection = PropertyTypeAssignment(
-        code="REQUIRES_SAFETY_INSPECTION",
-        data_type="BOOLEAN",
-        property_label="Requires safety inspection",
-        description="Indicates whether the instrument is subject to mandatory safety inspections in "
-        "accordance with applicable regulations or safety requirements (e.g., DGUV Pargraph 3, Rule 100-500).",
-        mandatory=False,
-        section="Instrument Specifications",
-        prev_versions=["CENTRIFUGE.REQUIRES_DGUV_CHECKING:v0"],
-    )
-
-    applicable_safety_requirements = PropertyTypeAssignment(
-        code="APPLICABLE_SAFETY_REQUIREMENTS",
-        data_type="MULTILINE_VARCHAR",
-        property_label="Applicable safety requirements",
-        description="Regulations, standards, or other safety requirements applicable to the safe "
-        "operation and inspection of the instrument.",
-        mandatory=False,
-        section="Instrument Specifications",
-    )
-
-    last_safety_inspection = PropertyTypeAssignment(
-        code="LAST_SAFETY_INSPECTION",
-        data_type="DATE",
-        property_label="Last safety inspection",
-        description="Date of the last safety inspection of the instrument.",
-        mandatory=False,
-        section="Instrument Specifications",
-        prev_versions=["CENTRIFUGE.DATE_LAST_DGUV_CHECKING:v0"],
-    )
-
-    control_interface = PropertyTypeAssignment(
-        code="CONTROL_INTERFACE",
-        data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="CONTROL_INTERFACE",
-        property_label="Control interface",
-        description="The specific control interface of the instrument, if applicable. E.g., GPIB, "
-        "RS232, USB, or Ethernet.",
-        mandatory=False,
-        multivalued=True,
-        section="Command Interfaces",
-        prev_versions=["GPIB:v0", "RS232:v0", "ETHERNET:v0", "USB:v0"],
-    )
-
-    dfg_device_code = PropertyTypeAssignment(
-        code="DFG_DEVICE_CODE",
-        data_type="OBJECT",
-        object_code="DFG_DEVICE_CODE",
-        property_label="DFG device code",
-        description="DFG device group code of the instrument.",
-        mandatory=False,
-        section="Extra Information",
-        prev_versions=["DFG_DEVICE_CODE:v0"],
-    )
-
     # Not migrated from v0:
     # - TENSILE_TEST_CALIBRATION_CERTIFICATE (from TensileTest specific sub-classes) --> these are datasets attached to the instruments directly
 
@@ -748,8 +748,20 @@ class Sensor(Device):
     # INSTRUMENT_CLASSIFICATION
     # TEST_METHOD_KIND
 
-    # Properties from v0 not migrated (from TESTING_EQUIPMENT:v0)
-    # MEASUREMENT_QUANTITY
+    # ! Not migrated (OPEN): LAST_CALIBRATION and CALIBRATION_INTERVAL of v0 instruments that became
+    # ! Sensors; calibration fields are only defined on Instrument.
+
+    # ! MEASUREMENT_QUANTITY:v0 (from TESTING_EQUIPMENT:v0) was a vocabulary; migration writes the term
+    # ! label as text (e.g. "Temperature").
+    measured_quantity = PropertyTypeAssignment(
+        code="MEASURED_QUANTITY",
+        data_type="VARCHAR",
+        property_label="Measured quantity",
+        description="Physical quantity measured by the sensor (e.g., temperature, force, pressure).",
+        mandatory=False,
+        section="Sensor Details",
+        prev_versions=["MEASUREMENT_QUANTITY:v0"],
+    )
 
 
 class Equipment(Device):
@@ -758,8 +770,13 @@ class Equipment(Device):
         description="An Equipment is a device used to support laboratory, technical, or operational work "
         "without performing a measurement itself. For example, glovebox, freezer, mixer, etc.",
         generated_code_prefix="EQUIP",
-        prev_versions=["TOOL:v0"],
+        prev_versions=["TOOL:v0", "INSTRUMENT_ACCESSORY:v0"],
     )
+
+    # ! SIZE_EFFECTIVE_MM (INSTRUMENT_ACCESSORY:v0) was only used by the creep-test holder, so it is
+    # ! defined on SampleHolder (equipment.py) as EFFECTIVE_SIZE_MILLIMETER.
+    # ! Not migrated (OPEN): LAST_CALIBRATION and CALIBRATION_INTERVAL of v0 instruments that became
+    # ! Equipment; calibration fields are only defined on Instrument.
 
     equipment_purpose = PropertyTypeAssignment(
         code="EQUIPMENT_PURPOSE",
