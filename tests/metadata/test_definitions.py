@@ -3,7 +3,12 @@ import datetime
 import pytest
 from pydantic import ValidationError
 
-from bam_masterdata.metadata.definitions import DataType, EntityDef, ObjectTypeDef
+from bam_masterdata.metadata.definitions import (
+    DataType,
+    EntityDef,
+    ObjectTypeDef,
+    PropertyTypeDef,
+)
 
 
 class TestDataType:
@@ -17,7 +22,6 @@ class TestDataType:
             (DataType.INTEGER, int),
             (DataType.MULTILINE_VARCHAR, str),
             (DataType.OBJECT, None),
-            (DataType.SAMPLE, None),
             (DataType.REAL, float),
             (DataType.TIMESTAMP, datetime.datetime),
             (DataType.VARCHAR, str),
@@ -325,3 +329,144 @@ class TestObjectTypeDef:
 
         assert exc.value.errors()[0]["loc"] == ("code_prefix",)
         assert exc.value.errors()[0]["type"] == "missing"
+
+
+class TestPropertyTypeDef:
+    """Tests for property type definitions."""
+
+    @pytest.fixture
+    def fields(self):
+        """Provide the minimum fields for a valid property definition."""
+        return {
+            "code": "CONTENT",
+            "description": "Content of the record.",
+            "property_label": "Record content",
+            "data_type": "VARCHAR",
+        }
+
+    def test_defaults(self, fields):
+        """Optional fields default to None."""
+        prop = PropertyTypeDef(**fields)
+
+        assert prop.property_label == "Record content"
+        assert prop.property_label_de is None
+        assert prop.metadata is None
+
+    @pytest.mark.parametrize("field", ["property_label", "data_type"])
+    def test_required_fields(self, fields, field):
+        """Property labels and data types are required."""
+        del fields[field]
+
+        with pytest.raises(ValidationError) as exc:
+            PropertyTypeDef(**fields)
+
+        error = exc.value.errors()[0]
+        assert error["loc"] == (field,)
+        assert error["type"] == "missing"
+
+    @pytest.mark.parametrize(
+        "field, value",
+        [
+            ("property_label", None),
+            ("property_label", ""),
+            ("property_label", " \t"),
+            ("property_label_de", 42),
+            ("data_type", "SAMPLE"),
+            ("metadata", []),
+            ("metadata", {"bad": object()}),
+        ],
+    )
+    def test_invalid_fields(self, fields, field, value):
+        """Invalid property fields are rejected."""
+        fields[field] = value
+
+        with pytest.raises(ValidationError) as exc:
+            PropertyTypeDef(**fields)
+
+        assert exc.value.errors()[0]["loc"][0] == field
+
+    @pytest.mark.parametrize(
+        "data_type, refs",
+        [
+            ("VARCHAR", {}),
+            ("OBJECT", {"object_code": "SAMPLE"}),
+            ("OBJECT", {"object_code": "(ALL)"}),
+            ("CONTROLLEDVOCABULARY", {"vocabulary_code": "STATUS"}),
+        ],
+    )
+    def test_valid_references(self, fields, data_type, refs):
+        """Valid references are preserved and data types are converted to DataType."""
+        fields["data_type"] = data_type
+        prop = PropertyTypeDef(**fields, **refs)
+
+        assert prop.data_type is DataType(data_type)
+        assert prop.object_code == refs.get("object_code")
+        assert prop.vocabulary_code == refs.get("vocabulary_code")
+
+    both_refs = {"object_code": "PERSON", "vocabulary_code": "STATUS"}
+
+    @pytest.mark.parametrize(
+        "data_type, refs, field",
+        [
+            # Empty or malformed references
+            ("OBJECT", {"object_code": ""}, "object_code"),
+            ("OBJECT", {"object_code": "A B"}, "object_code"),
+            ("CONTROLLEDVOCABULARY", {"vocabulary_code": " "}, "vocabulary_code"),
+            ("CONTROLLEDVOCABULARY", {"vocabulary_code": "A B"}, "vocabulary_code"),
+            # Missing references
+            ("OBJECT", {}, "object_code"),
+            ("OBJECT", {"object_code": None}, "object_code"),
+            ("CONTROLLEDVOCABULARY", {}, "vocabulary_code"),
+            ("CONTROLLEDVOCABULARY", {"vocabulary_code": None}, "vocabulary_code"),
+            # Incompatible references
+            ("VARCHAR", {"object_code": "PERSON"}, "object_code"),
+            ("VARCHAR", {"vocabulary_code": "STATUS"}, "vocabulary_code"),
+            ("OBJECT", both_refs, "vocabulary_code"),
+            ("CONTROLLEDVOCABULARY", both_refs, "object_code"),
+        ],
+    )
+    def test_invalid_references(self, fields, data_type, refs, field):
+        """References must agree with the property data type."""
+        fields["data_type"] = data_type
+
+        with pytest.raises(ValidationError, match=field):
+            PropertyTypeDef(**fields, **refs)
+
+    @pytest.mark.parametrize(
+        "data_type, metadata",
+        [
+            ("VARCHAR", None),
+            ("VARCHAR", {}),
+            ("REAL", {"display": {"precision": 2, "choices": [1, 2]}}),
+            ("MULTILINE_VARCHAR", {"custom_widget": "Word Processor", "other": True}),
+            ("XML", {"custom_widget": "Spreadsheet"}),
+        ],
+    )
+    def test_metadata_round_trip(self, fields, data_type, metadata):
+        """Metadata and translated labels survive JSON serialization."""
+        fields["data_type"] = data_type
+        prop = PropertyTypeDef(**fields, metadata=metadata, property_label_de="Inhalt")
+
+        assert prop.metadata == metadata
+        assert prop.property_label_de == "Inhalt"
+        assert PropertyTypeDef.model_validate_json(prop.model_dump_json()) == prop
+
+    @pytest.mark.parametrize(
+        "data_type, widget",
+        [
+            ("MULTILINE_VARCHAR", "Unsupported"),
+            ("MULTILINE_VARCHAR", ""),
+            ("MULTILINE_VARCHAR", None),
+            ("MULTILINE_VARCHAR", 42),
+            ("MULTILINE_VARCHAR", []),
+            ("MULTILINE_VARCHAR", {}),
+            ("XML", "Word Processor"),
+            ("MULTILINE_VARCHAR", "Spreadsheet"),
+        ],
+    )
+    def test_invalid_custom_widget(self, fields, data_type, widget):
+        """Unsupported widgets and incompatible data types are rejected."""
+        fields["data_type"] = data_type
+
+        with pytest.raises(ValidationError, match=r"metadata\.custom_widget"):
+            PropertyTypeDef(**fields, metadata={"custom_widget": widget})

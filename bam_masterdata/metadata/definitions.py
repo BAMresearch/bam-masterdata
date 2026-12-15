@@ -1,25 +1,25 @@
 import datetime
 import re
 from enum import StrEnum
+from typing import Self
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 
 class DataType(StrEnum):
     """Data types supported by bam-masterdata property definitions."""
 
-    BOOLEAN = "BOOLEAN"
-    CONTROLLEDVOCABULARY = "CONTROLLEDVOCABULARY"
-    DATE = "DATE"
+    VARCHAR = "VARCHAR"
+    MULTILINE_VARCHAR = "MULTILINE_VARCHAR"
     HYPERLINK = "HYPERLINK"
     INTEGER = "INTEGER"
-    MULTILINE_VARCHAR = "MULTILINE_VARCHAR"
-    OBJECT = "OBJECT"
-    SAMPLE = "SAMPLE"
     REAL = "REAL"
+    BOOLEAN = "BOOLEAN"
+    DATE = "DATE"
     TIMESTAMP = "TIMESTAMP"
-    VARCHAR = "VARCHAR"
+    CONTROLLEDVOCABULARY = "CONTROLLEDVOCABULARY"
+    OBJECT = "OBJECT"
     XML = "XML"
     JSON = "JSON"
 
@@ -163,3 +163,101 @@ class ObjectTypeDef(EntityDef):
         Examples include `SAMP`, `INSTR` and `THERM_SETUP`.
         """,
     )
+
+
+class PropertyTypeDef(EntityDef):
+    """
+    Definition of a property that can be assigned to one or more
+    object types.
+    """
+
+    property_label: str = Field(
+        pattern=r"\S",
+        description="Human-readable label of the property.",
+    )
+
+    property_label_de: str | None = Field(
+        default=None,
+        description="Optional German translation of the property label.",
+    )
+
+    data_type: DataType = Field(
+        description="Data type of the property value.",
+    )
+
+    vocabulary_code: str | None = Field(
+        default=None,
+        pattern=r"^\S+$",
+        description="""
+        Code of the controlled vocabulary defining the allowed terms
+        for this property. Required for CONTROLLEDVOCABULARY properties.
+        """,
+    )
+
+    object_code: str | None = Field(
+        default=None,
+        pattern=r"^\S+$",
+        description="""
+        Code of the object type that can be referenced by this property.
+        Required for OBJECT properties.
+
+        Use `(ALL)` to allow references to any object type.
+        """,
+    )
+
+    metadata: dict[str, JsonValue] | None = Field(
+        default=None,
+        description="""
+        Additional metadata associated with the property definition.
+
+        For example, the `custom_widget` key configures the editor
+        used to enter property values in openBIS.
+
+        Supported configurations include:
+            - `{"custom_widget": "Word Processor"}` for MULTILINE_VARCHAR.
+            - `{"custom_widget": "Spreadsheet"}` for XML.
+        """,
+    )
+
+    @model_validator(mode="after")
+    def validate_references(self) -> Self:
+        """Check that reference fields agree with the property data type."""
+        if self.data_type == DataType.CONTROLLEDVOCABULARY:
+            if self.vocabulary_code is None:
+                raise ValueError("CONTROLLEDVOCABULARY requires vocabulary_code.")
+        elif self.vocabulary_code is not None:
+            raise ValueError("vocabulary_code requires CONTROLLEDVOCABULARY.")
+
+        if self.data_type == DataType.OBJECT:
+            if self.object_code is None:
+                raise ValueError("OBJECT requires object_code.")
+        elif self.object_code is not None:
+            raise ValueError("object_code requires OBJECT.")
+
+        return self
+
+    @model_validator(mode="after")
+    def validate_custom_widget(self) -> Self:
+        """Check that the configured widget supports the property data type."""
+        if self.metadata is None or "custom_widget" not in self.metadata:
+            return self
+
+        widget = self.metadata["custom_widget"]
+        supported_widgets = {
+            "Word Processor": DataType.MULTILINE_VARCHAR,
+            "Spreadsheet": DataType.XML,
+        }
+
+        if not isinstance(widget, str) or widget not in supported_widgets:
+            raise ValueError(
+                "metadata.custom_widget must be 'Word Processor' or 'Spreadsheet'."
+            )
+
+        required_type = supported_widgets[widget]
+        if self.data_type != required_type:
+            raise ValueError(
+                f"metadata.custom_widget '{widget}' requires "
+                f"data_type='{required_type.value}'."
+            )
+
+        return self
