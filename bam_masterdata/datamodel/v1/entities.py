@@ -5,9 +5,14 @@
 # │   ├── Software
 # │   ├── ParameterSet
 # │   ├── Classification
-# │   └── Document
+# │   ├── Document
+# │   ├── Method
+# │   └── DFGDeviceCode
 # ├── Location
 # └── MaterialEntity
+#     ├── GentechFacility
+#     ├── Organization
+#     │   └── BAMOrganization
 #     ├── Organism
 #     │   └── Animal
 #     │       └── Person
@@ -161,6 +166,30 @@ class Document(Context):
     # DOCUMENT_LINK
 
 
+class Method(Context):
+    defs = ObjectTypeDef(
+        code="METHOD",
+        description="A Method is a context that specifies a procedure or technique "
+        "for carrying out an activity",
+        generated_code_prefix="METHO",
+        prev_versions=["TEST_METHOD:v0"],
+    )
+
+    # Properties from v0 not migrated (from MEASURING_INSTRUMENT:v0)
+    # INSTRUMENT_CLASSIFICATION
+    # TEST_METHOD_KIND
+
+
+class DFGDeviceCode(Context):
+    defs = ObjectTypeDef(
+        code="DFG_DEVICE_CODE",
+        description="A DFGDeviceCode is a context that specifies a device group code used by the "
+        "Deutsche Forschungsgemeinschaft (DFG) to classify devices. Read more in https://www.dfg.de/de/foerderung/foerdermoeglichkeiten/programme/infrastruktur/wgi/geraetegruppenschluessel.",
+        generated_code_prefix="DFG_DEV_CODE",
+        prev_versions=["DFG_DEVICE_CODE:v0"],
+    )
+
+
 class Location(Entity):
     defs = ObjectTypeDef(
         code="LOCATION",
@@ -190,12 +219,88 @@ class MaterialEntity(Entity):
     )
 
 
+class GentechFacility(MaterialEntity):
+    defs = ObjectTypeDef(
+        code="GENTECH_FACILITY",
+        description="A GentechFacility is a material entity equipped for "
+        "genetic engineering work in a contained system and provided with "
+        "measures to contain the organisms used in that work",
+        generated_code_prefix="GENT_FAC",
+        prev_versions=["BAM_GENTECH_FACILITY:v0"],
+    )
+
+    gentech_safety_level = PropertyTypeAssignment(
+        code="GENTECH_SAFETY_LEVEL",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="GENTECH_SAFETY_LEVEL",
+        property_label="Genetic engineering safety level",
+        description="""Safety level applicable to genetic engineering work carried out in this facility""",
+        mandatory=True,
+        section="Location Details",
+        prev_versions=["GENTECH_SAFETY_LEVEL:v0"],
+    )
+
+    gentech_project_lead = PropertyTypeAssignment(
+        code="GENTECH_PROJECT_LEAD",
+        data_type="OBJECT",
+        object_code="PERSON",
+        property_label="Genetic engineering project leader",
+        description="""Person appointed to plan, direct or supervise genetic engineering work carried out in this facility""",
+        mandatory=True,
+        section="Location Details",
+        prev_versions=["GENTECH_PROJECT_LEAD:v0"],
+    )
+
+    gentech_biosafety_officer = PropertyTypeAssignment(
+        code="GENTECH_BIOSAFETY_OFFICER",
+        data_type="OBJECT",
+        object_code="PERSON",
+        property_label="Biosafety officer",
+        description="""Person appointed to oversee the project leader's biosafety duties and advise the operator on biological safety""",
+        mandatory=True,
+        section="Location Details",
+        prev_versions=["GENTECH_BIOSAFETY_OFFICER:v0"],
+    )
+
+
+class Organization(MaterialEntity):
+    defs = ObjectTypeDef(
+        code="ORGANIZATION",
+        description="An Organization is a material entity whose members are people or "
+        "other organizations acting together under shared rules and roles "
+        "to pursue common objectives",
+        generated_code_prefix="ORGANIZ",
+        iri=["http://purl.obolibrary.org/obo/OBI_0000245"],
+    )
+
+
+class BAMOrganization(Organization):
+    defs = ObjectTypeDef(
+        code="BAM_ORGANIZATION",
+        description="A BAM organization is an organization that constitutes an internal "
+        "organizational unit of the Bundesanstalt für Materialforschung "
+        "und -prüfung (BAM)",
+        generated_code_prefix="BAM_ORGANIZ",
+    )
+
+    bam_oe = PropertyTypeAssignment(  # ! not in bam-masterdata
+        code="BAM_OE",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="BAM_OE",
+        property_label="BAM organizational entity",
+        description="""BAM organizational entity (OE)""",
+        mandatory=True,
+        section="BAM Information",
+        prev_versions=["BAM_OE:v0"],
+    )
+
+
 class Organism(MaterialEntity):
     defs = ObjectTypeDef(
         code="ORGANISM",
         description="An Organism is a material entity that is a living system, capable of growth, reproduction, "
         "and response to stimuli.",
-        generated_code_prefix="ORGANI",
+        generated_code_prefix="ORGANIS",
         prev_versions=["ORGANISM:v0"],
     )
 
@@ -305,14 +410,14 @@ class BAMPerson(Person):
         generated_code_prefix="BAM_PERSON",
     )
 
-    bam_oe = PropertyTypeAssignment(
-        code="BAM_OE",
-        data_type="VARCHAR",
-        property_label="BAM Organizational Unit",
+    bam_organization = PropertyTypeAssignment(
+        code="BAM_ORGANIZATION",
+        data_type="OBJECT",
+        object_code="BAM_ORGANIZATION",
+        property_label="BAM organizational entity",
         description="The organizational unit of the person within BAM.",
         mandatory=False,
         section="Personal Details",
-        prev_versions=["BAM_OE:v0"],
     )
 
     bam_username = PropertyTypeAssignment(
@@ -384,6 +489,8 @@ class PhysicalObject(MaterialEntity):
         mandatory=False,
         section="Inventory Details",
     )
+    # v0 BAM_HOUSE, BAM_FLOOR, BAM_ROOM, BAM_LOCATION and BAM_LOCATION_COMPLETE (e.g. on
+    # INSTRUMENT:v0) are represented by the LOCATION object; migration maps them to a Location.
 
     responsible_persons = PropertyTypeAssignment(
         code="RESPONSIBLE_PERSON",
@@ -394,7 +501,7 @@ class PhysicalObject(MaterialEntity):
         mandatory=False,
         multivalued=True,
         section="Inventory Details",
-        prev_versions=["RESPONSIBLE_PERSON:v0"],
+        prev_versions=["RESPONSIBLE_PERSON:v0", "CO_RESPONSIBLE_PERSON:v0"],
     )
 
 
@@ -413,7 +520,7 @@ class Device(PhysicalObject):
         description="Manufacturer's model designation of the device.",
         mandatory=False,
         section="Device Details",
-        prev_versions=["DEVICE_MODEL_NAME:v0"],
+        prev_versions=["DEVICE_MODEL_NAME:v0", "MODEL_NAME:v0"],
     )
 
     serial_number = PropertyTypeAssignment(
@@ -424,6 +531,59 @@ class Device(PhysicalObject):
         mandatory=False,
         section="Device Details",
         prev_versions=["SERIAL_NUMBER:v0"],
+    )
+
+    # ! INVENTORY_NO:v0 was an INTEGER; its values convert to text without loss.
+    inventory_number = PropertyTypeAssignment(
+        code="INVENTORY_NUMBER",
+        data_type="VARCHAR",
+        property_label="Inventory number",
+        description="Inventory number.",
+        mandatory=False,
+        section="Device Details",
+        prev_versions=["BAM_INVENTORY_NUMBER:v0", "INVENTORY_NO:v0"],
+    )
+
+    inventory_number_addition = PropertyTypeAssignment(
+        code="INVENTORY_NUMBER_ADDITION",
+        data_type="INTEGER",
+        property_label="Inventory number addition",
+        description="Extra addition to the inventory number of the device (e.g., PARFIS number in BAM).",
+        mandatory=False,
+        section="Extra Information",
+        prev_versions=["INVENTORY_NO_ADD:v0"],
+    )
+
+    # ! BAM_OE:v0 was a vocabulary of BAM units; migration maps each v0 term to an Organization object (e.g. a BAMOrganization).
+    responsible_organization = PropertyTypeAssignment(
+        code="RESPONSIBLE_ORGANIZATION",
+        data_type="OBJECT",
+        object_code="ORGANIZATION",
+        property_label="Responsible organization",
+        description="Responsible organization of the device.",
+        mandatory=False,
+        section="Device Details",
+        prev_versions=["BAM_OE:v0"],
+    )
+
+    firmware_version = PropertyTypeAssignment(
+        code="FIRMWARE_VERSION",
+        data_type="VARCHAR",
+        property_label="Firmware version",
+        description="Firmware version currently installed on the device.",
+        mandatory=False,
+        section="Device Details",
+        prev_versions=["FIRMWARE_VERSION:v0"],
+    )
+
+    last_system_check = PropertyTypeAssignment(
+        code="LAST_SYSTEM_CHECK",
+        data_type="DATE",
+        property_label="Last system check",
+        description="Date of the last system check of the device.",
+        mandatory=False,
+        section="Device Details",
+        prev_versions=["LAST_SYSTEMCHECK:v0"],
     )
 
     mac_address = PropertyTypeAssignment(
@@ -443,8 +603,8 @@ class Device(PhysicalObject):
         property_label="Device status",
         description="Current operational or availability status of the device.",
         mandatory=False,
-        section="Inventory Details",
-        prev_versions=["INSTRUMENT_STATUS:v0"],
+        section="Device Details",
+        prev_versions=["INSTRUMENT_STATUS:v0", "EQUIPMENT_STATUS:v0"],
     )
 
 
@@ -465,9 +625,23 @@ class Instrument(Device):
         description="Date on which the device was last calibrated.",
         mandatory=False,
         section="Calibration Details",
-        prev_versions=["LAST_CALIBRATION:v0"],
+        prev_versions=[
+            "LAST_CALIBRATION:v0",
+            "CALIBRATION_DATE:v0",
+            "TENSILE_TEST_CALIBRATION_DATE:v0",
+        ],
     )
 
+    # ! Migration mapping:
+    # 1) CREEP_TEST_CALIBRATION_STATUS terms:
+    #     - Calibrated -> VALID,
+    #     - Not calibrated -> NOT_CALIBRATED,
+    #     - Expired -> EXPIRED,
+    #     - Unknown -> UNKNOWN,
+    #     - Not applicable -> NOT_REQUIRED.
+    # 2) TENSILE_TEST_CALIBRATION_STATUS (BOOLEAN):
+    #     - true -> VALID,
+    #     - false -> NOT_CALIBRATED.
     calibration_status = PropertyTypeAssignment(
         code="CALIBRATION_STATUS",
         data_type="CONTROLLEDVOCABULARY",
@@ -476,12 +650,89 @@ class Instrument(Device):
         description="Current calibration status of the device.",
         mandatory=False,
         section="Calibration Details",
+        prev_versions=[
+            "CREEP_TEST_CALIBRATION_STATUS:v0",
+            "TENSILE_TEST_CALIBRATION_STATUS:v0",
+        ],
     )
 
-    # Properties from v0 that need to be migrated to v1 (from DEVICE:v0):
-    # DFG_DEVICE_CODE
-    # INVENTORY_NO
-    # INVENTORY_NO_ADD
+    # ! Migration note:
+    # - CALIBRATION_INTERVAL:v0 is in months (INTEGER).
+    # - CREEP_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0 is a REAL without unit (OPEN: confirm it is months).
+    # - TENSILE_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0 is free text and must be converted to a number of months.
+    calibration_interval_month = PropertyTypeAssignment(
+        code="CALIBRATION_INTERVAL_MONTH",
+        data_type="REAL",
+        property_label="Calibration interval",
+        units="month",
+        description="Time for which a calibration of the instrument stays valid.",
+        mandatory=False,
+        section="Calibration Details",
+        prev_versions=[
+            "CALIBRATION_INTERVAL:v0",
+            "CREEP_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0",
+            "TENSILE_TEST_CALIBRATION_VALIDITY_TIME_PERIOD:v0",
+        ],
+    )
+
+    # ! Substituting DGUV centrifuge-specific properties and making them more generic
+    requires_safety_inspection = PropertyTypeAssignment(
+        code="REQUIRES_SAFETY_INSPECTION",
+        data_type="BOOLEAN",
+        property_label="Requires safety inspection",
+        description="Indicates whether the instrument is subject to mandatory safety inspections in "
+        "accordance with applicable regulations or safety requirements (e.g., DGUV Pargraph 3, Rule 100-500).",
+        mandatory=False,
+        section="Instrument Specifications",
+        prev_versions=["CENTRIFUGE.REQUIRES_DGUV_CHECKING:v0"],
+    )
+
+    applicable_safety_requirements = PropertyTypeAssignment(
+        code="APPLICABLE_SAFETY_REQUIREMENTS",
+        data_type="MULTILINE_VARCHAR",
+        property_label="Applicable safety requirements",
+        description="Regulations, standards, or other safety requirements applicable to the safe "
+        "operation and inspection of the instrument.",
+        mandatory=False,
+        section="Instrument Specifications",
+    )
+
+    last_safety_inspection = PropertyTypeAssignment(
+        code="LAST_SAFETY_INSPECTION",
+        data_type="DATE",
+        property_label="Last safety inspection",
+        description="Date of the last safety inspection of the instrument.",
+        mandatory=False,
+        section="Instrument Specifications",
+        prev_versions=["CENTRIFUGE.DATE_LAST_DGUV_CHECKING:v0"],
+    )
+
+    control_interface = PropertyTypeAssignment(
+        code="CONTROL_INTERFACE",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="CONTROL_INTERFACE",
+        property_label="Control interface",
+        description="The specific control interface of the instrument, if applicable. E.g., GPIB, "
+        "RS232, USB, or Ethernet.",
+        mandatory=False,
+        multivalued=True,
+        section="Command Interfaces",
+        prev_versions=["GPIB:v0", "RS232:v0", "ETHERNET:v0", "USB:v0"],
+    )
+
+    dfg_device_code = PropertyTypeAssignment(
+        code="DFG_DEVICE_CODE",
+        data_type="OBJECT",
+        object_code="DFG_DEVICE_CODE",
+        property_label="DFG device code",
+        description="DFG device group code of the instrument.",
+        mandatory=False,
+        section="Extra Information",
+        prev_versions=["DFG_DEVICE_CODE:v0"],
+    )
+
+    # Not migrated from v0:
+    # - TENSILE_TEST_CALIBRATION_CERTIFICATE (from TensileTest specific sub-classes) --> these are datasets attached to the instruments directly
 
 
 class Sensor(Device):
@@ -490,7 +741,15 @@ class Sensor(Device):
         description="A Sensor is a device used to detect, measure, or record a physical, chemical, "
         "biological, or environmental quality. For example, cameras, thermocouples, pressure sensors, etc.",
         generated_code_prefix="SENS",
+        prev_versions=["MEASURING_INSTRUMENT:v0"],
     )
+
+    # Properties from v0 not migrated (from MEASURING_INSTRUMENT:v0)
+    # INSTRUMENT_CLASSIFICATION
+    # TEST_METHOD_KIND
+
+    # Properties from v0 not migrated (from TESTING_EQUIPMENT:v0)
+    # MEASUREMENT_QUANTITY
 
 
 class Equipment(Device):
@@ -499,6 +758,18 @@ class Equipment(Device):
         description="An Equipment is a device used to support laboratory, technical, or operational work "
         "without performing a measurement itself. For example, glovebox, freezer, mixer, etc.",
         generated_code_prefix="EQUIP",
+        prev_versions=["TOOL:v0"],
+    )
+
+    equipment_purpose = PropertyTypeAssignment(
+        code="EQUIPMENT_PURPOSE",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="EQUIPMENT_PURPOSE",
+        property_label="Equipment purpose",
+        description="Equipment purpose",
+        mandatory=False,
+        section="Equipment details",
+        prev_versions=["TOOL_PURPOSE:v0"],
     )
 
 
@@ -518,7 +789,11 @@ class Sample(PhysicalObject):
         description="The identifier of the sample.",
         mandatory=True,
         section="Sample Details",
-        prev_versions=["SAMPLE_ID:v0"],
+        prev_versions=[
+            "SAMPLE_ID:v0",
+            "SAMPLE_ID_NUMBER:v0",
+            "CREEP_TEST_TEST_PIECE_ID:v0",
+        ],
     )
 
     sample_geometry = PropertyTypeAssignment(
@@ -541,6 +816,31 @@ class Sample(PhysicalObject):
         mandatory=False,
         section="Sample Details",
         prev_versions=["SAMPLE_ORIGIN:v0"],
+    )
+
+    date_of_production = PropertyTypeAssignment(
+        code="DATE_OF_PRODUCTION",
+        data_type="DATE",
+        property_label="Date of production",
+        description="Date on which the sample was produced or prepared.",
+        mandatory=False,
+        section="Sample Details",
+        prev_versions=[
+            "PRODUCTION_DATE:v0",
+            "DATE_OF_PRODUCTION:v0",
+            "GMO_PRODUCTION_DATE:v0",
+        ],
+    )
+
+    sample_status = PropertyTypeAssignment(
+        code="SAMPLE_STATUS",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="SAMPLE_STATUS",
+        property_label="Sample status",
+        description="""Status of the sample""",
+        mandatory=False,
+        section="Sample Details",
+        prev_versions=["TEST_OBJ_STATUS:v0"],
     )
 
     # Properties from v0 that need to be migrated to v1 (from SAMPLE:v0):

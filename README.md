@@ -115,31 +115,29 @@ pre-commit run --all-files
 detect-secrets scan > .secrets.baseline
 ```
 
-### Documentation on Github pages
+### Documentation on GitHub Pages
 
-To view the documentation locally, make sure to have installed the extra packages with the setup commands explained above (especifically, `uv sync --all-extras`). This command installs the `zensical` dependency.
+The documentation is built with [Zensical](https://zensical.org/) and published on [GitHub Pages](https://bamresearch.github.io/bam-masterdata/).
 
-The first time, build the server:
+From the repository root, install the dependencies using the same locked versions as the deployment workflow:
 
-```sh
-zensical build
+```bash
+uv sync --locked --all-extras --python 3.12
 ```
 
-Run the documentation server:
+Start the local documentation server:
 
-```sh
-zensical serve
+```bash
+uv run --no-sync zensical serve
 ```
 
-The output looks like:
+Open [http://localhost:8000](http://localhost:8000). Changes to the documentation are automatically reflected in the browser.
 
-```sh
-Serving .../site on http://localhost:8000
-Build started
-No issues found
+To generate a clean static build in the `site/` directory, run:
+
+```bash
+uv run --no-sync zensical build --clean
 ```
-
-Simply click on `http://localhost:8000`. The changes in the `md` files of the documentation are immediately reflected when the files are saved (the local web will automatically refresh).
 
 ## Schema Explorer
 

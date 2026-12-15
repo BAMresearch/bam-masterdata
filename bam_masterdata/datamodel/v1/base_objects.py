@@ -48,31 +48,12 @@ class Root(ObjectType):
         mandatory=False,
         section="General Information",
         multivalued=True,
-    )
-
-    global_id = PropertyTypeAssignment(
-        code="GLOBAL_ID",
-        data_type="VARCHAR",
-        property_label="Global ID",
-        description="Immutable global ID to identify the object and that can be used, for example, to generate barcodes or QR codes.",
-        mandatory=False,
-        show_in_edit_views=False,
-        section="General Information",
-    )
-
-    hash = PropertyTypeAssignment(
-        code="HASH",
-        data_type="VARCHAR",
-        property_label="Hash",
-        description="Cryptographic hash used to identify or verify the content associated with the object.",
-        mandatory=False,
-        show_in_edit_views=False,
-        section="General Information",
+        prev_versions=["BARCODE_EXTERNAL:v0"],
     )
 
     external_references = PropertyTypeAssignment(
         code="EXTERNAL_REFERENCE",
-        data_type="MULTILINE_VARCHAR",
+        data_type="VARCHAR",
         property_label="External references",
         description="References to external resources related to the object, such as publications or documentation.",
         mandatory=False,
@@ -99,6 +80,28 @@ class Root(ObjectType):
         section="General Information",
     )
 
+    global_id = PropertyTypeAssignment(
+        code="GLOBAL_ID",
+        data_type="VARCHAR",
+        property_label="Global ID",
+        description="Persistent, globally unique identifier of the object, expressed as a UUID. "
+        "Assigned once and preserved when the same object is transferred between systems.",
+        mandatory=False,
+        show_in_edit_views=False,
+        section="General Information",
+        prev_versions=["UUID:v0"],
+    )
+
+    hash = PropertyTypeAssignment(
+        code="HASH",
+        data_type="VARCHAR",
+        property_label="Hash",
+        description="Cryptographic hash used to identify or verify the content associated with the object.",
+        mandatory=False,
+        show_in_edit_views=False,
+        section="General Information",
+    )
+
 
 class Activity(Root):
     defs = ObjectTypeDef(
@@ -113,6 +116,7 @@ class Activity(Root):
         ],
     )
 
+    # ! MEASUREMENT_DATE:v0 (SAXS measurements) was a DATE; migrated values get the time 00:00.
     start_date = PropertyTypeAssignment(
         code="START_DATE",
         data_type="TIMESTAMP",
@@ -120,6 +124,7 @@ class Activity(Root):
         description="Date and time when the activity started.",
         mandatory=False,
         section="Activity Details",
+        prev_versions=["MEASUREMENT_DATE:v0"],
     )
 
     end_date = PropertyTypeAssignment(
@@ -129,6 +134,18 @@ class Activity(Root):
         description="Date and time when the activity ended.",
         mandatory=False,
         section="Activity Details",
+    )
+
+    duration_s = PropertyTypeAssignment(
+        code="DURATION_S",
+        data_type="REAL",
+        property_label="Duration",
+        units="s",
+        description="Elapsed time from the start to the end of the activity, in seconds. "
+        "May be recorded when exact start and end timestamps are unavailable.",
+        mandatory=False,
+        section="Activity Details",
+        prev_versions=["DURATION_IN_SECONDS:v0"],
     )
 
     activity_status = PropertyTypeAssignment(
@@ -207,4 +224,14 @@ class Entity(Root):
             "http://purl.obolibrary.org/obo/BFO_0000002",
             "http://www.w3.org/ns/prov#Entity",
         ],
+    )
+
+    alias = PropertyTypeAssignment(
+        code="ALIAS",
+        data_type="VARCHAR",
+        property_label="Alternative name",
+        description="Alternative name of the entity, for example an abbreviation or nickname.",
+        mandatory=False,
+        section="General Information",
+        prev_versions=["ALIAS:v0"],
     )
