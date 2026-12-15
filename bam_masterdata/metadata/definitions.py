@@ -107,6 +107,7 @@ class EntityDef(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     code: str = Field(
+        frozen=True,
         pattern=rf"^{_CODE_PATTERN}$",
         description="""
         Code identifying the definition within its scope.
