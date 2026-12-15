@@ -5,6 +5,8 @@ from structlog.testing import LogCapture
 
 from bam_masterdata.logger import _processors
 
+collect_ignore = ["OLD"]
+
 if os.getenv("_PYTEST_RAISE", "0") != "0":
 
     @pytest.hookimpl(tryfirst=True)
