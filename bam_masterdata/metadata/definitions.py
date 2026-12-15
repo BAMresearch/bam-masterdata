@@ -2,7 +2,7 @@ import datetime
 import re
 from enum import StrEnum
 from tokenize import TokenError
-from typing import Self
+from typing import Annotated, Self
 from urllib.parse import urlsplit
 
 from pint import UnitRegistry
@@ -12,6 +12,7 @@ from pydantic import (
     ConfigDict,
     Field,
     JsonValue,
+    StringConstraints,
     field_validator,
     model_validator,
 )
@@ -404,4 +405,40 @@ class PropertyTypeAssignment(PropertyTypeDef):
         value = value.strip()
         if not value:
             raise ValueError("Section names cannot be empty.")
+        return value
+
+
+class VocabularyDef(EntityDef):
+    """
+    Definition of a controlled vocabulary that specifies a set
+    of allowed terms for one or more properties.
+    """
+
+
+_TermLabel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+class VocabularyTerm(EntityDef):
+    """
+    Definition of a term belonging to a controlled vocabulary.
+
+    Each term has a code identifying it within the vocabulary
+    and a human-readable label.
+    """
+
+    label: _TermLabel = Field(
+        description="Human-readable label of the vocabulary term.",
+    )
+
+    label_de: _TermLabel | None = Field(
+        default=None,
+        description="Optional German translation of the term label.",
+    )
+
+    @field_validator("code")
+    @classmethod
+    def validate_code_length(cls, value: str) -> str:
+        """Validate the maximum length of vocabulary term codes."""
+        if len(value) > 50:
+            raise ValueError("Vocabulary term codes cannot exceed 50 characters.")
         return value

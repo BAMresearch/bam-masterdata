@@ -9,6 +9,8 @@ from bam_masterdata.metadata.definitions import (
     ObjectTypeDef,
     PropertyTypeAssignment,
     PropertyTypeDef,
+    VocabularyDef,
+    VocabularyTerm,
 )
 
 
@@ -687,4 +689,102 @@ class TestPropertyTypeAssignment:
         with pytest.raises(ValidationError) as exc:
             PropertyTypeAssignment(**fields)
 
+        assert exc.value.errors()[0]["type"] == "extra_forbidden"
+
+
+class TestVocabularyDef:
+    """Tests for controlled vocabulary definitions."""
+
+    def test_definition(self):
+        """Vocabulary definitions preserve inherited metadata."""
+        vocab = VocabularyDef(
+            code="SAMPLE_ORIGIN",
+            description="Origin of a sample.",
+            prev_versions=["SAMPLE_ORIGIN:v0"],
+        )
+
+        assert VocabularyDef.model_validate_json(vocab.model_dump_json()) == vocab
+
+    def test_removed_url_template(self):
+        """The legacy URL template field is rejected."""
+        with pytest.raises(ValidationError) as exc:
+            VocabularyDef(
+                code="SAMPLE_ORIGIN",
+                description="Origin of a sample.",
+                url_template="https://example.org/{code}",
+            )
+
+        assert exc.value.errors()[0]["loc"] == ("url_template",)
+        assert exc.value.errors()[0]["type"] == "extra_forbidden"
+
+
+class TestVocabularyTerm:
+    """Tests for controlled vocabulary terms."""
+
+    @pytest.fixture
+    def fields(self):
+        """Provide the minimum fields for a valid vocabulary term."""
+        return {
+            "code": "BAM_LAB",
+            "label": "BAM Laboratory",
+            "description": "A laboratory operated by BAM.",
+        }
+
+    def test_labels(self, fields):
+        """Labels are normalized and translations are optional."""
+        assert VocabularyTerm(**fields).label_de is None
+
+        fields["label"] = "  BAM Laboratory  "
+        term = VocabularyTerm(**fields, label_de="  BAM-Labor  ")
+
+        assert term.label == "BAM Laboratory"
+        assert term.label_de == "BAM-Labor"
+        assert VocabularyTerm.model_validate_json(term.model_dump_json()) == term
+
+    def test_label_required(self, fields):
+        """A vocabulary term requires an explicit label."""
+        del fields["label"]
+
+        with pytest.raises(ValidationError) as exc:
+            VocabularyTerm(**fields)
+
+        assert exc.value.errors()[0]["loc"] == ("label",)
+
+    @pytest.mark.parametrize(
+        "field, value",
+        [
+            ("label", None),
+            ("label", ""),
+            ("label", " \t"),
+            ("label", 42),
+            ("label_de", ""),
+            ("label_de", " \t"),
+            ("label_de", 42),
+        ],
+    )
+    def test_invalid_labels(self, fields, field, value):
+        """Labels must be nonempty strings when provided."""
+        fields[field] = value
+
+        with pytest.raises(ValidationError) as exc:
+            VocabularyTerm(**fields)
+
+        assert exc.value.errors()[0]["loc"] == (field,)
+
+    def test_code_length(self, fields):
+        """Vocabulary term codes must not exceed 50 characters."""
+        fields["code"] = "A" * 50
+        assert VocabularyTerm(**fields).code == fields["code"]
+
+        fields["code"] += "A"
+
+        with pytest.raises(ValidationError, match="50 characters"):
+            VocabularyTerm(**fields)
+
+    def test_removed_official(self, fields):
+        """The legacy official field is rejected."""
+        with pytest.raises(ValidationError) as exc:
+            VocabularyTerm(**fields, official=True)
+
+        assert exc.value.errors()[0]["loc"] == ("official",)
         assert exc.value.errors()[0]["type"] == "extra_forbidden"
