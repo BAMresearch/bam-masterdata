@@ -4,8 +4,9 @@ from unittest.mock import MagicMock
 import pandas as pd
 import pytest
 from pydantic import ConfigDict
+from structlog.testing import LogCapture
 
-from bam_masterdata.logger import log_storage
+from bam_masterdata.logger import _processors
 from bam_masterdata.metadata.definitions import (
     ObjectTypeDef,
     PropertyTypeAssignment,
@@ -26,11 +27,16 @@ if os.getenv("_PYTEST_RAISE", "0") != "0":
         raise excinfo.value
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def cleared_log_storage():
-    """Fixture to clear the log storage before each test."""
-    log_storage.clear()
-    yield log_storage
+    """Capture BAM log events for testing only."""
+    capture = LogCapture()
+    _processors.insert(-1, capture)
+
+    try:
+        yield capture.entries
+    finally:
+        _processors.remove(capture)
 
 
 class MockedEntity(BaseEntity):
