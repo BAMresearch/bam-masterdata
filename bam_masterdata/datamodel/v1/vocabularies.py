@@ -1603,3 +1603,155 @@ class OpticalSpectrometerType(VocabularyType):
         label="Other Spectrometer Types",
         description="Uncommon spectrometer types (please specify in comments)",
     )
+
+
+class SampleHolderMaterial(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="SAMPLE_HOLDER_MATERIAL",
+        description="Material of the sample holder",
+        prev_versions=["SAMPLE_HOLDER_MATERIAL:v0"],
+    )
+
+    sam_hol_mat_glass = VocabularyTerm(
+        code="SAM_HOL_MAT_GLASS",
+        label="Glass (Borosilicate)",
+        description="Borosilicate glass",
+    )
+
+    sam_hol_mat_kapton = VocabularyTerm(
+        code="SAM_HOL_MAT_KAPTON",
+        label="Kapton",
+        description="Kapton",
+    )
+
+    sam_hol_mat_pc = VocabularyTerm(
+        code="SAM_HOL_MAT_PC",
+        label="Polycarbonate",
+        description="Polycarbonate",
+    )
+
+    sam_hol_mat_ptfe = VocabularyTerm(
+        code="SAM_HOL_MAT_PTFE",
+        label="PTFE",
+        description="Polytetrafluoroethylene",
+    )
+
+    sam_hol_mat_quartz = VocabularyTerm(
+        code="SAM_HOL_MAT_QUARTZ",
+        label="Glass (Quartz)",
+        description="Quartz glass",
+    )
+
+    sam_hol_mat_smt = VocabularyTerm(
+        code="SAM_HOL_MAT_SMT",
+        label="Scotch Magic Tape",
+        description="Scotch Magic Tape",
+    )
+
+    sam_hol_mat_none = VocabularyTerm(
+        code="SAM_HOL_MAT_NONE",
+        label="None",
+        description="None",
+    )
+
+
+class FixingTechnique(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="FIXING_TECHNIQUE",
+        description="Technique used to fix a test piece in its holder",
+        prev_versions=["CREEP_TEST_FIXING_TECHNIQUE:v0"],
+    )
+
+    threaded = VocabularyTerm(
+        code="THREADED",
+        label="Threaded",
+        description="threaded",
+    )
+
+    button_head = VocabularyTerm(
+        code="BUTTON_HEAD",
+        label="Button-head",
+        description="Button-head",
+    )
+
+    other_specify = VocabularyTerm(
+        code="OTHER_SPECIFY",
+        label="Other (specify)",
+        description="Other (specify)",
+    )
+
+
+class FlashLampShape(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="FLASH_LAMP_SHAPE",
+        description="Shape of a flash lamp",
+        prev_versions=["FLASH_LAMP_SHAPE:v0"],
+    )
+
+    elongated = VocabularyTerm(
+        code="ELONGATED",
+        label="Elongated",
+        description="Elongated",
+    )
+
+    ring = VocabularyTerm(
+        code="RING",
+        label="Ring",
+        description="Ring",
+    )
+
+    round = VocabularyTerm(
+        code="ROUND",
+        label="Round",
+        description="Round",
+    )
+
+
+class AccuracyClassVde0410(VocabularyType):
+    defs = VocabularyTypeDef(
+        code="ACCURACY_CLASS_VDE0410",
+        description="Accuracy classes according to VDE 0410",
+        prev_versions=["ACCURACY_CLASS_VDE0410:v0"],
+    )
+
+    accuracy_0_1 = VocabularyTerm(
+        code="ACCURACY_0.1",
+        label="Accuracy Class 0,1 (0,1 % Fullscale)",
+        description="Accuracy Class 0,1 (0,1 % Fullscale)",
+    )
+
+    accuracy_0_2 = VocabularyTerm(
+        code="ACCURACY_0.2",
+        label="Accuracy Class 0,2 (0,2 % Fullscale)",
+        description="Accuracy Class 0,2 (0,2 % Fullscale)",
+    )
+
+    accuracy_0_5 = VocabularyTerm(
+        code="ACCURACY_0.5",
+        label="Accuracy Class 0,5 (0,5 % Fullscale)",
+        description="Accuracy Class 0,5 (0,5 % Fullscale)",
+    )
+
+    accuracy_1 = VocabularyTerm(
+        code="ACCURACY_1",
+        label="Accuracy Class 1 (1 % Fullscale)",
+        description="Accuracy Class 1 (1 % Fullscale)",
+    )
+
+    accuracy_1_5 = VocabularyTerm(
+        code="ACCURACY_1.5",
+        label="Accuracy Class 1,5 (1,5 % Fullscale)",
+        description="Accuracy Class 1,5 (1,5 % Fullscale)",
+    )
+
+    accuracy_2_5 = VocabularyTerm(
+        code="ACCURACY_2.5",
+        label="Accuracy Class 2,5 (2,5 % Fullscale)",
+        description="Accuracy Class 2,5 (2,5 % Fullscale)",
+    )
+
+    accuracy_5 = VocabularyTerm(
+        code="ACCURACY_5",
+        label="Accuracy Class 5 (5 % Fullscale)",
+        description="Accuracy Class 5 (5 % Fullscale)",
+    )
