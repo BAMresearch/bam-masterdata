@@ -82,6 +82,8 @@ def test_physical_object_properties_are_inherited(cls):
     assert cls.manufacturer is PhysicalObject.manufacturer
     assert cls.supplier is PhysicalObject.supplier
     assert cls.location is PhysicalObject.location
+    assert cls.location.code == "LOCATION"
+    assert not cls.location.mandatory
     assert cls.responsible_persons is PhysicalObject.responsible_persons
     assert not cls.responsible_persons.mandatory
     assert cls.responsible_persons.multivalued
@@ -97,13 +99,12 @@ def test_physical_object_properties_are_inherited(cls):
                 "PREMOUNTED_TYPE",
                 "BASE_SHAPE",
                 "TIP_SHAPE",
-                "CANTILEVER_THICKNESS",
-                "CANTILEVER_LENGTH",
-                "SPRING_CONSTANT_LOW",
-                "SPRING_CONSTANT_HIGH",
-                "RESONANCE_FREQUENCY_LOW",
-                "RESONANCE_FREQUENCY_HIGH",
-                "LAB",
+                "CANTILEVER_THICKNESS_UM",
+                "CANTILEVER_LENGTH_UM",
+                "SPRING_CONSTANT_LOW_NM",
+                "SPRING_CONSTANT_HIGH_NM",
+                "RESONANCE_FREQUENCY_LOW_KHZ",
+                "RESONANCE_FREQUENCY_HIGH_KHZ",
                 "STORAGE_COMPARTMENT",
                 "N_TIPS",
             },
@@ -116,6 +117,40 @@ def test_mandatory_properties(cls, expected):
     # $NAME is mandatory on every v1 type and inherited from Root.
     mandatory = {prop.code for prop in cls().properties if prop.mandatory}
     assert mandatory - {"$NAME"} == expected
+
+
+def test_afm_storage_properties():
+    assert "LAB" not in {prop.code for prop in AFMTipBox().properties}
+    assert AFMTipBox.storage_compartment.code == "STORAGE_COMPARTMENT"
+    assert AFMTip.archive_location.code == "ARCHIVE_LOCATION"
+    assert not AFMTip.archive_location.mandatory
+
+
+@pytest.mark.parametrize(
+    "code, units, label",
+    [
+        ("CANTILEVER_THICKNESS_UM", "um", "Cantilever thickness"),
+        ("CANTILEVER_THICKNESS_TOLERANCE_UM", "um", "Cantilever thickness tolerance"),
+        ("CANTILEVER_LENGTH_UM", "um", "Cantilever length"),
+        ("CANTILEVER_LENGTH_TOLERANCE_UM", "um", "Cantilever length tolerance"),
+        ("CANTILEVER_WIDTH_UM", "um", "Cantilever width"),
+        ("CANTILEVER_WIDTH_TOLERANCE_UM", "um", "Cantilever width tolerance"),
+        ("SPRING_CONSTANT_LOW_NM", "N/m", "Spring constant low"),
+        ("SPRING_CONSTANT_HIGH_NM", "N/m", "Spring constant high"),
+        ("RESONANCE_FREQUENCY_LOW_KHZ", "kHz", "Resonance frequency low"),
+        ("RESONANCE_FREQUENCY_HIGH_KHZ", "kHz", "Resonance frequency high"),
+        ("TIP_HEIGHT_LOW_UM", "um", "Tip height low"),
+        ("TIP_HEIGHT_HIGH_UM", "um", "Tip height high"),
+        ("TIP_RADIUS_LOW_NM", "nm", "Tip radius low"),
+        ("TIP_RADIUS_HIGH_NM", "nm", "Tip radius high"),
+        ("PARTICLE_DIAMETER_UM", "um", "Particle diameter"),
+        ("PARTICLE_DIAMETER_TOLERANCE_UM", "um", "Particle diameter tolerance"),
+    ],
+)
+def test_tip_box_measurement_properties(code, units, label):
+    properties = {prop.code: prop for prop in AFMTipBox().properties}
+    assert properties[code].units == units
+    assert properties[code].property_label == f"{label} in [{units}]"
 
 
 def test_afm_object_references_resolve():

@@ -100,7 +100,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     cantilever_thickness = PropertyTypeAssignment(
-        code="CANTILEVER_THICKNESS",
+        code="CANTILEVER_THICKNESS_UM",
         data_type="REAL",
         property_label="Cantilever thickness",
         description="Thickness of the cantilever.",
@@ -110,7 +110,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     cantilever_thickness_tolerance = PropertyTypeAssignment(
-        code="CANTILEVER_THICKNESS_TOLERANCE",
+        code="CANTILEVER_THICKNESS_TOLERANCE_UM",
         data_type="REAL",
         property_label="Cantilever thickness tolerance",
         description="Manufacturer-specified tolerance of the cantilever thickness.",
@@ -120,7 +120,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     cantilever_length = PropertyTypeAssignment(
-        code="CANTILEVER_LENGTH",
+        code="CANTILEVER_LENGTH_UM",
         data_type="REAL",
         property_label="Cantilever length",
         description="Length of the cantilever.",
@@ -130,7 +130,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     cantilever_length_tolerance = PropertyTypeAssignment(
-        code="CANTILEVER_LENGTH_TOLERANCE",
+        code="CANTILEVER_LENGTH_TOLERANCE_UM",
         data_type="REAL",
         property_label="Cantilever length tolerance",
         description="Manufacturer-specified tolerance of the cantilever length.",
@@ -140,7 +140,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     cantilever_width = PropertyTypeAssignment(
-        code="CANTILEVER_WIDTH",
+        code="CANTILEVER_WIDTH_UM",
         data_type="REAL",
         property_label="Cantilever width",
         description="Width of the cantilever.",
@@ -150,7 +150,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     cantilever_width_tolerance = PropertyTypeAssignment(
-        code="CANTILEVER_WIDTH_TOLERANCE",
+        code="CANTILEVER_WIDTH_TOLERANCE_UM",
         data_type="REAL",
         property_label="Cantilever width tolerance",
         description="Manufacturer-specified tolerance of the cantilever width.",
@@ -160,7 +160,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     spring_constant_low = PropertyTypeAssignment(
-        code="SPRING_CONSTANT_LOW",
+        code="SPRING_CONSTANT_LOW_NM",
         data_type="REAL",
         property_label="Spring constant low",
         description="Lower value of the spring constant.",
@@ -170,7 +170,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     spring_constant_high = PropertyTypeAssignment(
-        code="SPRING_CONSTANT_HIGH",
+        code="SPRING_CONSTANT_HIGH_NM",
         data_type="REAL",
         property_label="Spring constant high",
         description="Upper value of the spring constant.",
@@ -180,7 +180,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     resonance_frequency_low = PropertyTypeAssignment(
-        code="RESONANCE_FREQUENCY_LOW",
+        code="RESONANCE_FREQUENCY_LOW_KHZ",
         data_type="REAL",
         property_label="Resonance frequency low",
         description="Lower value of the resonance frequency.",
@@ -190,7 +190,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     resonance_frequency_high = PropertyTypeAssignment(
-        code="RESONANCE_FREQUENCY_HIGH",
+        code="RESONANCE_FREQUENCY_HIGH_KHZ",
         data_type="REAL",
         property_label="Resonance frequency high",
         description="Upper value of the resonance frequency.",
@@ -200,7 +200,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     tip_height_low = PropertyTypeAssignment(
-        code="TIP_HEIGHT_LOW",
+        code="TIP_HEIGHT_LOW_UM",
         data_type="REAL",
         property_label="Tip height low",
         description="Lower value of the tip height of sharp probes.",
@@ -210,7 +210,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     tip_height_high = PropertyTypeAssignment(
-        code="TIP_HEIGHT_HIGH",
+        code="TIP_HEIGHT_HIGH_UM",
         data_type="REAL",
         property_label="Tip height high",
         description="Upper value of the tip height of sharp probes.",
@@ -220,7 +220,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     tip_radius_low = PropertyTypeAssignment(
-        code="TIP_RADIUS_LOW",
+        code="TIP_RADIUS_LOW_NM",
         data_type="REAL",
         property_label="Tip radius low",
         description="Lower value of the tip radius of sharp probes.",
@@ -230,7 +230,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     tip_radius_high = PropertyTypeAssignment(
-        code="TIP_RADIUS_HIGH",
+        code="TIP_RADIUS_HIGH_NM",
         data_type="REAL",
         property_label="Tip radius high",
         description="Upper value of the tip radius of sharp probes.",
@@ -240,7 +240,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     particle_diameter = PropertyTypeAssignment(
-        code="PARTICLE_DIAMETER",
+        code="PARTICLE_DIAMETER_UM",
         data_type="REAL",
         property_label="Particle diameter",
         description="Particle diameter of colloidal probes.",
@@ -250,7 +250,7 @@ class AFMTipBox(PhysicalObject):
     )
 
     particle_diameter_tolerance = PropertyTypeAssignment(
-        code="PARTICLE_DIAMETER_TOLERANCE",
+        code="PARTICLE_DIAMETER_TOLERANCE_UM",
         data_type="REAL",
         property_label="Particle diameter tolerance",
         description="Absolute tolerance of the particle diameter of colloidal probes.",
@@ -266,15 +266,6 @@ class AFMTipBox(PhysicalObject):
         description="Particle material of colloidal probes.",
         mandatory=False,
         section="Colloidal Probes",
-    )
-
-    lab = PropertyTypeAssignment(
-        code="LAB",
-        data_type="VARCHAR",
-        property_label="Lab",
-        description="Laboratory room where the item is stored.",
-        mandatory=True,
-        section="Inventory Details",
     )
 
     storage_compartment = PropertyTypeAssignment(
