@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from pint import UnitRegistry
 from pint.errors import PintError
 from pydantic import (
+    AnyHttpUrl,
     BaseModel,
     ConfigDict,
     Field,
@@ -74,7 +75,7 @@ class DataType(StrEnum):
 _PYTHON_TYPES: dict[DataType, type] = {
     DataType.VARCHAR: str,
     DataType.MULTILINE_VARCHAR: str,
-    DataType.HYPERLINK: str,
+    DataType.HYPERLINK: AnyHttpUrl,
     DataType.INTEGER: int,
     DataType.REAL: float,
     DataType.BOOLEAN: bool,
