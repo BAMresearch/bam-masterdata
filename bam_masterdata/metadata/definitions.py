@@ -1,6 +1,7 @@
 import datetime
 import re
 from enum import StrEnum
+from functools import cache
 from tokenize import TokenError
 from typing import TYPE_CHECKING, Annotated, Self, overload
 from urllib.parse import urlsplit
@@ -14,6 +15,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    InstanceOf,
     JsonValue,
     StringConstraints,
     TypeAdapter,
@@ -140,6 +142,23 @@ _ONTOLOGY_ID_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9]*_[0-9]+")  # ex: "BFO_00
 
 
 _NonBlankStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
+@cache
+def _object_adapter(multivalued: bool) -> TypeAdapter:
+    """
+    Build one reusable adapter for each object reference cardinality.
+
+    A reference is an ObjectType instance or a nonblank identifier string.
+    A multivalued property accepts a list containing either kind of reference.
+
+    Import ObjectType on first use because entities imports these definitions
+    during module initialization.
+    """
+    from bam_masterdata.metadata.entities import ObjectType  # noqa: PLC0415
+
+    Reference = InstanceOf[ObjectType] | _NonBlankStr
+    return TypeAdapter(list[Reference] if multivalued else Reference)
 
 
 class EntityDef(BaseModel):
@@ -416,31 +435,32 @@ class PropertyTypeDef(EntityDef):
 
     def validate_value(self, value: object) -> object:
         """
-        Validate a property value against its declared data type.
+        Validate a property value before storing it on an object.
 
-        None is accepted to support incomplete objects and explicit
-        clearing of previously assigned values.
+        Vocabulary values must be term codes. Object references may be
+        Python objects or identifier strings. Checking term membership
+        and target types requires the selected schema.
 
         Args:
-            value: Value to validate.
+            value: A scalar or a list as required by the property.
+                None clears the value or leaves the object incomplete.
 
         Returns:
-            The validated Python value.
+            The validated value, preserving referenced object identities.
 
         Raises:
-            ValidationError: If the value is incompatible with the
-                declared data type.
+            ValidationError: If the value has the wrong type or cardinality,
+                or an element fails validation.
         """
         if value is None:
             return None
 
-        if self.data_type is DataType.CONTROLLEDVOCABULARY and self.multivalued:
+        if self.data_type is DataType.OBJECT:
+            adapter = _object_adapter(self.multivalued)
+        elif self.data_type is DataType.CONTROLLEDVOCABULARY and self.multivalued:
             adapter = _TERM_LIST_ADAPTER
         else:
-            adapter = _VALUE_ADAPTERS.get(self.data_type)
-
-        if adapter is None:
-            return value
+            adapter = _VALUE_ADAPTERS[self.data_type]
 
         return adapter.validate_python(value, strict=True)
 

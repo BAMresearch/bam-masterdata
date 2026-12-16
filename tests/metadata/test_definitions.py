@@ -12,6 +12,7 @@ from bam_masterdata.metadata.definitions import (
     VocabularyDef,
     VocabularyTerm,
 )
+from tests.schemas import ActivityStatus, Sample
 
 
 class TestDataType:
@@ -719,6 +720,7 @@ class TestPropertyTypeDef:
         "multivalued, valid, invalid",
         [
             (False, "PLANNED", ["PLANNED"]),
+            (False, "PLANNED", ActivityStatus.planned),
             (False, "Fe2+", " PLANNED"),
             (False, "A" * 50, "A" * 51),
             (False, "BAM_LAB", ""),
@@ -741,6 +743,52 @@ class TestPropertyTypeDef:
         assert prop.validate_value(valid) == valid
         with pytest.raises(ValidationError):
             prop.validate_value(invalid)
+
+    def test_object_reference(self, fields):
+        """Keep Python objects intact and strip surrounding identifier whitespace."""
+        fields["data_type"] = "OBJECT"
+        prop = PropertyTypeDef(**fields, object_code="ROOT")
+        sample = Sample(name="Steel")
+
+        assert prop.validate_value(sample) is sample
+        assert prop.validate_value(" /LAB/PROJECT/S1 ") == "/LAB/PROJECT/S1"
+        assert prop.validate_value(None) is None
+
+    def test_multiple_object_references(self, fields):
+        """Copy the input list while preserving object identity and reference order."""
+        fields["data_type"] = "OBJECT"
+        prop = PropertyTypeDef(**fields, object_code="(ALL)", multivalued=True)
+        sample = Sample()
+        values = [sample, "/LAB/PROJECT/S1"]
+
+        result = prop.validate_value(values)
+
+        assert result is not values
+        assert result[0] is sample
+        assert result[1] == "/LAB/PROJECT/S1"
+        assert prop.validate_value([]) == []
+
+    @pytest.mark.parametrize(
+        "multivalued, value",
+        [
+            (False, ""),
+            (False, "   "),
+            (False, 42),
+            (False, Sample),
+            (False, [Sample()]),
+            (True, Sample()),
+            (True, (Sample(),)),
+            (True, [Sample(), None]),
+            (True, [Sample(), " "]),
+        ],
+    )
+    def test_invalid_object_references(self, fields, multivalued, value):
+        """Reject invalid references, including invalid elements of a mixed list."""
+        fields["data_type"] = "OBJECT"
+        prop = PropertyTypeDef(**fields, object_code="SAMPLE", multivalued=multivalued)
+
+        with pytest.raises(ValidationError):
+            prop.validate_value(value)
 
 
 class TestPropertyTypeAssignment:
@@ -776,6 +824,31 @@ class TestPropertyTypeAssignment:
         assert (
             PropertyTypeAssignment.model_validate_json(prop.model_dump_json()) == prop
         )
+
+    def test_object_assignment(self):
+        """A failed reassignment must leave the previous object reference intact."""
+
+        class LinkedSample(Sample):
+            parent = PropertyTypeAssignment(
+                code="PARENT",
+                description="Sample from which this sample was prepared.",
+                property_label="Parent sample",
+                data_type="OBJECT",
+                object_code="SAMPLE",
+                mandatory=False,
+                section="Sample Details",
+            )
+
+        parent = Sample()
+        child = LinkedSample(parent=parent)
+
+        with pytest.raises(ValidationError):
+            child.parent = 42
+
+        assert child.parent is parent
+
+        child.parent = None
+        assert child.parent is None
 
     def test_reuse_definition(self, definition, fields):
         """A property definition can be assigned with different settings."""
