@@ -2199,3 +2199,137 @@ class MechanicalTest(ExperimentalStep):
         description="""Mechanical test (experimental step) // Mechanischer Test (Versuchsschritt)""",
         generated_code_prefix="EXP.MECH_TEST",
     )
+
+
+class WLIM(ExperimentalStep):
+    defs = ObjectTypeDef(
+        code="EXPERIMENTAL_STEP.WLIM",
+        description="Experimental Step white-light interferometry (WLIM)",
+        description_de="Experimenteller Schritt (WLIM)",
+        generated_code_prefix="EXP.WLIM",
+    )
+
+    customer = PropertyTypeAssignment(
+        code="CUSTOMER",
+        data_type="VARCHAR",
+        property_label="Customer",
+        description="Name of the person for whom the measurement is performed",
+        description_de="Name der Person, für die die Messung durchgeführt wird",
+        mandatory=False,
+        section="General Information",
+    )
+
+    objective_lens = PropertyTypeAssignment(
+        code="OBJECTIVE_LENS",
+        data_type="VARCHAR",
+        property_label="Objective lens",
+        description="Objective lens used, e.g. 50x Mireau",
+        description_de="Verwendetes Objektiv, z.B. 50x Mireau",
+        mandatory=False,
+        section="System Settings",
+    )
+
+    magnification_lens = PropertyTypeAssignment(
+        code="MAGNIFICATION_LENS",
+        data_type="VARCHAR",
+        property_label="Magnification lens",
+        description="Magnification lens used, e.g. 1x",
+        description_de="Verwendete Vergößerungslinse, z.B. 1x",
+        mandatory=False,
+        section="System Settings",
+    )
+
+    field_of_view = PropertyTypeAssignment(
+        code="FIELD_OF_VIEW",
+        data_type="REAL",
+        property_label="Field of view [mm2]",
+        # units="???",
+        description="Field of view",
+        description_de="Sichtfeld",
+        mandatory=False,
+        section="System Settings",
+    )
+
+    spatial_sampling = PropertyTypeAssignment(
+        code="SPATIAL_SAMPLING",
+        data_type="REAL",
+        property_label="Spatial sampling",
+        units="µm",
+        description="Pixel size on the sample surface, derived from camera pixel size divided by system zoom",
+        description_de="Pixelgröße auf der Probenoberfläche, berechnet aus der Kamerapixelgröße geteilt durch den Systemzoom",
+        mandatory=False,
+        section="System Settings",
+    )
+
+    optical_resolution = PropertyTypeAssignment(
+        code="OPTICAL_RESOLUTION",
+        data_type="REAL",
+        property_label="Optical resolution",
+        units="µm",
+        description="0,5*Lambda/numerical aperture, @Lambda=570nm",
+        description_de="0,5*Lambda/numerische Apertur",
+        mandatory=False,
+        section="System Settings",
+    )
+
+    reference_measurement = PropertyTypeAssignment(
+        code="REFERENCE_MEASUREMENT",
+        data_type="VARCHAR",
+        property_label="Reference measurement",
+        description="Reference measured, e.g. Step height 1798nm",
+        description_de="Gemessene Referenz, z.B. Stufenhöhe 1798nm",
+        mandatory=False,
+        section="System Settings",
+    )
+
+    vertical_scan_range = PropertyTypeAssignment(
+        code="VERTICAL_SCAN_RANGE",
+        data_type="REAL",
+        property_label="Vertical scan range",
+        units="µm",
+        description="Vertical scan range",
+        description_de="Vertikaler Scanbereich",
+        mandatory=False,
+        section="System Settings",
+    )
+
+    stitching_mode_enabled = PropertyTypeAssignment(
+        code="STITCHING_MODE_ENABLED",
+        data_type="BOOLEAN",
+        property_label="Is stitching mode enabled?",
+        description="Is stitching mode enabled?",
+        mandatory=False,
+        section="Stitching",
+    )
+
+    n_stitching_fields = PropertyTypeAssignment(
+        code="N_STITCHING_FIELDS",
+        data_type="INTEGER",
+        property_label="Number of stitching fields",
+        description="Number of stitching fields as given by software",
+        description_de="Anzahl der Stitching Felder wie von der Software vorgegeben",
+        mandatory=False,
+        section="Stitching",
+    )
+
+    stitching_overlap = PropertyTypeAssignment(
+        code="STITCHING_OVERLAP",
+        data_type="REAL",
+        property_label="Stitching overlap",
+        units="%",
+        description="Overlap of the individual images for stitching",
+        description_de="Überlappung der individuellen Bilder für das Stitching",
+        mandatory=False,
+        section="Stitching",
+    )
+
+    total_stitching_area = PropertyTypeAssignment(
+        code="TOTAL_STITCHING_AREA",
+        data_type="REAL",
+        property_label="Total stitching area",
+        units="mm^2",
+        description="Total area mapped for stitching",
+        description_de="Gesamtfläche welche während des Stitchings kartografiert wrude",
+        mandatory=False,
+        section="Stitching",
+    )
