@@ -622,7 +622,6 @@ class TestPropertyTypeDef:
         [
             ("VARCHAR", "Steel", 42),
             ("MULTILINE_VARCHAR", "Line 1\nLine 2", True),
-            ("HYPERLINK", "https://example.org", 42),
             ("INTEGER", 5, True),
             ("INTEGER", 0, 1.5),
             ("REAL", 2.5, "2.5"),
@@ -647,6 +646,34 @@ class TestPropertyTypeDef:
 
         with pytest.raises(ValidationError):
             prop.validate_value(invalid)
+
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            ("https://example.org", "https://example.org/"),
+            ("http://example.org/a?x=1#ref", "http://example.org/a?x=1#ref"),
+        ],
+    )
+    def test_hyperlink(self, fields, value, expected):
+        """Web addresses are validated and normalized as HTTP URLs."""
+        fields["data_type"] = "HYPERLINK"
+        prop = PropertyTypeDef(**fields)
+
+        url = prop.validate_value(value)
+
+        assert isinstance(url, AnyHttpUrl)
+        assert str(url) == expected
+
+    @pytest.mark.parametrize(
+        "value", [42, "not a URL", "https://", "ftp://example.org"]
+    )
+    def test_invalid_hyperlink(self, fields, value):
+        """Reject invalid addresses and unsupported schemes."""
+        fields["data_type"] = "HYPERLINK"
+        prop = PropertyTypeDef(**fields)
+
+        with pytest.raises(ValidationError):
+            prop.validate_value(value)
 
     def test_real_normalization(self, fields):
         """Integer values assigned to REAL properties become floats."""
