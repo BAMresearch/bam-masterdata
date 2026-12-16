@@ -2,7 +2,12 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import ClassVar
 
-from bam_masterdata.metadata.definitions import VocabularyDef, VocabularyTerm
+from bam_masterdata.metadata.definitions import (
+    ObjectTypeDef,
+    PropertyTypeAssignment,
+    VocabularyDef,
+    VocabularyTerm,
+)
 
 
 class Vocabulary:
@@ -58,3 +63,54 @@ class Vocabulary:
     def has_term(cls, code: str) -> bool:
         """Check whether the vocabulary contains the given term code."""
         return code in cls._terms_by_code
+
+
+class ObjectType:
+    """
+    An object schema defined by its metadata and property assignments.
+
+    Properties are collected in declaration order, including inherited
+    assignments. Subclasses can extend or override inherited properties
+    while preserving their original positions.
+    """
+
+    defs: ClassVar[ObjectTypeDef]
+    properties: ClassVar[tuple[PropertyTypeAssignment, ...]]
+    _properties_by_code: ClassVar[Mapping[str, PropertyTypeAssignment]]
+
+    def __init_subclass__(cls) -> None:
+        """Resolve property overrides and index the effective assignments."""
+        super().__init_subclass__()
+
+        # getattr() allows someone to extend an existing schema locally without necessarily defining a new object type in the masterdata
+        if not isinstance(getattr(cls, "defs", None), ObjectTypeDef):
+            raise TypeError(f"{cls.__name__}.defs must be an ObjectTypeDef.")
+
+        for name in ("properties", "_properties_by_code", "code"):
+            if name in vars(cls):
+                raise TypeError(f"{cls.__name__}.{name} is reserved.")
+
+        # Resolve overrides by attribute name, preserving inherited positions.
+        by_name: dict[str, PropertyTypeAssignment] = {}
+        for base in reversed(cls.__mro__):
+            for name, value in vars(base).items():
+                if isinstance(value, PropertyTypeAssignment):
+                    by_name[name] = value
+                elif name in by_name:
+                    raise TypeError(
+                        f"{base.__name__}.{name} must be a PropertyTypeAssignment."
+                    )
+
+        # Ensure that each property code occurs only once.
+        by_code: dict[str, PropertyTypeAssignment] = {}
+        for prop in by_name.values():
+            if prop.code in by_code:
+                raise ValueError(
+                    f"Duplicate property code {prop.code!r} in object type "
+                    f"{cls.defs.code!r}."
+                )
+
+            by_code[prop.code] = prop
+
+        cls._properties_by_code = MappingProxyType(by_code)
+        cls.properties = tuple(by_code.values())

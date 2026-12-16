@@ -1,8 +1,13 @@
 import pytest
 from pydantic import ValidationError
 
-from bam_masterdata.metadata.definitions import VocabularyDef, VocabularyTerm
-from bam_masterdata.metadata.entities import Vocabulary
+from bam_masterdata.metadata.definitions import (
+    ObjectTypeDef,
+    PropertyTypeAssignment,
+    VocabularyDef,
+    VocabularyTerm,
+)
+from bam_masterdata.metadata.entities import ObjectType, Vocabulary
 
 
 class ActivityStatus(Vocabulary):
@@ -131,3 +136,123 @@ class TestVocabulary:
         """The lookup index cannot be modified in place."""
         with pytest.raises(TypeError):
             ActivityStatus._terms_by_code["PLANNED"] = ActivityStatus.completed
+
+
+class Root(ObjectType):
+    defs = ObjectTypeDef(
+        code="ROOT",
+        description="Root object",
+        code_prefix="ROOT",
+    )
+
+    name = PropertyTypeAssignment(
+        code="$NAME",
+        data_type="VARCHAR",
+        property_label="Name",
+        description="Name of the object.",
+        mandatory=True,
+        section="General",
+    )
+
+
+class Sample(Root):
+    defs = ObjectTypeDef(
+        code="SAMPLE",
+        description="Sample",
+        code_prefix="SAMP",
+    )
+
+    sample_id = PropertyTypeAssignment(
+        code="SAMPLE_ID",
+        data_type="VARCHAR",
+        property_label="Sample ID",
+        description="Identifier of the sample.",
+        mandatory=True,
+        section="Sample Details",
+    )
+
+
+class TestObjectType:
+    """Tests for object type declarations and property inheritance."""
+
+    def test_inheritance(self):
+        """Inherited properties precede newly declared properties."""
+        assert Root.properties == (Root.name,)
+        assert Sample.properties == (Root.name, Sample.sample_id)
+
+    def test_empty_object_type(self):
+        """Object types can be declared without properties."""
+
+        class Empty(ObjectType):
+            defs = ObjectTypeDef(
+                code="EMPTY",
+                description="Empty",
+                code_prefix="EMP",
+            )
+
+        assert Empty.properties == ()
+
+    def test_override(self):
+        """Overrides preserve property positions and leave parents unchanged."""
+
+        class OptionalName(Sample):
+            name = Root.name.model_copy(update={"mandatory": False})
+
+        assert OptionalName.defs is Sample.defs
+        assert OptionalName.properties == (
+            OptionalName.name,
+            Sample.sample_id,
+        )
+        assert not OptionalName.name.mandatory
+        assert Root.name.mandatory
+
+    def test_multiple_inheritance(self):
+        """Property overrides follow Python's method resolution order."""
+
+        class Left(Root):
+            name = Root.name.model_copy(update={"mandatory": False})
+
+        class Right(Root):
+            name = Root.name.model_copy(update={"section": "Details"})
+
+        class Combined(Left, Right):
+            pass
+
+        assert Combined.properties == (Left.name,)
+
+    def test_missing_definition(self):
+        """Object types require a definition."""
+        with pytest.raises(TypeError, match=r"Missing\.defs"):
+
+            class Missing(ObjectType):
+                pass
+
+    def test_invalid_definition(self):
+        """An object type requires an ObjectTypeDef."""
+        with pytest.raises(TypeError, match=r"Invalid\.defs"):
+
+            class Invalid(Sample):
+                defs = ActivityStatus.defs
+
+    @pytest.mark.parametrize(
+        "name",
+        ["properties", "_properties_by_code", "code"],
+    )
+    def test_reserved_names(self, name):
+        """Reserved object type attributes cannot be overwritten."""
+        with pytest.raises(TypeError, match="is reserved"):
+            type("Invalid", (Root,), {name: Root.name})
+
+    def test_duplicate_code(self):
+        """Different attributes cannot declare the same property code."""
+        with pytest.raises(ValueError, match=r"Duplicate property code '\$NAME'"):
+
+            class Invalid(Sample):
+                alias = Root.name
+
+    def test_shadowed_property(self):
+        """Inherited properties cannot be replaced with arbitrary values."""
+        with pytest.raises(TypeError, match=r"Invalid\.name"):
+
+            class Invalid(Sample):
+                name = None
