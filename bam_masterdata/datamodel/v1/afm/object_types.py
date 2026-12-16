@@ -9,13 +9,6 @@
 from bam_masterdata.datamodel.v1.entities import PhysicalObject
 from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
 
-# TIP_CLASS is assigned to both AFMTipBox and AFMTip and must share identical global metadata.
-_TIP_CLASS_LABEL = "Tip class"
-_TIP_CLASS_DESCRIPTION = (
-    "Compact, human-readable classification code of an AFM probe according to its mechanical and "
-    "geometrical properties, in the form Kc_Tip_phys(_Material), for example F_S09_N_Si."
-)
-
 
 class AFMTipBox(PhysicalObject):
     defs = ObjectTypeDef(
@@ -24,35 +17,16 @@ class AFMTipBox(PhysicalObject):
         "AFM probes (also called tips, cantilevers or chips).",
         description_de="Physische Box bzw. Verpackung des Herstellers mit einer oder mehreren "
         "AFM-Sonden (auch Spitzen, Cantilever oder Chips genannt).",
-        generated_code_prefix="ATB",
-    )
-
-    responsible_persons = PropertyTypeAssignment(
-        code="RESPONSIBLE_PERSON",
-        data_type="OBJECT",
-        object_code="PERSON",
-        property_label="Responsible persons",
-        description="Responsible persons.",
-        mandatory=True,
-        multivalued=True,
-        section="Inventory Details",
-        prev_versions=["RESPONSIBLE_PERSON:v0"],
-    )
-
-    manufacturer_info = PropertyTypeAssignment(
-        code="MANUFACTURER_INFO",
-        data_type="VARCHAR",
-        property_label="Manufacturer info",
-        description="Product name or model designation assigned by the manufacturer.",
-        mandatory=True,
-        section="General Information",
+        generated_code_prefix="AFM_TIP_BOX",
     )
 
     tip_class = PropertyTypeAssignment(
         code="TIP_CLASS",
         data_type="VARCHAR",
-        property_label=_TIP_CLASS_LABEL,
-        description=_TIP_CLASS_DESCRIPTION,
+        property_label="Tip class",
+        description="Compact, human-readable classification code of an AFM probe according to "
+        "its mechanical and geometrical properties, in the form Kc_Tip_phys(_Material), "
+        "for example F_S09_N_Si.",
         mandatory=True,
         section="General Information",
     )
@@ -66,8 +40,6 @@ class AFMTipBox(PhysicalObject):
         mandatory=True,
         section="General Information",
     )
-
-    # Geometry
 
     base_shape = PropertyTypeAssignment(
         code="BASE_SHAPE",
@@ -93,8 +65,8 @@ class AFMTipBox(PhysicalObject):
         code="BASE_MATERIAL",
         data_type="VARCHAR",
         property_label="Base material",
-        description="Material of the probe base. In monolithic probes, the chip, cantilever and "
-        "tip typically share this material; an attached or deposited tip may have a different material.",
+        description="Material of the probe base, typically silicon (Si). In monolithic probes, "
+        "the chip, cantilever and tip share this material.",
         mandatory=False,
         section="Geometry",
     )
@@ -126,8 +98,6 @@ class AFMTipBox(PhysicalObject):
         mandatory=False,
         section="Geometry",
     )
-
-    # Dimensions
 
     cantilever_thickness = PropertyTypeAssignment(
         code="CANTILEVER_THICKNESS",
@@ -189,8 +159,6 @@ class AFMTipBox(PhysicalObject):
         section="Dimensions",
     )
 
-    # Mechanical
-
     spring_constant_low = PropertyTypeAssignment(
         code="SPRING_CONSTANT_LOW",
         data_type="REAL",
@@ -230,8 +198,6 @@ class AFMTipBox(PhysicalObject):
         mandatory=True,
         section="Mechanical",
     )
-
-    # Sharp Probes
 
     tip_height_low = PropertyTypeAssignment(
         code="TIP_HEIGHT_LOW",
@@ -273,8 +239,6 @@ class AFMTipBox(PhysicalObject):
         section="Sharp Probes",
     )
 
-    # Colloidal Probes
-
     particle_diameter = PropertyTypeAssignment(
         code="PARTICLE_DIAMETER",
         data_type="REAL",
@@ -304,13 +268,11 @@ class AFMTipBox(PhysicalObject):
         section="Colloidal Probes",
     )
 
-    # Inventory Details
-
     lab = PropertyTypeAssignment(
         code="LAB",
         data_type="VARCHAR",
         property_label="Lab",
-        description="Lab where the item is kept.",
+        description="Laboratory room where the item is stored.",
         mandatory=True,
         section="Inventory Details",
     )
@@ -319,13 +281,14 @@ class AFMTipBox(PhysicalObject):
         code="STORAGE_COMPARTMENT",
         data_type="VARCHAR",
         property_label="Storage compartment",
-        description="Storage compartment where the item is kept.",
+        description="Storage compartment within the laboratory where the item is kept, "
+        "such as a cabinet or drawer.",
         mandatory=True,
         section="Inventory Details",
     )
 
-    number_of_tips = PropertyTypeAssignment(
-        code="NUMBER_OF_TIPS",
+    n_tips = PropertyTypeAssignment(
+        code="N_TIPS",
         data_type="INTEGER",
         property_label="Number of tips delivered",
         description="Number of individual AFM probes originally supplied in this box or package.",
@@ -341,7 +304,7 @@ class AFMTip(PhysicalObject):
         "throughout its lifecycle.",
         description_de="Einzelne AFM-Spitze aus einer AFM-Spitzenbox, die über ihren gesamten "
         "Lebenszyklus einzeln verfolgt wird.",
-        generated_code_prefix="ATT",
+        generated_code_prefix="AFM_TIP",
     )
 
     tip_box = PropertyTypeAssignment(
@@ -358,7 +321,7 @@ class AFMTip(PhysicalObject):
         code="TIP_NUMBER",
         data_type="INTEGER",
         property_label="Tip number",
-        description="Number of the tip within its AFM tip box.",
+        description="Original numbered position of the probe within its AFM tip box.",
         mandatory=True,
         section="General Information",
     )
@@ -373,17 +336,16 @@ class AFMTip(PhysicalObject):
         section="General Information",
     )
 
-    # Own TIP_CLASS so that a modified tip can differ from its original box specification.
     tip_class = PropertyTypeAssignment(
         code="TIP_CLASS",
         data_type="VARCHAR",
-        property_label=_TIP_CLASS_LABEL,
-        description=_TIP_CLASS_DESCRIPTION,
+        property_label="Tip class",
+        description="Compact, human-readable classification code of an AFM probe according to "
+        "its mechanical and geometrical properties, in the form Kc_Tip_phys(_Material), "
+        "for example F_S09_N_Si.",
         mandatory=True,
         section="General Information",
     )
-
-    # Lifecycle
 
     afm_tip_status = PropertyTypeAssignment(
         code="AFM_TIP_STATUS",
@@ -399,7 +361,7 @@ class AFMTip(PhysicalObject):
         code="ARCHIVE_LOCATION",
         data_type="VARCHAR",
         property_label="Archive location",
-        description="Location where the item is archived.",
+        description="Location where the item is archived after use.",
         mandatory=False,
         section="Lifecycle",
     )

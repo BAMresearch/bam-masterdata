@@ -76,7 +76,15 @@ def test_afm_properties_are_consistent(cls):
 @pytest.mark.parametrize("cls", AFM_CLASSES, ids=lambda cls: cls.__name__)
 def test_physical_object_properties_are_inherited(cls):
     parent_codes = {prop.code for prop in PhysicalObject().properties}
-    assert parent_codes <= {prop.code for prop in cls().properties}
+    codes = {prop.code for prop in cls().properties}
+    assert parent_codes <= codes
+    assert "MANUFACTURER_INFO" not in codes
+    assert cls.manufacturer is PhysicalObject.manufacturer
+    assert cls.supplier is PhysicalObject.supplier
+    assert cls.location is PhysicalObject.location
+    assert cls.responsible_persons is PhysicalObject.responsible_persons
+    assert not cls.responsible_persons.mandatory
+    assert cls.responsible_persons.multivalued
 
 
 @pytest.mark.parametrize(
@@ -85,8 +93,6 @@ def test_physical_object_properties_are_inherited(cls):
         (
             AFMTipBox,
             {
-                "RESPONSIBLE_PERSON",
-                "MANUFACTURER_INFO",
                 "TIP_CLASS",
                 "PREMOUNTED_TYPE",
                 "BASE_SHAPE",
@@ -99,7 +105,7 @@ def test_physical_object_properties_are_inherited(cls):
                 "RESONANCE_FREQUENCY_HIGH",
                 "LAB",
                 "STORAGE_COMPARTMENT",
-                "NUMBER_OF_TIPS",
+                "N_TIPS",
             },
         ),
         (AFMTip, {"TIP_BOX", "TIP_NUMBER", "TIP_CLASS", "AFM_TIP_STATUS"}),
@@ -122,20 +128,9 @@ def test_afm_object_references_resolve():
     assert AFMTip.tip_box.object_code == AFMTipBox.defs.code
 
 
-def test_responsible_person_override_keeps_parent_metadata():
-    box_prop = AFMTipBox.responsible_persons
-    parent_prop = PhysicalObject.responsible_persons
-    assert box_prop.mandatory is True
-    for field in (
-        "code",
-        "data_type",
-        "object_code",
-        "property_label",
-        "description",
-        "section",
-        "multivalued",
-    ):
-        assert getattr(box_prop, field) == getattr(parent_prop, field)
+def test_generated_code_prefixes():
+    assert AFMTipBox.defs.generated_code_prefix == "AFM_TIP_BOX"
+    assert AFMTip.defs.generated_code_prefix == "AFM_TIP"
 
 
 def test_tip_class_metadata_is_shared():
