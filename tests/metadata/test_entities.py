@@ -392,3 +392,21 @@ class TestObjectInstance:
         """Instance codes must be strings or None."""
         with pytest.raises(TypeError, match="Object code"):
             Sample(code=42)
+
+    def test_invalid_initial_value(self):
+        """Constructor arguments undergo property value validation."""
+        with pytest.raises(ValidationError):
+            Sample(name=42)
+
+    def test_failed_assignment_preserves_value(self):
+        """Failed assignments leave existing property values unchanged."""
+        sample = Sample(name="Steel")
+
+        with pytest.raises(ValidationError):
+            sample.name = 42
+
+        assert sample.name == "Steel"
+
+        sample.name = None
+
+        assert sample.name is None

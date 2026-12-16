@@ -13,6 +13,7 @@ from pydantic import (
     Field,
     JsonValue,
     StringConstraints,
+    TypeAdapter,
     field_validator,
     model_validator,
 )
@@ -86,6 +87,16 @@ _ARRAY_ELEMENTS: dict[DataType, DataType] = {
     DataType.ARRAY_REAL: DataType.REAL,
     DataType.ARRAY_TIMESTAMP: DataType.TIMESTAMP,
 }
+
+_VALUE_ADAPTERS: dict[DataType, TypeAdapter] = {
+    data_type: TypeAdapter(pytype) for data_type, pytype in _PYTHON_TYPES.items()
+}
+_VALUE_ADAPTERS.update(
+    {
+        data_type: TypeAdapter(list[_PYTHON_TYPES[element_type]])
+        for data_type, element_type in _ARRAY_ELEMENTS.items()
+    }
+)
 
 
 _UNIT_REGISTRY = UnitRegistry()
@@ -371,6 +382,33 @@ class PropertyTypeDef(EntityDef):
 
         return self
 
+    def validate_value(self, value: object) -> object:
+        """
+        Validate a property value against its declared data type.
+
+        None is accepted to support incomplete objects and explicit
+        clearing of previously assigned values.
+
+        Args:
+            value: Value to validate.
+
+        Returns:
+            The validated Python value.
+
+        Raises:
+            ValidationError: If the value is incompatible with the
+                declared data type.
+        """
+        if value is None:
+            return None
+
+        adapter = _VALUE_ADAPTERS.get(self.data_type)
+
+        if adapter is None:
+            return value
+
+        return adapter.validate_python(value, strict=True)
+
 
 class PropertyTypeAssignment(PropertyTypeDef):
     """
@@ -413,8 +451,8 @@ class PropertyTypeAssignment(PropertyTypeDef):
         return instance._values.get(self.code)
 
     def __set__(self, instance: "ObjectType", value: object) -> None:
-        """Store the property value on the corresponding object instance."""
-        instance._values[self.code] = value
+        """Validate and store the property value on the object instance."""
+        instance._values[self.code] = self.validate_value(value)
 
 
 class VocabularyDef(EntityDef):

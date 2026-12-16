@@ -614,6 +614,68 @@ class TestPropertyTypeDef:
         with pytest.raises(ValidationError, match=r"metadata\.custom_widget"):
             PropertyTypeDef(**fields, metadata={"custom_widget": widget})
 
+    day = datetime.date(2026, 12, 16)
+    timestamp = datetime.datetime(2026, 12, 16, 10, 30)
+
+    @pytest.mark.parametrize(
+        "data_type, valid, invalid",
+        [
+            ("VARCHAR", "Steel", 42),
+            ("MULTILINE_VARCHAR", "Line 1\nLine 2", True),
+            ("HYPERLINK", "https://example.org", 42),
+            ("INTEGER", 5, True),
+            ("INTEGER", 0, 1.5),
+            ("REAL", 2.5, "2.5"),
+            ("REAL", 0.0, False),
+            ("BOOLEAN", False, 1),
+            ("DATE", day, timestamp),
+            ("TIMESTAMP", timestamp, day),
+            ("ARRAY_STRING", ["A", "B"], ["A", 2]),
+            ("ARRAY_INTEGER", [1, 2], [1, True]),
+            ("ARRAY_REAL", [1.0, 2.5], [1.0, "2.5"]),
+            ("ARRAY_TIMESTAMP", [timestamp], [timestamp, "2026-12-16"]),
+            ("ARRAY_INTEGER", [], (1, 2)),
+            ("ARRAY_REAL", [], [None]),
+        ],
+    )
+    def test_values(self, fields, data_type, valid, invalid):
+        """Property values must conform to their declared data types."""
+        fields["data_type"] = data_type
+        prop = PropertyTypeDef(**fields)
+
+        assert prop.validate_value(valid) == valid
+
+        with pytest.raises(ValidationError):
+            prop.validate_value(invalid)
+
+    def test_real_normalization(self, fields):
+        """Integer values assigned to REAL properties become floats."""
+        fields["data_type"] = "REAL"
+        prop = PropertyTypeDef(**fields)
+
+        assert type(prop.validate_value(2)) is float
+
+    def test_array_isolation(self, fields):
+        """Validated arrays are independent of the original input list."""
+        fields["data_type"] = "ARRAY_INTEGER"
+        prop = PropertyTypeDef(**fields)
+
+        values = [1, 2]
+        result = prop.validate_value(values)
+
+        values.append(3)
+
+        assert result == [1, 2]
+
+    def test_json_value(self, fields):
+        """JSON-compatible dictionaries are preserved."""
+        fields["data_type"] = "JSON"
+        prop = PropertyTypeDef(**fields)
+
+        value = {"name": "Steel"}
+
+        assert prop.validate_value(value) == value
+
 
 class TestPropertyTypeAssignment:
     """Tests for assigning properties to object types."""
