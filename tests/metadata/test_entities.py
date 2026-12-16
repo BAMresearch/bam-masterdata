@@ -205,6 +205,8 @@ class TestObjectType:
         )
         assert not OptionalName.name.mandatory
         assert Root.name.mandatory
+        assert OptionalName.get_property("$NAME") is OptionalName.name
+        assert OptionalName.get_hierarchy() == Sample.get_hierarchy()
 
     def test_multiple_inheritance(self):
         """Property overrides follow Python's method resolution order."""
@@ -219,6 +221,11 @@ class TestObjectType:
             pass
 
         assert Combined.properties == (Left.name,)
+        assert Combined.is_subtype_of(Left)
+        assert Combined.is_subtype_of(Right)
+
+        with pytest.raises(ValueError, match="multiple ObjectType parents"):
+            Combined.get_hierarchy()
 
     def test_missing_definition(self):
         """Object types require a definition."""
@@ -236,7 +243,16 @@ class TestObjectType:
 
     @pytest.mark.parametrize(
         "name",
-        ["properties", "_properties_by_code", "code"],
+        [
+            "properties",
+            "_properties_by_code",
+            "code",
+            "get_property",
+            "has_property",
+            "get_hierarchy",
+            "get_hierarchy_path",
+            "is_subtype_of",
+        ],
     )
     def test_reserved_names(self, name):
         """Reserved object type attributes cannot be overwritten."""
@@ -256,3 +272,52 @@ class TestObjectType:
 
             class Invalid(Sample):
                 name = None
+
+    def test_property_lookup(self):
+        """Declared and inherited properties are accessible by code."""
+        assert Sample.get_property("$NAME") is Root.name
+        assert Sample.get_property("SAMPLE_ID") is Sample.sample_id
+
+        assert Sample.has_property("$NAME")
+        assert not Root.has_property("SAMPLE_ID")
+        assert not ObjectType.has_property("$NAME")
+
+    @pytest.mark.parametrize("code", ["sample_id", "Sample ID", "UNKNOWN"])
+    def test_unknown_property(self, code):
+        """Unknown codes, attribute names and labels are rejected."""
+        assert not Sample.has_property(code)
+
+        with pytest.raises(KeyError) as exc:
+            Sample.get_property(code)
+
+        assert exc.value.args == (code,)
+
+    def test_hierarchy(self):
+        """Hierarchies contain explicitly declared object type codes."""
+
+        class LocalSample(Sample):
+            pass
+
+        class SteelSample(LocalSample):
+            defs = ObjectTypeDef(
+                code="STEEL_SAMPLE",
+                description="Steel sample",
+                code_prefix="STEEL",
+            )
+
+        assert ObjectType.get_hierarchy() == []
+        assert Root.get_hierarchy() == ["ROOT"]
+        assert SteelSample.get_hierarchy() == [
+            "ROOT",
+            "SAMPLE",
+            "STEEL_SAMPLE",
+        ]
+        assert SteelSample.get_hierarchy_path() == "ROOT.SAMPLE.STEEL_SAMPLE"
+
+    def test_is_subtype_of(self):
+        """Subtype checks support ancestors, identity and unrelated types."""
+        assert Sample.is_subtype_of(Root)
+        assert Sample.is_subtype_of(Sample)
+        assert not Root.is_subtype_of(Sample)
+        assert not Sample.is_subtype_of(str)
+        assert not Sample.is_subtype_of("ROOT")

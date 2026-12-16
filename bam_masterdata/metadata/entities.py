@@ -75,8 +75,12 @@ class ObjectType:
     """
 
     defs: ClassVar[ObjectTypeDef]
-    properties: ClassVar[tuple[PropertyTypeAssignment, ...]]
-    _properties_by_code: ClassVar[Mapping[str, PropertyTypeAssignment]]
+
+    properties: ClassVar[tuple[PropertyTypeAssignment, ...]] = ()
+
+    _properties_by_code: ClassVar[Mapping[str, PropertyTypeAssignment]] = (
+        MappingProxyType({})
+    )
 
     def __init_subclass__(cls) -> None:
         """Resolve property overrides and index the effective assignments."""
@@ -86,7 +90,16 @@ class ObjectType:
         if not isinstance(getattr(cls, "defs", None), ObjectTypeDef):
             raise TypeError(f"{cls.__name__}.defs must be an ObjectTypeDef.")
 
-        for name in ("properties", "_properties_by_code", "code"):
+        for name in (
+            "properties",
+            "_properties_by_code",
+            "code",
+            "get_property",
+            "has_property",
+            "get_hierarchy",
+            "get_hierarchy_path",
+            "is_subtype_of",
+        ):
             if name in vars(cls):
                 raise TypeError(f"{cls.__name__}.{name} is reserved.")
 
@@ -114,3 +127,58 @@ class ObjectType:
 
         cls._properties_by_code = MappingProxyType(by_code)
         cls.properties = tuple(by_code.values())
+
+    @classmethod
+    def get_property(cls, code: str) -> PropertyTypeAssignment:
+        """
+        Return the property assignment identified by its exact code.
+
+        Raises:
+            KeyError: If the property is not assigned to this object type.
+        """
+        return cls._properties_by_code[code]
+
+    @classmethod
+    def has_property(cls, code: str) -> bool:
+        """Check whether a property is declared or inherited."""
+        return code in cls._properties_by_code
+
+    @classmethod
+    def get_hierarchy(cls) -> list[str]:
+        """
+        Return the explicitly declared object type codes from root to leaf.
+
+        The framework class ObjectType and intermediate subclasses without
+        their own ObjectTypeDef are excluded.
+
+        Raises:
+            ValueError: If the hierarchy contains multiple ObjectType parents.
+        """
+        if cls is ObjectType:
+            return []
+
+        parents = [base for base in cls.__bases__ if issubclass(base, ObjectType)]
+
+        if len(parents) > 1:
+            raise ValueError(f"{cls.__name__} has multiple ObjectType parents.")
+
+        hierarchy = parents[0].get_hierarchy()
+
+        if "defs" in vars(cls):
+            hierarchy.append(cls.defs.code)
+
+        return hierarchy
+
+    @classmethod
+    def get_hierarchy_path(cls) -> str:
+        """Return the dot-separated object type hierarchy."""
+        return ".".join(cls.get_hierarchy())
+
+    @classmethod
+    def is_subtype_of(cls, other: object) -> bool:
+        """Check whether this object type is the given type or inherits from it."""
+        return (
+            isinstance(other, type)
+            and issubclass(other, ObjectType)
+            and issubclass(cls, other)
+        )
