@@ -98,6 +98,10 @@ _VALUE_ADAPTERS.update(
         for data_type, element_type in _ARRAY_ELEMENTS.items()
     }
 )
+_VALUE_ADAPTERS[DataType.JSON] = TypeAdapter(  # pytype returns None
+    JsonValue,
+    config=ConfigDict(allow_inf_nan=False),
+)
 
 
 _UNIT_REGISTRY = UnitRegistry()

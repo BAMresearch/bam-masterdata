@@ -629,6 +629,12 @@ class TestPropertyTypeDef:
             ("BOOLEAN", False, 1),
             ("DATE", day, timestamp),
             ("TIMESTAMP", timestamp, day),
+            ("JSON", {"name": "Steel"}, {1: "Steel"}),
+            ("JSON", [1, True, None, {"x": 2.5}], {"x": {1, 2}}),
+            ("JSON", "Steel", b"Steel"),
+            ("JSON", 42, (1, 2)),
+            ("JSON", 2.5, float("nan")),
+            ("JSON", False, {"x": [float("inf")]}),
             ("ARRAY_STRING", ["A", "B"], ["A", 2]),
             ("ARRAY_INTEGER", [1, 2], [1, True]),
             ("ARRAY_REAL", [1.0, 2.5], [1.0, "2.5"]),
@@ -694,12 +700,12 @@ class TestPropertyTypeDef:
 
         assert result == [1, 2]
 
-    def test_json_value(self, fields):
-        """JSON-compatible dictionaries are preserved."""
-        fields["data_type"] = "JSON"
+    def test_xml_value(self, fields):
+        """XML content is preserved as text."""
+        fields["data_type"] = "XML"
         prop = PropertyTypeDef(**fields)
 
-        value = {"name": "Steel"}
+        value = "<sample>Steel</sample>"
 
         assert prop.validate_value(value) == value
 
