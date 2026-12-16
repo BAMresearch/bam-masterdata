@@ -1,7 +1,7 @@
 import datetime
 
 import pytest
-from pydantic import ValidationError
+from pydantic import AnyHttpUrl, ValidationError
 
 from bam_masterdata.metadata.definitions import (
     DataType,
@@ -21,7 +21,7 @@ class TestDataType:
             (DataType.BOOLEAN, bool),
             (DataType.CONTROLLEDVOCABULARY, None),
             (DataType.DATE, datetime.date),
-            (DataType.HYPERLINK, str),
+            (DataType.HYPERLINK, AnyHttpUrl),
             (DataType.INTEGER, int),
             (DataType.MULTILINE_VARCHAR, str),
             (DataType.OBJECT, None),
