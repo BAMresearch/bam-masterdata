@@ -74,6 +74,9 @@ class ObjectType:
     while preserving their original positions.
     """
 
+    code: str | None
+    _values: dict[str, object]
+
     defs: ClassVar[ObjectTypeDef]
 
     properties: ClassVar[tuple[PropertyTypeAssignment, ...]] = ()
@@ -93,6 +96,7 @@ class ObjectType:
         for name in (
             "properties",
             "_properties_by_code",
+            "_values",
             "code",
             "get_property",
             "has_property",
@@ -127,6 +131,30 @@ class ObjectType:
 
         cls._properties_by_code = MappingProxyType(by_code)
         cls.properties = tuple(by_code.values())
+
+    def __init__(self, *, code: str | None = None, **values: object) -> None:
+        """
+        Initialize an object using its Python property names.
+
+        Args:
+            code: Optional identifier of the object instance.
+            **values: Values assigned to declared properties.
+        """
+        object.__setattr__(self, "_values", {})
+        self.code = code
+
+        for name, value in values.items():
+            setattr(self, name, value)
+
+    def __setattr__(self, name: str, value: object) -> None:
+        """Allow only the instance code and declared property assignments."""
+        if name == "code":
+            if value is not None and not isinstance(value, str):
+                raise TypeError("Object code must be a string or None.")
+        elif not isinstance(getattr(type(self), name, None), PropertyTypeAssignment):
+            raise AttributeError(f"{type(self).__name__} has no property {name!r}.")
+
+        super().__setattr__(name, value)
 
     @classmethod
     def get_property(cls, code: str) -> PropertyTypeAssignment:

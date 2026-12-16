@@ -2,7 +2,7 @@ import datetime
 import re
 from enum import StrEnum
 from tokenize import TokenError
-from typing import Annotated, Self
+from typing import TYPE_CHECKING, Annotated, Self, overload
 from urllib.parse import urlsplit
 
 from pint import UnitRegistry
@@ -16,6 +16,9 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+
+if TYPE_CHECKING:
+    from bam_masterdata.metadata.entities import ObjectType
 
 
 class DataType(StrEnum):
@@ -392,6 +395,26 @@ class PropertyTypeAssignment(PropertyTypeDef):
         strict=True,
         description="Whether the property is visible when editing an object in the frontend.",
     )
+
+    @overload
+    def __get__(self, instance: None, owner: type) -> Self: ...
+
+    @overload
+    def __get__(self, instance: "ObjectType", owner: type) -> object: ...
+
+    def __get__(self, instance: "ObjectType | None", owner: type) -> object:
+        """
+        Return the property assignment when accessed through the class
+        and its stored value when accessed through an instance.
+        """
+        if instance is None:
+            return self
+
+        return instance._values.get(self.code)
+
+    def __set__(self, instance: "ObjectType", value: object) -> None:
+        """Store the property value on the corresponding object instance."""
+        instance._values[self.code] = value
 
 
 class VocabularyDef(EntityDef):

@@ -207,6 +207,7 @@ class TestObjectType:
         assert Root.name.mandatory
         assert OptionalName.get_property("$NAME") is OptionalName.name
         assert OptionalName.get_hierarchy() == Sample.get_hierarchy()
+        assert OptionalName(name="Steel").name == "Steel"
 
     def test_multiple_inheritance(self):
         """Property overrides follow Python's method resolution order."""
@@ -246,6 +247,7 @@ class TestObjectType:
         [
             "properties",
             "_properties_by_code",
+            "_values",
             "code",
             "get_property",
             "has_property",
@@ -321,3 +323,72 @@ class TestObjectType:
         assert not Root.is_subtype_of(Sample)
         assert not Sample.is_subtype_of(str)
         assert not Sample.is_subtype_of("ROOT")
+
+
+class TestObjectInstance:
+    """Tests for creating and populating objects."""
+
+    def test_partial_object(self):
+        """Objects can be created before all properties are populated."""
+        sample = Sample()
+
+        assert sample.code is None
+        assert sample.name is None
+        assert sample.sample_id is None
+
+    def test_class_and_instance_access(self):
+        """Class access returns metadata and instance access returns values."""
+        sample = Sample(
+            code="SAMP0001",
+            name="Steel",
+            sample_id="A-01",
+        )
+
+        assert sample.code == "SAMP0001"
+        assert sample.name == "Steel"
+        assert sample.sample_id == "A-01"
+
+        assert Sample.defs.code == "SAMPLE"
+        assert Sample.name is Root.name
+        assert Sample.sample_id is Sample.get_property("SAMPLE_ID")
+
+    def test_unset_and_explicit_none(self):
+        """Unset properties can be distinguished from explicitly cleared values."""
+        sample = Sample()
+
+        assert "$NAME" not in sample._values
+
+        sample.name = None
+
+        assert sample._values == {"$NAME": None}
+
+    def test_instance_isolation(self):
+        """Modifying one instance leaves other instances unchanged."""
+        first = Sample(name="Steel")
+        second = Sample(name="Copper")
+
+        first.name = "Aluminium"
+        first.code = "SAMP0002"
+
+        assert first.name == "Aluminium"
+        assert first.code == "SAMP0002"
+
+        assert second.name == "Copper"
+        assert second.code is None
+
+    @pytest.mark.parametrize(
+        "name",
+        ["typo", "SAMPLE_ID", "defs", "properties", "_values"],
+    )
+    def test_invalid_attribute(self, name):
+        """Unknown and reserved attributes cannot be assigned."""
+        with pytest.raises(AttributeError, match=name):
+            Sample(**{name: "invalid"})
+
+        with pytest.raises(AttributeError, match=name):
+            setattr(Sample(), name, "invalid")
+
+    def test_invalid_code(self):
+        """Instance codes must be strings or None."""
+        with pytest.raises(TypeError, match="Object code"):
+            Sample(code=42)
