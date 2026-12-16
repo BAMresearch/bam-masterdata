@@ -5,9 +5,11 @@ from tokenize import TokenError
 from typing import TYPE_CHECKING, Annotated, Self, overload
 from urllib.parse import urlsplit
 
+from defusedxml import ElementTree as ET
 from pint import UnitRegistry
 from pint.errors import PintError
 from pydantic import (
+    AfterValidator,
     AnyHttpUrl,
     BaseModel,
     ConfigDict,
@@ -81,6 +83,7 @@ _PYTHON_TYPES: dict[DataType, type] = {
     DataType.BOOLEAN: bool,
     DataType.DATE: datetime.date,
     DataType.TIMESTAMP: datetime.datetime,
+    DataType.XML: str,
 }
 _ARRAY_ELEMENTS: dict[DataType, DataType] = {
     DataType.ARRAY_STRING: DataType.VARCHAR,
@@ -89,9 +92,25 @@ _ARRAY_ELEMENTS: dict[DataType, DataType] = {
     DataType.ARRAY_TIMESTAMP: DataType.TIMESTAMP,
 }
 
+
+def _validate_xml(value: str) -> str:
+    """Check XML syntax and preserve the original text."""
+    try:
+        ET.fromstring(value, forbid_dtd=True)
+    except ET.ParseError as exc:
+        raise ValueError(f"Invalid XML: {exc}") from exc
+
+    return value
+
+
 _VALUE_ADAPTERS: dict[DataType, TypeAdapter] = {
-    data_type: TypeAdapter(pytype) for data_type, pytype in _PYTHON_TYPES.items()
+    data_type: TypeAdapter(pytype)
+    for data_type, pytype in _PYTHON_TYPES.items()
+    if data_type is not DataType.XML
 }
+_VALUE_ADAPTERS[DataType.XML] = TypeAdapter(
+    Annotated[str, AfterValidator(_validate_xml)]
+)
 _VALUE_ADAPTERS.update(
     {
         data_type: TypeAdapter(list[_PYTHON_TYPES[element_type]])

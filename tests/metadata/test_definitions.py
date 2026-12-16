@@ -28,7 +28,7 @@ class TestDataType:
             (DataType.REAL, float),
             (DataType.TIMESTAMP, datetime.datetime),
             (DataType.VARCHAR, str),
-            (DataType.XML, None),
+            (DataType.XML, str),
             (DataType.JSON, None),
         ],
     )
@@ -635,6 +635,12 @@ class TestPropertyTypeDef:
             ("JSON", 42, (1, 2)),
             ("JSON", 2.5, float("nan")),
             ("JSON", False, {"x": [float("inf")]}),
+            ("XML", "<sample/>", b"<sample/>"),
+            ("XML", "<a>1 &amp; 2</a>", "<a>1 & 2</a>"),
+            ("XML", "<a><b/></a>", "<a></b>"),
+            ("XML", "<a>µm</a>", "<a/><b/>"),
+            ("XML", "<a/>", ""),
+            ("XML", "<a/>", "<!DOCTYPE a><a/>"),
             ("ARRAY_STRING", ["A", "B"], ["A", 2]),
             ("ARRAY_INTEGER", [1, 2], [1, True]),
             ("ARRAY_REAL", [1.0, 2.5], [1.0, "2.5"]),
@@ -701,11 +707,11 @@ class TestPropertyTypeDef:
         assert result == [1, 2]
 
     def test_xml_value(self, fields):
-        """XML content is preserved as text."""
+        """XML declarations, attributes and whitespace are preserved."""
         fields["data_type"] = "XML"
         prop = PropertyTypeDef(**fields)
 
-        value = "<sample>Steel</sample>"
+        value = '<?xml version="1.0"?>\n<sample id="1"> Steel </sample>\n'
 
         assert prop.validate_value(value) == value
 
