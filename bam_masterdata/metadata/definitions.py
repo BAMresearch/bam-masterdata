@@ -92,6 +92,12 @@ _ARRAY_ELEMENTS: dict[DataType, DataType] = {
     DataType.ARRAY_TIMESTAMP: DataType.TIMESTAMP,
 }
 
+_CODE_PATTERN = r"[\w$.+-]+"
+
+_TermCode = Annotated[
+    str, StringConstraints(pattern=rf"^{_CODE_PATTERN}$", max_length=50)
+]
+
 
 def _validate_xml(value: str) -> str:
     """Check XML syntax and preserve the original text."""
@@ -103,6 +109,7 @@ def _validate_xml(value: str) -> str:
     return value
 
 
+# Value adapters for property data types that require specialized validation
 _VALUE_ADAPTERS: dict[DataType, TypeAdapter] = {
     data_type: TypeAdapter(pytype)
     for data_type, pytype in _PYTHON_TYPES.items()
@@ -121,12 +128,13 @@ _VALUE_ADAPTERS[DataType.JSON] = TypeAdapter(  # pytype returns None
     JsonValue,
     config=ConfigDict(allow_inf_nan=False),
 )
+_VALUE_ADAPTERS[DataType.CONTROLLEDVOCABULARY] = TypeAdapter(_TermCode)
+_TERM_LIST_ADAPTER = TypeAdapter(list[_TermCode])
 
 
 _UNIT_REGISTRY = UnitRegistry()
 
 
-_CODE_PATTERN = r"[\w$.+-]+"
 _PREV_VERSION_PATTERN = re.compile(rf"{_CODE_PATTERN}:v[0-9]+")  # ex: "INSTRUMENT:v0"
 _ONTOLOGY_ID_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9]*_[0-9]+")  # ex: "BFO_0000001"
 
@@ -426,7 +434,10 @@ class PropertyTypeDef(EntityDef):
         if value is None:
             return None
 
-        adapter = _VALUE_ADAPTERS.get(self.data_type)
+        if self.data_type is DataType.CONTROLLEDVOCABULARY and self.multivalued:
+            adapter = _TERM_LIST_ADAPTER
+        else:
+            adapter = _VALUE_ADAPTERS.get(self.data_type)
 
         if adapter is None:
             return value
@@ -494,6 +505,11 @@ class VocabularyTerm(EntityDef):
     and a human-readable label.
     """
 
+    code: _TermCode = Field(
+        frozen=True,
+        description="Code identifying the term within its vocabulary.",
+    )
+
     label: _NonBlankStr = Field(
         description="Human-readable label of the vocabulary term.",
     )
@@ -502,11 +518,3 @@ class VocabularyTerm(EntityDef):
         default=None,
         description="Optional German translation of the term label.",
     )
-
-    @field_validator("code")
-    @classmethod
-    def validate_code_length(cls, value: str) -> str:
-        """Validate the maximum length of vocabulary term codes."""
-        if len(value) > 50:
-            raise ValueError("Vocabulary term codes cannot exceed 50 characters.")
-        return value

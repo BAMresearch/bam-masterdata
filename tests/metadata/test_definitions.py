@@ -715,6 +715,33 @@ class TestPropertyTypeDef:
 
         assert prop.validate_value(value) == value
 
+    @pytest.mark.parametrize(
+        "multivalued, valid, invalid",
+        [
+            (False, "PLANNED", ["PLANNED"]),
+            (False, "Fe2+", " PLANNED"),
+            (False, "A" * 50, "A" * 51),
+            (False, "BAM_LAB", ""),
+            (False, "A-B", 42),
+            (True, ["PLANNED", "COMPLETED"], "PLANNED"),
+            (True, [], ("PLANNED",)),
+            (True, ["A"], ["A", None]),
+            (True, ["A"], ["A", "B/C"]),
+        ],
+    )
+    def test_vocabulary_values(self, fields, multivalued, valid, invalid):
+        """Check vocabulary code syntax and single or multiple selection."""
+        fields["data_type"] = "CONTROLLEDVOCABULARY"
+        prop = PropertyTypeDef(
+            **fields,
+            vocabulary_code="STATUS",
+            multivalued=multivalued,
+        )
+
+        assert prop.validate_value(valid) == valid
+        with pytest.raises(ValidationError):
+            prop.validate_value(invalid)
+
 
 class TestPropertyTypeAssignment:
     """Tests for assigning properties to object types."""
