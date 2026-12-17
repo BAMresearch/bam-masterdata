@@ -283,10 +283,10 @@ class BAMOrganization(Organization):
         code_prefix="BAM_ORGANIZ",
     )
 
-    bam_oe = PropertyTypeAssignment(  # ! not in bam-masterdata
+    # ! changed to VARCHAR instead of CONTROLLEDVOCABULARY for more flexibility
+    bam_oe = PropertyTypeAssignment(
         code="BAM_OE",
-        data_type="CONTROLLEDVOCABULARY",
-        vocabulary_code="BAM_OE",
+        data_type="VARCHAR",
         property_label="BAM organizational entity",
         description="""BAM organizational entity (OE)""",
         mandatory=True,

@@ -43,7 +43,7 @@ class Computation(Activity):
     computational_method = PropertyTypeAssignment(
         code="COMPUTATIONAL_METHOD",
         data_type="OBJECT",
-        object_code="COMPUTATIONAL_METHOD",
+        object_code="(ALL)",
         property_label="Computational method",
         description="Computational methods applied during the computation, such as density functional "
         "theory or molecular dynamics.",
@@ -137,7 +137,7 @@ class Simulation(Computation):
     simulated_system = PropertyTypeAssignment(
         code="SIMULATED_SYSTEM",
         data_type="OBJECT",
-        object_code="SIMULATED_SYSTEM",
+        object_code="(ALL)",
         property_label="Simulated system",
         description="System being simulated, from atomistic to continuum scale",
         mandatory=False,
