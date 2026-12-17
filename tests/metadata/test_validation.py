@@ -94,3 +94,125 @@ class TestSchemaValidation:
                 "unknown_vocabulary", "MEASUREMENT", "STATUS", "ACTIVITY_STATUS"
             ),
         )
+
+
+class TestSharedProperties:
+    """Check that a property code has one definition throughout a registry."""
+
+    def test_assignment_settings(self):
+        """One property can appear in different sections with different edit rules."""
+
+        class Batch(Root):
+            defs = ObjectTypeDef(code="BATCH", description="Batch", code_prefix="BAT")
+            identifier = Sample.sample_id.model_copy(
+                update={
+                    "mandatory": False,
+                    "section": "IDs",
+                    "show_in_edit_views": True,
+                }
+            )
+
+        registry = SchemaRegistry(object_types=[Root, Sample, Batch])
+
+        assert registry.validate_schema() is None
+
+    def test_multiple_differences(self):
+        """Collect every differing field and keep the first assignment as the baseline."""
+
+        class Oven(Root):
+            defs = ObjectTypeDef(code="OVEN", description="Oven", code_prefix="OVN")
+            temperature = PropertyTypeAssignment(
+                code="TEMPERATURE",
+                data_type="REAL",
+                units="K",
+                property_label="Temperature",
+                description="Measured temperature.",
+                mandatory=True,
+                section="General",
+            )
+
+        class Furnace(Oven):
+            defs = ObjectTypeDef(
+                code="FURNACE", description="Furnace", code_prefix="FUR"
+            )
+            temperature = Oven.temperature.model_copy(
+                update={"units": "degC", "description": "Set point."}
+            )
+
+        registry = SchemaRegistry(object_types=[Root, Oven, Furnace])
+
+        with pytest.raises(SchemaValidationError) as exc:
+            registry.validate_schema()
+
+        assert exc.value.errors == (
+            SchemaIssue(
+                "conflicting_property_definition",
+                "FURNACE",
+                "TEMPERATURE",
+                first_object_code="OVEN",
+                differing_fields=("description", "units"),
+            ),
+        )
+        assert "FURNACE.TEMPERATURE" in str(exc.value)
+        assert "OVEN.TEMPERATURE" in str(exc.value)
+        assert "description, units" in str(exc.value)
+
+    def test_conflict_and_missing_target(self):
+        """A missing reference must not hide a conflict on the same assignment."""
+
+        class Measurement(Activity):
+            defs = ObjectTypeDef(
+                code="MEASUREMENT", description="Measurement", code_prefix="MEAS"
+            )
+            inputs = Activity.inputs.model_copy(
+                update={"multivalued": False, "object_code": "PERSON"}
+            )
+
+        registry = SchemaRegistry(
+            object_types=[Root, Sample, Activity, Measurement],
+            vocabularies=[ActivityStatus],
+        )
+
+        with pytest.raises(SchemaValidationError) as exc:
+            registry.validate_schema()
+
+        assert exc.value.errors == (
+            SchemaIssue("unknown_object_type", "MEASUREMENT", "INPUTS", "PERSON"),
+            SchemaIssue(
+                "conflicting_property_definition",
+                "MEASUREMENT",
+                "INPUTS",
+                first_object_code="ACTIVITY",
+                differing_fields=("multivalued", "object_code"),
+            ),
+        )
+
+    def test_metadata_comparison(self):
+        """Preserve JSON types, ignore key order and keep the first definition."""
+
+        class A(Root):
+            defs = ObjectTypeDef(code="A", description="First", code_prefix="A")
+            tag = Sample.sample_id.model_copy(
+                update={"metadata": {"editable": True, "size": 2}}
+            )
+
+        class B(A):
+            defs = ObjectTypeDef(code="B", description="Second", code_prefix="B")
+            tag = A.tag.model_copy(update={"metadata": {"editable": 1, "size": 2}})
+
+        class C(A):
+            defs = ObjectTypeDef(code="C", description="Third", code_prefix="C")
+            tag = A.tag.model_copy(update={"metadata": {"size": 2, "editable": True}})
+
+        with pytest.raises(SchemaValidationError) as exc:
+            SchemaRegistry(object_types=[Root, A, B, C]).validate_schema()
+
+        assert exc.value.errors == (
+            SchemaIssue(
+                "conflicting_property_definition",
+                "B",
+                "SAMPLE_ID",
+                first_object_code="A",
+                differing_fields=("metadata",),
+            ),
+        )
