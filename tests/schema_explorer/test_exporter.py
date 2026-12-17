@@ -6,7 +6,7 @@ from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssig
 from bam_masterdata.metadata.discovery import discover_schema
 from bam_masterdata.metadata.registry import SchemaRegistry
 from bam_masterdata.metadata.validation import SchemaIssue
-from bam_masterdata.schema_explorer.exporter import export_schema
+from bam_masterdata.schema_explorer.exporter import export_schema, write_schema
 from tests.schemas import Root, Sample
 
 
@@ -125,3 +125,16 @@ def test_wrong_version():
     """Never label a different registry as v1."""
     with pytest.raises(ValueError, match="v1 registry"):
         export_schema(SchemaRegistry(version="v0"))
+
+
+def test_write_schema(tmp_path):
+    """Write a complete v1 export to a new directory and reload its public data."""
+    schema = export_schema(discover_schema("v1"))
+    output = tmp_path / "data" / "schema-v1.json"
+
+    write_schema(schema, output)
+
+    payload = output.read_text(encoding="utf-8")
+
+    assert json.loads(payload) == schema.model_dump(mode="json")
+    assert payload.endswith("\n")

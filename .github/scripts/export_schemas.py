@@ -1,18 +1,32 @@
+"""Generate the v1 JSON consumed by the Schema Explorer."""
+
 from pathlib import Path
 
-from bam_masterdata.schema_explorer.exporter import write_schema
+from bam_masterdata.metadata.discovery import discover_schema
+from bam_masterdata.schema_explorer.exporter import export_schema, write_schema
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = REPO_ROOT / "frontend" / "public" / "data"
 
 
 def main() -> None:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    """Export v1 and report validation issues without blocking local inspection."""
+    registry = discover_schema("v1")
+    schema = export_schema(registry)
 
-    for version in ("v0", "v1"):
-        output = OUTPUT_DIR / f"schema-{version}.json"
-        write_schema(version, output)
-        print(f"Exported {version}: {output}")
+    output = OUTPUT_DIR / f"schema-{schema.version}.json"
+
+    write_schema(schema, output)
+
+    print(f"Generated {output.relative_to(REPO_ROOT)}")
+    print(
+        f"{len(schema.nodes)} nodes, "
+        f"{len(schema.edges)} edges, "
+        f"{len(schema.issues)} issues"
+    )
+
+    for issue in schema.issues:
+        print(f"  - {issue}")
 
 
 if __name__ == "__main__":

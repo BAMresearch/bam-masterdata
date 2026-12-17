@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Move to the repository root, regardless of where the script is called.
+# Resolve the repository root independently of the working directory.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
 
-echo "Exporting datamodel schemas..."
+echo "Generating the Schema Explorer JSON..."
 uv run python .github/scripts/export_schemas.py
 
-echo "Starting Schema Explorer..."
+echo "Starting the Schema Explorer..."
 cd frontend
-pnpm dev
+
+exec pnpm dev

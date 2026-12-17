@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from bam_masterdata.metadata.definitions import DataType, PropertyTypeAssignment
 from bam_masterdata.metadata.entities import ObjectType
 from bam_masterdata.metadata.registry import SchemaRegistry
@@ -103,3 +105,20 @@ def export_schema(registry: SchemaRegistry) -> SchemaExport:
     schema.edges.sort(key=lambda e: (e.source, e.target, e.type, e.property_code or ""))
 
     return schema
+
+
+def write_schema(schema: SchemaExport, output: str | Path) -> None:
+    """
+    Write an exported schema to a UTF-8 encoded JSON file.
+
+    Create missing parent directories and preserve the serialization
+    rules defined by the Schema Explorer models.
+
+    Args:
+        schema: Schema representation produced by export_schema().
+        output: Destination path for the generated JSON file.
+    """
+    path = Path(output)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    path.write_text(schema.model_dump_json(indent=2) + "\n", encoding="utf-8")
