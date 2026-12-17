@@ -1,195 +1,49 @@
-# API Reference
+# API reference
 
-This API reference provides comprehensive documentation for all public classes and functions in the BAM Masterdata package. For more detailed examples and usage patterns, see the How-to Guides and Tutorial sections.
-
-!!! warning
-  This documentation page is currently broken, as we shifted from MkDocs to Zensical for our documentation engine.
-
-<!--
--------------------------------------------------------------
-metadata/
--------------------------------------------------------------
--->
-
-::: bam_masterdata.metadata.entities
-    options:
-      show_root_heading: true
-      members:
-        - BaseEntity
-        - ObjectType
-        - CollectionType
-        - DatasetType
-        - VocabularyType
-
----
+## Schema definitions
 
 ::: bam_masterdata.metadata.definitions
     options:
-      show_root_heading: true
       members:
+        - DataType
         - EntityDef
         - ObjectTypeDef
-        - CollectionTypeDef
-        - DatasetTypeDef
-        - VocabularyTypeDef
         - PropertyTypeDef
         - PropertyTypeAssignment
+        - VocabularyDef
         - VocabularyTerm
 
----
-
-::: bam_masterdata.metadata.entities_dict
+::: bam_masterdata.metadata.entities
     options:
-      show_root_heading: true
       members:
-        - EntitiesDict
+        - ObjectType
+        - Vocabulary
 
----
+## Discovery and validation
 
-<!--
--------------------------------------------------------------
-cli/
--------------------------------------------------------------
--->
+::: bam_masterdata.metadata.discovery.discover_schema
 
-<!-- ::: bam_masterdata.cli.cli
+::: bam_masterdata.metadata.registry.SchemaRegistry
+
+::: bam_masterdata.metadata.validation
     options:
-      show_root_heading: true
-      show_source: false -->
-
-::: bam_masterdata.cli.fill_masterdata
-    options:
-      show_root_heading: true
       members:
-        - MasterdataCodeGenerator
+        - SchemaIssue
+        - SchemaValidationError
+        - InstanceIssue
+        - InstanceValidationError
 
----
+## Schema Explorer
 
-::: bam_masterdata.excel.excel_to_entities
+::: bam_masterdata.schema_explorer.models
     options:
-      show_root_heading: true
       members:
-        - MasterdataExcelExtractor
+        - SchemaNode
+        - SchemaEdge
+        - SchemaExport
 
----
-
-::: bam_masterdata.cli.entities_to_excel
+::: bam_masterdata.schema_explorer.exporter
     options:
-      show_root_heading: true
-
----
-
-::: bam_masterdata.cli.entities_to_rdf
-    options:
-      show_root_heading: true
-
----
-
-::: bam_masterdata.cli.run_parser
-    options:
-      show_root_heading: true
-
----
-
-
-<!--
--------------------------------------------------------------
-excel/
--------------------------------------------------------------
--->
-
-::: bam_masterdata.excel.excel_to_entities
-    options:
-      show_root_heading: true
       members:
-        - MasterdataExcelExtractor
-
----
-
-<!--
--------------------------------------------------------------
-openbis/
--------------------------------------------------------------
--->
-
-::: bam_masterdata.openbis.login
-    options:
-      show_root_heading: true
-
----
-
-::: bam_masterdata.openbis.get_entities
-    options:
-      show_root_heading: true
-      members:
-        - OpenbisEntities
-
----
-
-<!--
--------------------------------------------------------------
-checker/
--------------------------------------------------------------
--->
-
-::: bam_masterdata.checker.checker
-    options:
-      show_root_heading: true
-      members:
-        - MasterdataChecker
-
----
-
-::: bam_masterdata.checker.masterdata_validator
-    options:
-      show_root_heading: true
-      members:
-        - MasterdataValidator
-
----
-
-::: bam_masterdata.checker.source_loader
-    options:
-      show_root_heading: true
-      members:
-        - SourceLoader
-
----
-
-<!--
--------------------------------------------------------------
-parsing/
--------------------------------------------------------------
--->
-
-::: bam_masterdata.parsing.parsing
-    options:
-      show_root_heading: true
-      members:
-        - AbstractParser
-
----
-
-<!--
--------------------------------------------------------------
-utils/
--------------------------------------------------------------
--->
-
-::: bam_masterdata.utils.utils
-    options:
-      show_root_heading: true
-
----
-
-::: bam_masterdata.utils.paths
-    options:
-      show_root_heading: true
-
----
-
-::: bam_masterdata.utils.users
-    options:
-      show_root_heading: true
-
----
+        - export_schema
+        - write_schema

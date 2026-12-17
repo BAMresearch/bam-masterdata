@@ -17,16 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
 
-      - name: Install Python package
-        run: pip install -e .
+      - name: Install Python dependencies
+        run: uv sync --locked --all-extras --python 3.12
 
-      - name: Export schemas
-        run: python .github/scripts/export_schemas.py
+      - name: Build documentation
+        run: uv run --no-sync zensical build --clean
+
+      - name: Export v1 schema
+        run: uv run --no-sync python .github/scripts/export_schemas.py
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
