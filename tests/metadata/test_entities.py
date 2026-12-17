@@ -198,6 +198,7 @@ class TestObjectType:
             "code",
             "get_property",
             "has_property",
+            "get_hierarchy_classes",
             "get_hierarchy",
             "get_hierarchy_path",
             "is_subtype_of",
@@ -254,6 +255,9 @@ class TestObjectType:
                 code_prefix="STEEL",
             )
 
+        assert ObjectType.get_hierarchy_classes() == []
+        assert LocalSample.get_hierarchy_classes() == [Root, Sample]
+        assert SteelSample.get_hierarchy_classes() == [Root, Sample, SteelSample]
         assert ObjectType.get_hierarchy() == []
         assert Root.get_hierarchy() == ["ROOT"]
         assert SteelSample.get_hierarchy() == [

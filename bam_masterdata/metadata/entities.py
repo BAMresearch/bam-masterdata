@@ -100,6 +100,7 @@ class ObjectType:
             "code",
             "get_property",
             "has_property",
+            "get_hierarchy_classes",
             "get_hierarchy",
             "get_hierarchy_path",
             "is_subtype_of",
@@ -172,9 +173,9 @@ class ObjectType:
         return code in cls._properties_by_code
 
     @classmethod
-    def get_hierarchy(cls) -> list[str]:
+    def get_hierarchy_classes(cls) -> list[type["ObjectType"]]:
         """
-        Return the explicitly declared object type codes from root to leaf.
+        Return the explicitly declared object type classes from root to leaf.
 
         The framework class ObjectType and intermediate subclasses without
         their own ObjectTypeDef are excluded.
@@ -190,12 +191,22 @@ class ObjectType:
         if len(parents) > 1:
             raise ValueError(f"{cls.__name__} has multiple ObjectType parents.")
 
-        hierarchy = parents[0].get_hierarchy()
+        hierarchy = parents[0].get_hierarchy_classes()
 
         if "defs" in vars(cls):
-            hierarchy.append(cls.defs.code)
+            hierarchy.append(cls)
 
         return hierarchy
+
+    @classmethod
+    def get_hierarchy(cls) -> list[str]:
+        """
+        Return the declared object type codes from root to leaf.
+
+        Raises:
+            ValueError: If the hierarchy contains multiple ObjectType parents.
+        """
+        return [base.defs.code for base in cls.get_hierarchy_classes()]
 
     @classmethod
     def get_hierarchy_path(cls) -> str:

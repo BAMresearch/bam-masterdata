@@ -87,10 +87,10 @@ class SchemaRegistry(BaseModel):
 
     def validate_schema(self) -> None:
         """
-        Check reference targets and shared property definitions.
+        Check object hierarchies, reference targets and shared property definitions.
 
         Raises:
-            SchemaValidationError: If reference targets are missing or a property
-                code has conflicting definitions across object types.
+            SchemaValidationError: If any of these checks fail. The exception
+                contains all issues in registry order.
         """
         validation.validate_schema(self)

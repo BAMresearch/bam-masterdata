@@ -1,6 +1,7 @@
 import pytest
 
 from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
+from bam_masterdata.metadata.entities import ObjectType
 from bam_masterdata.metadata.registry import SchemaRegistry
 from bam_masterdata.metadata.validation import SchemaIssue, SchemaValidationError
 from tests.schemas import ActivityStatus, Root, Sample
@@ -215,4 +216,73 @@ class TestSharedProperties:
                 first_object_code="A",
                 differing_fields=("metadata",),
             ),
+        )
+
+
+class TestHierarchyValidation:
+    """Check declared ancestors by identity within the selected registry."""
+
+    def test_local_extension(self):
+        """Skip local extensions and allow registration in any order."""
+
+        class LocalSample(Sample):
+            pass
+
+        class Powder(LocalSample):
+            defs = ObjectTypeDef(code="POWDER", description="Powder", code_prefix="PWD")
+
+        registry = SchemaRegistry(object_types=[Powder, Sample, Root])
+
+        assert registry.validate_schema() is None
+
+    @pytest.mark.parametrize("version", ["v0", "v1"])
+    def test_missing_ancestors(self, version):
+        """Report all missing ancestors from root to parent in either version."""
+
+        class Powder(Sample):
+            defs = ObjectTypeDef(code="POWDER", description="Powder", code_prefix="PWD")
+
+        registry = SchemaRegistry(version=version, object_types=[Powder])
+
+        with pytest.raises(SchemaValidationError) as exc:
+            registry.validate_schema()
+
+        assert exc.value.errors == (
+            SchemaIssue("missing_ancestor", "POWDER", target_code="ROOT"),
+            SchemaIssue("missing_ancestor", "POWDER", target_code="SAMPLE"),
+        )
+        assert exc.value.version == version
+
+    def test_ancestor_mismatch(self):
+        """A different class with identical metadata cannot stand in for Root."""
+
+        class OtherRoot(ObjectType):
+            defs = Root.defs
+
+        registry = SchemaRegistry(object_types=[OtherRoot, Sample])
+
+        with pytest.raises(SchemaValidationError) as exc:
+            registry.validate_schema()
+
+        assert exc.value.errors == (
+            SchemaIssue("ancestor_mismatch", "SAMPLE", target_code="ROOT"),
+        )
+
+    def test_ambiguous_hierarchy(self):
+        """Keep checking references even if the hierarchy has multiple parents."""
+
+        class Combined(Sample, Activity):
+            defs = ObjectTypeDef(
+                code="COMBINED", description="Combined", code_prefix="C"
+            )
+
+        registry = SchemaRegistry(object_types=[Root, Sample, Activity, Combined])
+
+        with pytest.raises(SchemaValidationError) as exc:
+            registry.validate_schema()
+
+        assert exc.value.errors == (
+            SchemaIssue("unknown_vocabulary", "ACTIVITY", "STATUS", "ACTIVITY_STATUS"),
+            SchemaIssue("ambiguous_hierarchy", "COMBINED"),
+            SchemaIssue("unknown_vocabulary", "COMBINED", "STATUS", "ACTIVITY_STATUS"),
         )

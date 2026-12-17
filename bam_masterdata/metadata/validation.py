@@ -9,35 +9,55 @@ flowchart TD
 """
 
 import json
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from bam_masterdata.metadata.definitions import PropertyTypeDef
 
 if TYPE_CHECKING:
+    from bam_masterdata.metadata.entities import ObjectType
     from bam_masterdata.metadata.registry import SchemaRegistry
 
 
 @dataclass(frozen=True)
 class SchemaIssue:
     """
-    Describe a problem with an effective property assignment.
+    Describe a problem with an object type or an effective property assignment.
 
-    Missing references identify the target code. Conflicts identify the first
-    registered type using this property code and all differing definition fields.
+    Hierarchy issues omit property_code. target_code identifies an ancestor or
+    reference target. Property conflicts identify the first registered type
+    using the code and all differing definition fields.
     """
 
     kind: Literal[
-        "unknown_vocabulary", "unknown_object_type", "conflicting_property_definition"
+        "unknown_vocabulary",
+        "unknown_object_type",
+        "conflicting_property_definition",
+        "missing_ancestor",
+        "ancestor_mismatch",
+        "ambiguous_hierarchy",
     ]
     object_code: str
-    property_code: str
+    property_code: str | None = None
     target_code: str | None = None
     first_object_code: str | None = None
     differing_fields: tuple[str, ...] = ()
 
     def __str__(self) -> str:
-        """Identify the affected assignment and the cause of the failure."""
+        """Identify the affected type or property and the cause of the failure."""
+        if self.kind == "missing_ancestor":
+            return f"{self.object_code} requires unregistered ancestor {self.target_code!r}."
+        if self.kind == "ancestor_mismatch":
+            return (
+                f"{self.object_code} inherits from a different class than the one "
+                f"registered as {self.target_code!r}."
+            )
+        if self.kind == "ambiguous_hierarchy":
+            return (
+                f"{self.object_code} has multiple ObjectType parents in its hierarchy."
+            )
+
         location = f"{self.object_code}.{self.property_code}"
         if self.kind == "conflicting_property_definition":
             first = f"{self.first_object_code}.{self.property_code}"
@@ -83,22 +103,62 @@ def _definition_differences(
     return tuple(differences)
 
 
+def _hierarchy_issues(
+    registry: "SchemaRegistry", cls: type["ObjectType"]
+) -> Iterator[SchemaIssue]:
+    """
+    Check every declared ancestor by code and Python class identity.
+
+    The final class is the registered type itself. An ambiguous hierarchy
+    has no unique path, so report it and leave property checks to the caller.
+    """
+    code = cls.defs.code
+    try:
+        hierarchy = cls.get_hierarchy_classes()
+    except ValueError:
+        yield SchemaIssue("ambiguous_hierarchy", code)
+        return
+
+    for ancestor in hierarchy[:-1]:
+        target = ancestor.defs.code
+        if not registry.has_object_type(target):
+            yield SchemaIssue("missing_ancestor", code, target_code=target)
+        elif registry.get_object_type(target) is not ancestor:
+            yield SchemaIssue("ancestor_mismatch", code, target_code=target)
+
+
 def validate_schema(registry: "SchemaRegistry") -> None:
     """
-    Check reference targets and shared property definitions in one registry.
+    Check object hierarchies, reference targets and shared property definitions.
 
-    Inspect each type's effective properties after inheritance and overrides.
+    Check declared ancestors before each type's effective property assignments.
     The special target (ALL) allows any registered object type. Compare each
     reuse of a property code with its first occurrence in registry order.
 
+    ```flowchart TD
+        A["Registered object type"] --> B["Check declared ancestors"]
+        B --> C["Iterate over effective properties"]
+        C --> D["Check vocabulary and object references"]
+        D --> E["Compare shared property definitions"]
+        E --> F{"More properties?"}
+        F -->|Yes| C
+        F -->|No| G{"More object types?"}
+        G -->|Yes| A
+        G -->|No| H{"Issues collected?"}
+        H -->|Yes| I["Raise SchemaValidationError"]
+        H -->|No| J["Return None"]
+    ```
+
     Raises:
-        SchemaValidationError: If references are unresolved or definitions
-            conflict. Each assignment can contribute both kinds of issue.
+        SchemaValidationError: If any hierarchy, reference or shared definition
+            is inconsistent. All issues are reported in registry order.
     """
     errors: list[SchemaIssue] = []
     first_by_code: dict[str, tuple[str, PropertyTypeDef]] = {}
 
     for cls in registry.object_types:
+        errors.extend(_hierarchy_issues(registry, cls))
+
         for prop in cls.properties:
             vocab = prop.vocabulary_code
             target = prop.object_code
