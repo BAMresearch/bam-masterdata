@@ -437,3 +437,129 @@ class TestInstanceValidation:
             registry.validate_instance(Combined())
 
         assert exc.value.errors == (InstanceIssue("ambiguous_hierarchy"),)
+
+    def test_reference_errors(self, registry):
+        """Collect missing values, exact term failures and incompatible list items."""
+        record = Activity(status="Planned", inputs=[Sample(), Root(), "/LAB/P/S1"])
+
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(record)
+
+        assert exc.value.errors == (
+            InstanceIssue("missing_mandatory", "ACTIVITY", "$NAME"),
+            InstanceIssue("unknown_term", "ACTIVITY", "STATUS", "ACTIVITY_STATUS"),
+            InstanceIssue("incompatible_object", "ACTIVITY", "INPUTS", "SAMPLE", 1),
+        )
+        assert "ACTIVITY.INPUTS[1]" in str(exc.value)
+
+    def test_local_vocabulary(self, registry):
+        """Check each code in a multivalued property declared only on the extension."""
+
+        class Run(Activity):
+            history = Activity.status.model_copy(
+                update={"code": "HISTORY", "multivalued": True}
+            )
+
+        run = Run(name="Test", status="PLANNED", history=["bad", "COMPLETED", "bad"])
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(run)
+
+        assert exc.value.errors == (
+            InstanceIssue("unknown_term", "ACTIVITY", "HISTORY", "ACTIVITY_STATUS", 0),
+            InstanceIssue("unknown_term", "ACTIVITY", "HISTORY", "ACTIVITY_STATUS", 2),
+        )
+
+    def test_polymorphism(self, registry):
+        """Accept registered subtypes, local extensions and unresolved identifiers."""
+
+        class Powder(Sample):
+            defs = ObjectTypeDef(code="POWDER", description="Powder", code_prefix="PWD")
+
+        class LocalPowder(Powder):
+            pass
+
+        extended = SchemaRegistry(
+            object_types=[*registry.object_types, Powder],
+            vocabularies=registry.vocabularies,
+        )
+        record = Activity(
+            name="Test",
+            status="PLANNED",
+            inputs=[Powder(), LocalPowder(), "/LAB/P/S1"],
+            related=Root(),
+        )
+        assert extended.validate_instance(record) is None
+
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(record)
+
+        assert exc.value.errors == (
+            InstanceIssue("invalid_reference", "ACTIVITY", "INPUTS", "SAMPLE", 0),
+            InstanceIssue("invalid_reference", "ACTIVITY", "INPUTS", "SAMPLE", 1),
+        )
+
+    def test_external_object_references(self, registry):
+        """Preserve openBIS identifiers and permIDs for later server lookup."""
+        identifier = "/LAB/P/S1"
+        perm_id = "20170518112808649-52"
+        record = Activity(
+            name="Test",
+            status="PLANNED",
+            inputs=[identifier, perm_id],
+            related=perm_id,
+        )
+
+        assert registry.validate_instance(record) is None
+        assert record.inputs == [identifier, perm_id]
+        assert record.related == perm_id
+
+    def test_all_requires_membership(self, registry):
+        """Even an unrestricted reference must belong to the selected registry."""
+
+        class OtherSample(Root):
+            defs = Sample.defs
+
+        record = Activity(name="Test", status="PLANNED", related=OtherSample())
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(record)
+
+        assert exc.value.errors == (
+            InstanceIssue("invalid_reference", "ACTIVITY", "RELATED", "(ALL)"),
+        )
+
+    def test_missing_local_targets(self, registry):
+        """Report unresolved local targets once per property before checking items."""
+
+        class Run(Activity):
+            status = Activity.status.model_copy(update={"vocabulary_code": "STATE"})
+            inputs = Activity.inputs.model_copy(update={"object_code": "PERSON"})
+
+        run = Run(name="Test", status="PLANNED", inputs=["P1", "P2"])
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(run)
+
+        assert exc.value.errors == (
+            InstanceIssue("unknown_vocabulary", "ACTIVITY", "STATUS", "STATE"),
+            InstanceIssue("unknown_object_type", "ACTIVITY", "INPUTS", "PERSON"),
+        )
+
+    def test_cyclic_reference(self, registry):
+        """A reference to the record itself must not trigger recursive validation."""
+        record = Activity(name="Test", status="PLANNED")
+        record.related = record
+
+        assert registry.validate_instance(record) is None
+
+    def test_in_place_edit(self, registry):
+        """Detect invalid items appended after assignment without modifying the list."""
+        record = Activity(name="Test", status="PLANNED", inputs=[Sample()])
+        record.inputs.extend([" ", ObjectType()])
+
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(record)
+
+        assert exc.value.errors == (
+            InstanceIssue("invalid_reference", "ACTIVITY", "INPUTS", "SAMPLE", 1),
+            InstanceIssue("invalid_reference", "ACTIVITY", "INPUTS", "SAMPLE", 2),
+        )
+        assert len(record.inputs) == 3

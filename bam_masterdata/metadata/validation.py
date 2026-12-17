@@ -81,28 +81,53 @@ class SchemaValidationError(ValueError):
 @dataclass(frozen=True)
 class InstanceIssue:
     """
-    Describe a problem with one record or one of its assigned properties.
+    Describe a record or property failure without storing submitted values.
 
-    object_code identifies the declared schema type. The exception holds the
-    record identifier.
-    An ambiguous local hierarchy has no unique object code.
+    object_code identifies the declared owner. target_code identifies the
+    expected vocabulary or object type. index is zero-based for list items
+    and None for scalar values or errors affecting the whole property.
     """
 
     kind: Literal[
-        "unregistered_type", "type_mismatch", "ambiguous_hierarchy", "missing_mandatory"
+        "unregistered_type",
+        "type_mismatch",
+        "ambiguous_hierarchy",
+        "missing_mandatory",
+        "unknown_vocabulary",
+        "unknown_object_type",
+        "unknown_term",
+        "invalid_reference",
+        "incompatible_object",
     ]
     object_code: str | None = None
     property_code: str | None = None
+    target_code: str | None = None
+    index: int | None = None
 
     def __str__(self) -> str:
-        """Explain the failure without including the submitted property value."""
+        """Locate the failing property or list item in the record."""
         if self.kind == "ambiguous_hierarchy":
             return "The instance has multiple ObjectType parents in its hierarchy."
         if self.kind == "unregistered_type":
             return f"Object type {self.object_code!r} is not registered."
         if self.kind == "type_mismatch":
             return f"A different class is registered as {self.object_code!r}."
-        return f"{self.object_code}.{self.property_code} requires a value."
+
+        location = f"{self.object_code}.{self.property_code}"
+        if self.index is not None:
+            location += f"[{self.index}]"
+
+        if self.kind == "missing_mandatory":
+            return f"{location} requires a value."
+        if self.kind == "unknown_term":
+            return f"{location} requires a term from {self.target_code!r}."
+        if self.kind == "invalid_reference":
+            return f"{location} requires a registered object or a nonblank identifier."
+        if self.kind == "incompatible_object":
+            return f"{location} requires {self.target_code!r} or a subtype."
+
+        problem = self.kind.replace("_", " ")
+        return f"{location} refers to an {problem} {self.target_code!r}."
 
 
 class InstanceValidationError(ValueError):
@@ -249,43 +274,127 @@ def _is_missing(prop: PropertyTypeDef, value: object) -> bool:
     return prop.multivalued and value == []
 
 
+def _membership_issue(
+    registry: "SchemaRegistry", cls: type[ObjectType]
+) -> InstanceIssue | None:
+    """
+    Resolve a concrete subclass to its nearest explicit definition.
+
+    Apply the same class identity check to records and referenced objects
+    without inspecting the referenced object's properties.
+    """
+    try:
+        declared = cls.get_hierarchy_classes()[-1]
+    except ValueError:
+        return InstanceIssue("ambiguous_hierarchy")
+
+    code = declared.defs.code
+    if not registry.has_object_type(code):
+        return InstanceIssue("unregistered_type", code)
+    if registry.get_object_type(code) is not declared:
+        return InstanceIssue("type_mismatch", code)
+    return None
+
+
+def _reference_issues(
+    registry: "SchemaRegistry", code: str, prop: PropertyTypeDef, value: object
+) -> Iterator[InstanceIssue]:
+    """
+    Resolve one populated assignment and report each incompatible item.
+
+    Check vocabulary codes exactly. Defer lookup of openBIS identifiers and
+    permIDs to the integration layer. Python objects must belong to this
+    registry even when the target is (ALL).
+    """
+    items = value if isinstance(value, list) else (value,)
+
+    if prop.vocabulary_code is not None:
+        target = prop.vocabulary_code
+        if not registry.has_vocabulary(target):
+            yield InstanceIssue("unknown_vocabulary", code, prop.code, target)
+            return
+
+        vocabulary = registry.get_vocabulary(target)
+        for i, term in enumerate(items):
+            if not isinstance(term, str) or not vocabulary.has_term(term):
+                index = i if prop.multivalued else None
+                yield InstanceIssue("unknown_term", code, prop.code, target, index)
+
+    elif prop.object_code is not None:
+        target = prop.object_code
+        expected = None
+        if target != "(ALL)":
+            if not registry.has_object_type(target):
+                yield InstanceIssue("unknown_object_type", code, prop.code, target)
+                return
+            expected = registry.get_object_type(target)
+
+        for i, item in enumerate(items):
+            index = i if prop.multivalued else None
+            if isinstance(item, str) and item.strip():
+                continue
+            if (
+                not isinstance(item, ObjectType)
+                or type(item) is ObjectType
+                or _membership_issue(registry, type(item)) is not None
+            ):
+                yield InstanceIssue("invalid_reference", code, prop.code, target, index)
+            elif expected is not None and not isinstance(item, expected):
+                yield InstanceIssue(
+                    "incompatible_object", code, prop.code, target, index
+                )
+
+
 def validate_instance(registry: "SchemaRegistry", instance: ObjectType) -> None:
     """
-    Validate membership and collect missing mandatory values for one record.
+    Check membership, mandatory values and references for a single record.
 
-    The nearest explicitly declared type determines registry membership.
-    The concrete class supplies the effective assignments, including local
-    overrides in either direction. Referenced records are not visited.
+    Local overrides determine the effective assignments. Collect all property
+    failures in declaration order without recursively validating linked records.
+
+    ```flowchart TD
+        A["Object instance"] --> B["Resolve declared object type"]
+        B --> C{"Registered class matches?"}
+        C -->|No| D["Raise membership error"]
+        C -->|Yes| E["Read effective property"]
+        E --> F{"Missing value?"}
+        F -->|Yes| G["Check mandatory flag"]
+        F -->|No| H{"Reference type?"}
+        H -->|Vocabulary| I["Check term membership"]
+        H -->|Object| J["Check registry and subtype"]
+        H -->|Other| K["Continue"]
+        G --> L["Collect issues"]
+        I --> L
+        J --> L
+        K --> L
+        L --> M{"More properties?"}
+        M -->|Yes| E
+        M -->|No| N{"Any issues?"}
+        N -->|Yes| O["Raise InstanceValidationError"]
+        N -->|No| P["Return None"]
+    ```
 
     Raises:
         TypeError: If the argument is not a concrete ObjectType instance.
-        InstanceValidationError: If membership fails or required values are missing.
+        InstanceValidationError: If membership or property checks fail.
     """
     cls = type(instance)
     if not isinstance(instance, ObjectType) or cls is ObjectType:
         raise TypeError("Expected an instance of an ObjectType subclass.")
 
-    try:
-        declared = cls.get_hierarchy_classes()[-1]
-    except ValueError as exc:
-        raise InstanceValidationError(
-            registry.version, instance, [InstanceIssue("ambiguous_hierarchy")]
-        ) from exc
+    issue = _membership_issue(registry, cls)
+    if issue is not None:
+        raise InstanceValidationError(registry.version, instance, [issue])
 
-    code = declared.defs.code
-    if not registry.has_object_type(code):
-        raise InstanceValidationError(
-            registry.version, instance, [InstanceIssue("unregistered_type", code)]
-        )
-    if registry.get_object_type(code) is not declared:
-        raise InstanceValidationError(
-            registry.version, instance, [InstanceIssue("type_mismatch", code)]
-        )
+    code = cls.defs.code
+    errors: list[InstanceIssue] = []
+    for prop in cls.properties:
+        value = instance._values.get(prop.code)
+        if _is_missing(prop, value):
+            if prop.mandatory:
+                errors.append(InstanceIssue("missing_mandatory", code, prop.code))
+        else:
+            errors.extend(_reference_issues(registry, code, prop, value))
 
-    errors = [
-        InstanceIssue("missing_mandatory", code, prop.code)
-        for prop in cls.properties
-        if prop.mandatory and _is_missing(prop, instance._values.get(prop.code))
-    ]
     if errors:
         raise InstanceValidationError(registry.version, instance, errors)
