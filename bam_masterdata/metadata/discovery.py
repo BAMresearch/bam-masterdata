@@ -12,6 +12,7 @@ import re
 from collections.abc import Iterator
 from importlib import import_module
 from operator import attrgetter
+from pathlib import Path
 from pkgutil import walk_packages
 from types import ModuleType
 
@@ -63,6 +64,7 @@ def discover_schema(version: str) -> SchemaRegistry:
 
     return SchemaRegistry(
         version=version,
+        source_root=Path(next(iter(package.__path__))).resolve(),
         object_types=tuple(sorted(object_types, key=order)),
         vocabularies=tuple(sorted(vocabularies, key=order)),
     )

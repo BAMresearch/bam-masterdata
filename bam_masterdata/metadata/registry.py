@@ -7,18 +7,20 @@ flowchart TD
     D --> C
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
+from pathlib import Path
 from types import MappingProxyType
 from typing import Self, TypeVar
 
 from pydantic import (
     BaseModel,
     ConfigDict,
+    Field,
     PrivateAttr,
     model_validator,
 )
 
-from bam_masterdata.metadata import validation
+from bam_masterdata.metadata import selection, validation
 from bam_masterdata.metadata.entities import ObjectType, Vocabulary
 
 _T = TypeVar("_T", ObjectType, Vocabulary)
@@ -56,6 +58,7 @@ class SchemaRegistry(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     version: str | None = None
+    source_root: Path | None = Field(default=None, exclude=True, repr=False)
     object_types: tuple[type[ObjectType], ...] = ()
     vocabularies: tuple[type[Vocabulary], ...] = ()
 
@@ -108,3 +111,22 @@ class SchemaRegistry(BaseModel):
             InstanceValidationError: If membership or property checks fail.
         """
         validation.validate_instance(self, instance)
+
+    def select_schema(
+        self,
+        *,
+        object_types: Iterable[str | type[ObjectType]] | None = None,
+        vocabularies: Iterable[str | type[Vocabulary]] | None = None,
+        modules: Iterable[str] | None = None,
+        paths: Iterable[str | Path] | None = None,
+        include_descendants: bool = False,
+    ) -> selection.SchemaSelection:
+        """Select registered definitions by code, class, module or source path."""
+        return selection.select_schema(
+            self,
+            object_types=object_types,
+            vocabularies=vocabularies,
+            modules=modules,
+            paths=paths,
+            include_descendants=include_descendants,
+        )
