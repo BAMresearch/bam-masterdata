@@ -94,3 +94,17 @@ class SchemaRegistry(BaseModel):
                 contains all issues in registry order.
         """
         validation.validate_schema(self)
+
+    def validate_instance(self, instance: ObjectType) -> None:
+        """
+        Check membership and mandatory values for one record.
+
+        Local subclasses may make assigned properties optional or mandatory
+        without changing the registered type.
+
+        Raises:
+            TypeError: If the argument is not a concrete ObjectType instance.
+            InstanceValidationError: If the record does not belong to this
+                registry or is missing required values.
+        """
+        validation.validate_instance(self, instance)

@@ -1,9 +1,18 @@
 import pytest
 
-from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
+from bam_masterdata.metadata.definitions import (
+    DataType,
+    ObjectTypeDef,
+    PropertyTypeAssignment,
+)
 from bam_masterdata.metadata.entities import ObjectType
 from bam_masterdata.metadata.registry import SchemaRegistry
-from bam_masterdata.metadata.validation import SchemaIssue, SchemaValidationError
+from bam_masterdata.metadata.validation import (
+    InstanceIssue,
+    InstanceValidationError,
+    SchemaIssue,
+    SchemaValidationError,
+)
 from tests.schemas import ActivityStatus, Root, Sample
 
 
@@ -286,3 +295,145 @@ class TestHierarchyValidation:
             SchemaIssue("ambiguous_hierarchy", "COMBINED"),
             SchemaIssue("unknown_vocabulary", "COMBINED", "STATUS", "ACTIVITY_STATUS"),
         )
+
+
+class TestInstanceValidation:
+    """Check one record against the selected schema without traversing references."""
+
+    @pytest.fixture
+    def registry(self):
+        """Provide a complete schema for samples and activities."""
+        return SchemaRegistry(
+            version="v1",
+            object_types=[Root, Sample, Activity],
+            vocabularies=[ActivityStatus],
+        )
+
+    @pytest.mark.parametrize("value", [Sample, ObjectType(), None])
+    def test_invalid_argument(self, registry, value):
+        """Reject classes, the framework base instance and unrelated values."""
+        with pytest.raises(TypeError, match="ObjectType"):
+            registry.validate_instance(value)
+
+    def test_missing_values(self, registry):
+        """Collect inherited and explicitly cleared fields without changing the record."""
+        sample = Sample(code="S1", sample_id=None)
+
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(sample)
+
+        assert exc.value.version == "v1"
+        assert exc.value.instance_code == "S1"
+        assert exc.value.errors == (
+            InstanceIssue("missing_mandatory", "SAMPLE", "$NAME"),
+            InstanceIssue("missing_mandatory", "SAMPLE", "SAMPLE_ID"),
+        )
+        assert sample._values == {"SAMPLE_ID": None}
+
+        sample.name = "Steel"
+        sample.sample_id = "A1"
+        assert registry.validate_instance(sample) is None
+
+    @pytest.mark.parametrize(
+        "data_type, value",
+        [
+            (DataType.VARCHAR, ""),
+            (DataType.MULTILINE_VARCHAR, " \t "),
+        ],
+    )
+    def test_blank_text(self, registry, data_type, value):
+        """Required text must contain a non-whitespace character."""
+
+        class Note(Root):
+            text = Root.name.model_copy(update={"code": "TEXT", "data_type": data_type})
+
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(Note(name="Note", text=value))
+
+        assert exc.value.errors == (InstanceIssue("missing_mandatory", "ROOT", "TEXT"),)
+
+    @pytest.mark.parametrize(
+        "data_type, value",
+        [
+            (DataType.INTEGER, 0),
+            (DataType.REAL, 0.0),
+            (DataType.BOOLEAN, False),
+            (DataType.ARRAY_INTEGER, []),
+            (DataType.JSON, {}),
+        ],
+    )
+    def test_present_values(self, registry, data_type, value):
+        """A required local field accepts zero, False and empty arrays or JSON."""
+
+        class Reading(Root):
+            result = Root.name.model_copy(
+                update={"code": "RESULT", "data_type": data_type}
+            )
+
+        reading = Reading(name="Test")
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(reading)
+
+        assert exc.value.errors == (
+            InstanceIssue("missing_mandatory", "ROOT", "RESULT"),
+        )
+        reading.result = value
+        assert registry.validate_instance(reading) is None
+
+    def test_local_overrides(self, registry):
+        """Relax and tighten requirements locally without changing Activity."""
+
+        class Run(Activity):
+            name = Activity.name.model_copy(update={"mandatory": False})
+            inputs = Activity.inputs.model_copy(update={"mandatory": True})
+
+        run = Run(status="PLANNED", inputs=[])
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(run)
+
+        assert exc.value.errors == (
+            InstanceIssue("missing_mandatory", "ACTIVITY", "INPUTS"),
+        )
+
+        run.inputs = [Sample()]
+        assert registry.validate_instance(run) is None
+
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(Activity(status="PLANNED", inputs=[]))
+
+        assert exc.value.errors == (
+            InstanceIssue("missing_mandatory", "ACTIVITY", "$NAME"),
+        )
+
+    def test_unregistered_type(self, registry):
+        """An explicit definition cannot fall back to a registered parent."""
+
+        class Powder(Sample):
+            defs = ObjectTypeDef(code="POWDER", description="Powder", code_prefix="PWD")
+
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(Powder())
+
+        assert exc.value.errors == (InstanceIssue("unregistered_type", "POWDER"),)
+
+    def test_type_mismatch(self, registry):
+        """A matching code does not establish Python class identity."""
+
+        class OtherSample(Root):
+            defs = Sample.defs
+
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(OtherSample())
+
+        assert exc.value.errors == (InstanceIssue("type_mismatch", "SAMPLE"),)
+
+    def test_ambiguous_hierarchy(self, registry):
+        """Reject a local extension without a unique declared lineage."""
+
+        class Combined(Sample, Activity):
+            pass
+
+        with pytest.raises(InstanceValidationError) as exc:
+            registry.validate_instance(Combined())
+
+        assert exc.value.errors == (InstanceIssue("ambiguous_hierarchy"),)

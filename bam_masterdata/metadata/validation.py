@@ -13,10 +13,10 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
-from bam_masterdata.metadata.definitions import PropertyTypeDef
+from bam_masterdata.metadata.definitions import DataType, PropertyTypeDef
+from bam_masterdata.metadata.entities import ObjectType
 
 if TYPE_CHECKING:
-    from bam_masterdata.metadata.entities import ObjectType
     from bam_masterdata.metadata.registry import SchemaRegistry
 
 
@@ -78,6 +78,49 @@ class SchemaValidationError(ValueError):
         super().__init__("\n".join([heading, *map(str, self.errors)]))
 
 
+@dataclass(frozen=True)
+class InstanceIssue:
+    """
+    Describe a problem with one record or one of its assigned properties.
+
+    object_code identifies the declared schema type. The exception holds the
+    record identifier.
+    An ambiguous local hierarchy has no unique object code.
+    """
+
+    kind: Literal[
+        "unregistered_type", "type_mismatch", "ambiguous_hierarchy", "missing_mandatory"
+    ]
+    object_code: str | None = None
+    property_code: str | None = None
+
+    def __str__(self) -> str:
+        """Explain the failure without including the submitted property value."""
+        if self.kind == "ambiguous_hierarchy":
+            return "The instance has multiple ObjectType parents in its hierarchy."
+        if self.kind == "unregistered_type":
+            return f"Object type {self.object_code!r} is not registered."
+        if self.kind == "type_mismatch":
+            return f"A different class is registered as {self.object_code!r}."
+        return f"{self.object_code}.{self.property_code} requires a value."
+
+
+class InstanceValidationError(ValueError):
+    """Report one record's validation issues in property declaration order."""
+
+    def __init__(
+        self, version: str | None, instance: ObjectType, errors: list[InstanceIssue]
+    ) -> None:
+        self.version = version
+        self.instance_code = instance.code
+        self.errors = tuple(errors)
+        heading = (
+            f"Instance validation failed for {type(instance).__name__} "
+            f"({instance.code or 'no code'}) in {version or 'an unversioned schema'}"
+        )
+        super().__init__("\n".join([heading, *map(str, self.errors)]))
+
+
 def _definition_differences(
     first: PropertyTypeDef, current: PropertyTypeDef
 ) -> tuple[str, ...]:
@@ -104,7 +147,7 @@ def _definition_differences(
 
 
 def _hierarchy_issues(
-    registry: "SchemaRegistry", cls: type["ObjectType"]
+    registry: "SchemaRegistry", cls: type[ObjectType]
 ) -> Iterator[SchemaIssue]:
     """
     Check every declared ancestor by code and Python class identity.
@@ -195,3 +238,54 @@ def validate_schema(registry: "SchemaRegistry") -> None:
 
     if errors:
         raise SchemaValidationError(registry.version, errors)
+
+
+def _is_missing(prop: PropertyTypeDef, value: object) -> bool:
+    """Treat absent values, blank text and empty reference selections as missing."""
+    if value is None:
+        return True
+    if prop.data_type in (DataType.VARCHAR, DataType.MULTILINE_VARCHAR):
+        return isinstance(value, str) and not value.strip()
+    return prop.multivalued and value == []
+
+
+def validate_instance(registry: "SchemaRegistry", instance: ObjectType) -> None:
+    """
+    Validate membership and collect missing mandatory values for one record.
+
+    The nearest explicitly declared type determines registry membership.
+    The concrete class supplies the effective assignments, including local
+    overrides in either direction. Referenced records are not visited.
+
+    Raises:
+        TypeError: If the argument is not a concrete ObjectType instance.
+        InstanceValidationError: If membership fails or required values are missing.
+    """
+    cls = type(instance)
+    if not isinstance(instance, ObjectType) or cls is ObjectType:
+        raise TypeError("Expected an instance of an ObjectType subclass.")
+
+    try:
+        declared = cls.get_hierarchy_classes()[-1]
+    except ValueError as exc:
+        raise InstanceValidationError(
+            registry.version, instance, [InstanceIssue("ambiguous_hierarchy")]
+        ) from exc
+
+    code = declared.defs.code
+    if not registry.has_object_type(code):
+        raise InstanceValidationError(
+            registry.version, instance, [InstanceIssue("unregistered_type", code)]
+        )
+    if registry.get_object_type(code) is not declared:
+        raise InstanceValidationError(
+            registry.version, instance, [InstanceIssue("type_mismatch", code)]
+        )
+
+    errors = [
+        InstanceIssue("missing_mandatory", code, prop.code)
+        for prop in cls.properties
+        if prop.mandatory and _is_missing(prop, instance._values.get(prop.code))
+    ]
+    if errors:
+        raise InstanceValidationError(registry.version, instance, errors)
