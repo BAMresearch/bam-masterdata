@@ -1,23 +1,9 @@
 from pathlib import Path
 
-from bam_masterdata.metadata.definitions import DataType, PropertyTypeAssignment
-from bam_masterdata.metadata.entities import ObjectType
+from bam_masterdata.metadata.definitions import DataType
 from bam_masterdata.metadata.registry import SchemaRegistry
 from bam_masterdata.metadata.validation import SchemaValidationError
 from bam_masterdata.schema_explorer.models import SchemaEdge, SchemaExport, SchemaNode
-
-
-def _property_origins(cls: type[ObjectType]) -> dict[str, str]:
-    """Identify the declaration of each effective assignment, including overrides."""
-    by_name = {}
-
-    for base in reversed(cls.__mro__):
-        for name, value in vars(base).items():
-            if isinstance(value, PropertyTypeAssignment):
-                owner = getattr(base, "defs", cls.defs)
-                by_name[name] = (value.code, owner.code)
-
-    return dict(by_name.values())
 
 
 def export_schema(registry: SchemaRegistry) -> SchemaExport:
@@ -63,7 +49,7 @@ def export_schema(registry: SchemaRegistry) -> SchemaExport:
                 description=cls.defs.description,
                 iri=cls.defs.iri or [],
                 properties=list(cls.properties),
-                property_origins=_property_origins(cls),
+                property_origins=dict(cls.property_origins),
             )
         )
 

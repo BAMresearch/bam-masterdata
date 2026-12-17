@@ -71,7 +71,8 @@ class ObjectType:
 
     Properties are collected in declaration order, including inherited
     assignments. Subclasses can extend or override inherited properties
-    while preserving their original positions.
+    while preserving their original positions. The property_origins mapping
+    identifies the object type declaring each effective assignment by code.
     """
 
     code: str | None
@@ -80,6 +81,7 @@ class ObjectType:
     defs: ClassVar[ObjectTypeDef]
 
     properties: ClassVar[tuple[PropertyTypeAssignment, ...]] = ()
+    property_origins: ClassVar[Mapping[str, str]] = MappingProxyType({})
 
     _properties_by_code: ClassVar[Mapping[str, PropertyTypeAssignment]] = (
         MappingProxyType({})
@@ -95,6 +97,7 @@ class ObjectType:
 
         for name in (
             "properties",
+            "property_origins",
             "_properties_by_code",
             "_values",
             "code",
@@ -110,10 +113,12 @@ class ObjectType:
 
         # Resolve overrides by attribute name, preserving inherited positions.
         by_name: dict[str, PropertyTypeAssignment] = {}
+        origins: dict[str, str] = {}
         for base in reversed(cls.__mro__):
             for name, value in vars(base).items():
                 if isinstance(value, PropertyTypeAssignment):
                     by_name[name] = value
+                    origins[name] = getattr(base, "defs", cls.defs).code
                 elif name in by_name:
                     raise TypeError(
                         f"{base.__name__}.{name} must be a PropertyTypeAssignment."
@@ -132,6 +137,9 @@ class ObjectType:
 
         cls._properties_by_code = MappingProxyType(by_code)
         cls.properties = tuple(by_code.values())
+        cls.property_origins = MappingProxyType(
+            {prop.code: origins[name] for name, prop in by_name.items()}
+        )
 
     def __init__(self, *, code: str | None = None, **values: object) -> None:
         """

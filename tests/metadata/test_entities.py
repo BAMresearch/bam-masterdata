@@ -127,6 +127,19 @@ class TestObjectType:
         assert Root.properties == (Root.name,)
         assert Sample.properties == (Root.name, Sample.sample_id)
 
+    def test_property_origins(self):
+        """Track overrides without changing the inherited origin on the parent."""
+
+        class Batch(Sample):
+            defs = ObjectTypeDef(code="BATCH", description="Batch", code_prefix="BAT")
+            name = Root.name.model_copy(update={"mandatory": False})
+
+        assert Sample.property_origins["$NAME"] == "ROOT"
+        assert Batch.property_origins == {"$NAME": "BATCH", "SAMPLE_ID": "SAMPLE"}
+
+        with pytest.raises(TypeError):
+            Batch.property_origins["$NAME"] = "ROOT"
+
     def test_empty_object_type(self):
         """Object types can be declared without properties."""
 
@@ -193,6 +206,7 @@ class TestObjectType:
         "name",
         [
             "properties",
+            "property_origins",
             "_properties_by_code",
             "_values",
             "code",
