@@ -73,7 +73,7 @@ where the `-s` and `-v` options toggle the output verbosity.
 You can also generate a local coverage report:
 
 ```sh
-python -m pytest --cov=src tests
+python -m pytest --cov=bam_masterdata tests
 ```
 
 ### Run auto-formatting and linting
@@ -94,7 +94,7 @@ If some issues are not possible to fix automatically, you will need to visit the
 
 ### Pre-commit hooks (recommended)
 
-We use `pre-commit` to run fast checks automatically on every commit (formatting, linting, secrets scanning, and a repository-specific policy check).
+We use `pre-commit` to run formatting, linting, and secrets scanning on every commit, as well as automatically generate class hierarchy comments and public datamodel imports.
 
 Install once:
 
@@ -148,7 +148,6 @@ It supports:
 - Exploring object types and their properties.
 - Visualizing inheritance relationships.
 - Searching and navigating between object types.
-- Switching between datamodel versions (v0 and v1).
 
 For development instructions, see [Schema Explorer](frontend/README.md).
 

@@ -59,9 +59,6 @@ dev = [
 "Bug Tracker" = "https://github.com/BAMresearch/bam-masterdata/issues"
 "Documentation" = "https://bamresearch.github.io/bam-masterdata/"
 
-[project.scripts]
-bam_masterdata = "bam_masterdata.cli:cli"
-
 [tool.ruff]
 line-length = 88
 indent-width = 4
