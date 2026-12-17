@@ -110,15 +110,20 @@ class TestSharedProperties:
     """Check that a property code has one definition throughout a registry."""
 
     def test_assignment_settings(self):
-        """One property can appear in different sections with different edit rules."""
+        """Allow assignment-specific display rules, requirements and migration history."""
 
         class Batch(Root):
-            defs = ObjectTypeDef(code="BATCH", description="Batch", code_prefix="BAT")
+            defs = ObjectTypeDef(
+                code="BATCH",
+                description="Batch",
+                code_prefix="BAT",
+            )
             identifier = Sample.sample_id.model_copy(
                 update={
                     "mandatory": False,
                     "section": "IDs",
                     "show_in_edit_views": True,
+                    "prev_versions": ["BATCH_ID:v0"],
                 }
             )
 

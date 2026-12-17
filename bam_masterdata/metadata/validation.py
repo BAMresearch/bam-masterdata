@@ -152,12 +152,18 @@ def _definition_differences(
     """
     Compare shared fields in declaration order, excluding assignment settings.
 
+    Each assignment may map the same property to different legacy codes.
+    Preserve prev_versions on the assignment and compare the other fields.
+
     Compare JSON metadata with sorted keys so object key order is irrelevant
     and booleans remain distinct from numbers.
     """
     differences = []
 
     for name in PropertyTypeDef.model_fields:
+        if name == "prev_versions":
+            continue
+
         left = getattr(first, name)
         right = getattr(current, name)
 
