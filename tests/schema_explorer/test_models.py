@@ -45,16 +45,11 @@ def test_schema_node_with_properties():
     assert node.properties[0].code == "START_DATE"
 
 
-@pytest.mark.parametrize("version", ["v0", "v1"])
-def test_schema_export_versions(version):
-    schema = SchemaExport(version=version)
-
-    assert schema.version == version
-
-
-def test_invalid_schema_version():
+@pytest.mark.parametrize("version", ["v0", "v999"])
+def test_invalid_schema_version(version):
+    """Only v1 payloads can be loaded by the Explorer."""
     with pytest.raises(ValidationError):
-        SchemaExport(version="v999")
+        SchemaExport.model_validate({"version": version})
 
 
 def test_schema_edges():
