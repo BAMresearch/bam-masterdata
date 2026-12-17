@@ -18,6 +18,7 @@ from pydantic import (
     model_validator,
 )
 
+from bam_masterdata.metadata import validation
 from bam_masterdata.metadata.entities import ObjectType, Vocabulary
 
 _T = TypeVar("_T", ObjectType, Vocabulary)
@@ -83,3 +84,13 @@ class SchemaRegistry(BaseModel):
     def has_vocabulary(self, code: str) -> bool:
         """Check whether a vocabulary is registered."""
         return code in self._vocabularies_by_code
+
+    def validate_schema(self) -> None:
+        """
+        Check references after all definitions have been registered.
+
+        Raises:
+            SchemaValidationError: If any object type or vocabulary referenced
+                by a property is missing from this registry.
+        """
+        validation.validate_schema(self)
