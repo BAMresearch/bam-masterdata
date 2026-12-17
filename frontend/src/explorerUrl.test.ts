@@ -12,17 +12,10 @@ describe("Explorer URLs", () => {
   it.each([
     ["#/graph/v1", { version: "v1", view: "graph", entityId: null }],
     ["#/graph/v1/ROOT", { version: "v1", view: "graph", entityId: "ROOT" }],
+    ["#/browser/v1", { version: "v1", view: "browser", entityId: null }],
     [
-      "#/browser/v0/EXPERIMENTAL_STEP",
-      { version: "v0", view: "browser", entityId: "EXPERIMENTAL_STEP" },
-    ],
-    [
-      "#/browser/v0/EXPERIMENTAL_STEP.DCPD",
-      {
-        version: "v0",
-        view: "browser",
-        entityId: "EXPERIMENTAL_STEP.DCPD",
-      },
+      "#/browser/v1/SIMULATION",
+      { version: "v1", view: "browser", entityId: "SIMULATION" },
     ],
   ] as const)("parses and formats %s", (hash, expected) => {
     expect(parseExplorerHash(hash)).toEqual(expected);
@@ -30,13 +23,15 @@ describe("Explorer URLs", () => {
   });
 
   it.each([
+    "#/graph/v0",
+    "#/browser/v0/EXPERIMENTAL_STEP",
     "#/graph/v2",
     "#/unknown/v1",
     "#/browser/v1/ROOT/extra",
     "#/browser/v1/%ZZ",
     "#/browser/v1/%2F",
     "#/browser/v1/",
-    "#/v1/ROOT/graph", // Previous route order
+    "#/v1/ROOT/graph",
     "",
   ])("rejects an invalid or absent fragment: %s", (hash) => {
     expect(parseExplorerHash(hash)).toBeNull();
@@ -48,16 +43,14 @@ describe("Explorer URLs", () => {
 });
 
 describe("resolving an entity against the loaded schema", () => {
-  it("preserves a known dotted entity code", () => {
+  it("preserves a known v1 entity", () => {
     const location = {
-      version: "v0" as const,
+      version: "v1" as const,
       view: "browser" as const,
-      entityId: "EXPERIMENTAL_STEP.DCPD",
+      entityId: "SIMULATION",
     };
 
-    expect(
-      resolveExplorerEntity(location, ["EXPERIMENTAL_STEP.DCPD"]),
-    ).toBe(location);
+    expect(resolveExplorerEntity(location, ["SIMULATION"])).toBe(location);
   });
 
   it.each(["graph", "browser"] as const)(

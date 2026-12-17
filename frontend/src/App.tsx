@@ -3,7 +3,6 @@ import type {
   SchemaEdge,
   SchemaExport,
   SchemaNode,
-  SchemaVersion,
 } from "./types/schema";
 import "./App.css";
 import { SchemaGraph } from "./components/SchemaGraph";
@@ -16,7 +15,6 @@ import {
   updateExplorerHistory,
 } from "./explorerUrl";
 
-const versions: SchemaVersion[] = ["v0", "v1"];
 
 function RelationshipHelp() {
   const detailsRef = useRef<HTMLDetailsElement>(null);
@@ -81,14 +79,24 @@ function RelationshipHelp() {
 }
 
 function App() {
-  const [location, setLocation] = useState<ExplorerLocation>(
+  const [requestedLocation, setLocation] = useState<ExplorerLocation>(
     () => parseExplorerHash(window.location.hash) ?? defaultExplorerLocation,
   );
-  const { version, view } = location;
 
   const [schema, setSchema] = useState<SchemaExport | null>(null);
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const location = useMemo(() => {
+    if (!schema) return requestedLocation;
+
+    return resolveExplorerEntity(
+      requestedLocation,
+      schema.nodes.map((node) => node.id),
+    );
+  }, [requestedLocation, schema]);
+
+  const { version, view } = location;
 
   const navigate = useCallback((next: ExplorerLocation, replace = false) => {
     updateExplorerHistory(next, replace);
@@ -96,10 +104,8 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!parseExplorerHash(window.location.hash)) {
-      navigate(defaultExplorerLocation, true);
-    }
-  }, [navigate]);
+    updateExplorerHistory(location, true);
+  }, [location]);
 
   useEffect(() => {
     function restoreLocation() {
@@ -131,10 +137,6 @@ function App() {
     const controller = new AbortController();
 
     async function loadSchema() {
-      setSchema(null);
-      setSearch("");
-      setError(null);
-
       try {
         const response = await fetch(
           `${import.meta.env.BASE_URL}data/schema-${version}.json`,
@@ -170,24 +172,9 @@ function App() {
     return () => controller.abort();
   }, [version]);
 
-  useEffect(() => {
-    if (!schema || schema.version !== version) return;
-
-    const resolved = resolveExplorerEntity(
-      location,
-      schema.nodes.map((node) => node.id),
-    );
-
-    if (resolved !== location) {
-      navigate(resolved, true);
-    }
-  }, [schema, version, location, navigate]);
-
   const selectedId =
-    schema?.version === version
-      ? (location.entityId ??
-        (view === "browser" ? schema.nodes[0]?.id ?? null : null))
-      : null;
+    location.entityId ??
+    (view === "browser" ? schema?.nodes[0]?.id ?? null : null);
 
   const filteredNodes = useMemo(() => {
     if (!schema) return [];
@@ -261,39 +248,16 @@ function App() {
 
       <main className="main-content">
         <section className="page-intro">
-          <div>
-            <h1>Explore the BAM Masterdata model</h1>
-          </div>
+          <h1>Explore the BAM Masterdata model</h1>
 
-          <div className="version-control">
-            <label htmlFor="schema-version">Datamodel version</label>
-
-            <select
-              id="schema-version"
-              value={version}
-              onChange={(event) =>
-                navigate({
-                  version: event.target.value as SchemaVersion,
-                  view: "graph",
-                  entityId: null,
-                })
-              }
-            >
-              {versions.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-
-            {schema && (
-              <div className="schema-stats" aria-label="Schema statistics">
-                <span>{schema.nodes.length} types</span>
-                <span>{inheritanceCount} inheritance</span>
-                <span>{referenceCount} references</span>
-              </div>
-            )}
-          </div>
+          {schema && (
+            <div className="schema-stats" aria-label="Schema statistics">
+              <span>{schema.version}</span>
+              <span>{schema.nodes.length} object types</span>
+              <span>{inheritanceCount} inheritance links</span>
+              <span>{referenceCount} object references</span>
+            </div>
+          )}
         </section>
 
         {error && (
@@ -334,14 +298,13 @@ function App() {
               <section className="graph-view">
                 <div className="graph-view-header">
                   <div>
-                    <h2>Datamodel relationships for {version}</h2>
+                    <h2>Object type hierarchy</h2>
                   </div>
                 </div>
 
                 <SchemaGraph
-                  key={version}
                   schema={schema}
-                  focusedId={view === "graph" ? location.entityId : null}
+                  focusedId={location.entityId}
                   onFocusNode={focusGraphNode}
                   onSelectNode={(id) =>
                     navigate({ version, view: "browser", entityId: id })

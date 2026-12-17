@@ -1,4 +1,4 @@
-import type { SchemaVersion } from "./types/schema";
+import { SCHEMA_VERSION, type SchemaVersion } from "./types/schema";
 
 export type ExplorerView = "graph" | "browser";
 
@@ -9,7 +9,7 @@ export interface ExplorerLocation {
 }
 
 export const defaultExplorerLocation: ExplorerLocation = {
-  version: "v1",
+  version: SCHEMA_VERSION,
   view: "graph",
   entityId: null,
 };
@@ -30,7 +30,7 @@ export function parseExplorerHash(hash: string): ExplorerLocation | null {
   const [view, version, encodedEntityId] = parts;
 
   if (view !== "graph" && view !== "browser") return null;
-  if (version !== "v0" && version !== "v1") return null;
+  if (version !== SCHEMA_VERSION) return null;
 
   if (parts.length === 2) {
     return { version, view, entityId: null };

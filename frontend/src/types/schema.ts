@@ -1,4 +1,5 @@
-export type SchemaVersion = "v0" | "v1";
+export const SCHEMA_VERSION = "v1";
+export type SchemaVersion = typeof SCHEMA_VERSION;
 
 export interface SchemaProperty {
   code: string;

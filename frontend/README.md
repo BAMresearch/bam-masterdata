@@ -7,7 +7,7 @@ The Schema Explorer provides two views:
 - **Graph:** Interactive visualization of object types and their inheritance relationships, with hierarchy-depth filtering, search, and navigation.
 - **Object Browser:** Browse object types, inspect their properties and ontology references, and explore relationships.
 
-The application supports multiple datamodel versions (currently `v0` and `v1`).
+The Explorer loads only v1. Its default route is #/graph/v1.
 
 ## Architecture
 
@@ -17,14 +17,13 @@ It is a static frontend that consumes JSON files generated from the Python datam
 
 ```text
 bam_masterdata/datamodel/
-    ├── v0/
     └── v1/
          │
          ▼
 Python schema exporter
          │
          ▼
-frontend/public/data/schema-v*.json
+frontend/public/data/schema-v1.json
          │
          ▼
 React + Cytoscape.js
@@ -72,13 +71,12 @@ The schema JSON files are in:
 
 ```text
 frontend/public/data/
-├── schema-v0.json
 └── schema-v1.json
 ```
 
-**Note 1:** When modifying object types, properties, or relationships in the Python datamodel, regenerate these JSON files to reflect the changes in the Schema Explorer.
+**Note 1:** When modifying object types, properties, or relationships in the Python datamodel, regenerate the JSON file to reflect the changes in the Schema Explorer.
 
-**Note 2:** Changes to React components and CSS are reflected automatically. Changes to Python datamodel definitions require regenerating the corresponding JSON files.
+**Note 2:** Changes to React components and CSS are reflected automatically. Changes to Python datamodel definitions require regenerating the corresponding JSON file.
 
 ### 3. Build and validate
 
@@ -125,7 +123,7 @@ The deployment is managed by `.github/workflows/docs.yml` and runs automatically
 The workflow:
 
 1. Builds the documentation using Zensical.
-2. Generates the schema JSON files from the Python datamodel using .github/scripts/export_schemas.py.
+2. Generates the schema JSON file from the Python datamodel using .github/scripts/export_schemas.py.
 3. Installs the frontend dependencies and builds the React application.
 4. Copies the generated frontend into site/schema-explorer/.
 5. Publishes the combined site to GitHub Pages.
