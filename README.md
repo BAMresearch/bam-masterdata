@@ -17,7 +17,7 @@
 
 </h4>
 
-The BAM Masterdata repository contains the masterdata schemas defined at BAM and provides utility functions for working with them.
+`bam-masterdata` is a Python framework for defining, validating, exchanging and deploying scientific data models, and for creating and managing research data using those models.
 
 If you want to install it, do:
 ```sh
@@ -169,3 +169,28 @@ Issue: BAMresearch/bam-masterdata#442
 ```
 
 The workflow analyzes the issue, proposes a design for approval, implements the changes, and performs independent testing and review. It does not pushes the changes to GitHub.
+
+
+## Package architecture
+
+```mermaid
+flowchart TD
+    DM["Python datamodel"] --> R["SchemaRegistry"]
+    R --> S["SchemaSelection"]
+    R --> I["Object instances"]
+
+    S --> SE["Schema export"]
+    S --> SY["Schema synchronization"]
+    S --> EX["Schema Explorer"]
+
+    P["Parsers"] --> A["Archive"]
+    I --> A
+    A --> IE["Archive export"]
+    A --> U["Upload and update"]
+
+    SE --> F["JSON / Excel / HDF5"]
+    IE --> F
+
+    SY --> O["openBIS integration"]
+    U --> O
+```

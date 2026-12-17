@@ -45,3 +45,9 @@ repos:
         language: system
         files: ^(bam_masterdata/datamodel/v1/.*\.py|tools/scripts/generate_class_hierarchy_comments\.py)$
         pass_filenames: false
+      - id: generate-datamodel-imports
+        name: Generate public datamodel imports
+        entry: python tools/scripts/generate_datamodel_imports.py --write
+        language: system
+        pass_filenames: false
+        always_run: true

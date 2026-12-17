@@ -1,10 +1,7 @@
-"""Exercise the installed v1 definitions through the public registry API."""
-
 import pytest
 
-from bam_masterdata.datamodel.v1.activities import Synthesis
-from bam_masterdata.datamodel.v1.entities import Sample
-from bam_masterdata.datamodel.v1.thermography.object_types import ThermographySetup
+from bam_masterdata import datamodel
+from bam_masterdata.datamodel import Sample, Synthesis, ThermographySetup
 from bam_masterdata.metadata.discovery import discover_schema
 from bam_masterdata.metadata.validation import InstanceIssue, InstanceValidationError
 
@@ -13,6 +10,16 @@ from bam_masterdata.metadata.validation import InstanceIssue, InstanceValidation
 def registry():
     """Discover the complete v1 package once, including domain subpackages."""
     return discover_schema("v1")
+
+
+def test_public_object_types(registry):
+    """Expose each registered v1 object type once under its original class name."""
+    names = [cls.__name__ for cls in registry.object_types]
+
+    assert datamodel.__all__ == sorted(names)
+
+    for cls in registry.object_types:
+        assert getattr(datamodel, cls.__name__) is cls
 
 
 def test_domain_discovery(registry):
