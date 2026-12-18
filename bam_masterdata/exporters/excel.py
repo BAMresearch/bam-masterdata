@@ -1,11 +1,20 @@
 import json
 import re
+from collections.abc import Iterable, Mapping
+from io import BytesIO
 from tokenize import TokenError
 
+from openpyxl import Workbook
+from openpyxl.cell import Cell
+from openpyxl.worksheet.worksheet import Worksheet
 from pint import Unit
 from pint.errors import PintError
 
-from bam_masterdata.metadata.definitions import DataType, PropertyTypeAssignment
+from bam_masterdata.metadata.definitions import (
+    DataType,
+    PropertyTypeAssignment,
+    VocabularyTerm,
+)
 from bam_masterdata.metadata.selection import SchemaSelection
 
 
@@ -103,3 +112,98 @@ def _excel_selection(
                 pending.append(target)
 
     return registry.select_schema(object_types=objects, vocabularies=vocabularies)
+
+
+def _term_row(term: VocabularyTerm) -> dict[str, str]:
+    """Format a vocabulary term using the same translations as property labels."""
+    return {
+        "Code": term.code,
+        "Label": _translated(term.label, term.label_de),
+        "Description": _translated(term.description, term.description_de),
+    }
+
+
+def _write_table(
+    sheet: Worksheet, rows: Iterable[Mapping[str, str | bool | None]]
+) -> None:
+    """
+    Write one header followed by its data rows, omitting empty tables.
+
+    Keep strings literal even when Excel would interpret them as formulas
+    or errors. Reject oversized text before openpyxl silently truncates it.
+    """
+    for index, row in enumerate(rows):
+        if index == 0:
+            sheet.append(list(row))
+
+        cells = []
+        for column, value in row.items():
+            if isinstance(value, str) and len(value) > 32767:
+                raise ValueError(f"{row['Code']}: {column} exceeds 32767 characters.")
+
+            cell = Cell(sheet, value=value)
+            if isinstance(value, str):
+                cell.data_type = "s"
+            cells.append(cell)
+
+        sheet.append(cells)
+
+
+def export_schema(
+    selection: SchemaSelection, *, include_dependencies: bool = True
+) -> bytes:
+    """
+    Serialize a schema selection as an in-memory openBIS Excel workbook.
+
+    Write vocabularies before object types and include effective assignments.
+    Omit unused sheets and separate consecutive definitions by one blank row.
+
+    Raises:
+        KeyError: A requested dependency is missing.
+        ValueError: The selection is empty or a value exceeds a format limit.
+    """
+    selected = _excel_selection(selection, include_dependencies=include_dependencies)
+    if not selected.object_types and not selected.vocabularies:
+        raise ValueError("Cannot export an empty schema selection to Excel.")
+
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+
+    if selected.vocabularies:
+        sheet = workbook.create_sheet("Vocabularies")
+        for index, vocab in enumerate(selected.vocabularies):
+            if index:
+                sheet.append([])
+            sheet.append(["VOCABULARY_TYPE"])
+
+            vocab_def = vocab.defs
+            vocabulary = {
+                "Code": vocab_def.code,
+                "Description": _translated(
+                    vocab_def.description, vocab_def.description_de
+                ),
+            }
+            _write_table(sheet, [vocabulary])
+            _write_table(sheet, (_term_row(term) for term in vocab.terms))
+
+    if selected.object_types:
+        sheet = workbook.create_sheet("Object Types")
+        for index, cls in enumerate(selected.object_types):
+            if index:
+                sheet.append([])
+            sheet.append(["SAMPLE_TYPE"])
+
+            obj = cls.defs
+            definition = {
+                "Code": obj.code,
+                "Description": _translated(obj.description, obj.description_de),
+                "Auto generate codes": True,
+                "Validation script": None,
+                "Generated code prefix": obj.code_prefix,
+            }
+            _write_table(sheet, [definition])
+            _write_table(sheet, (_property_row(prop) for prop in cls.properties))
+
+    with BytesIO() as output:
+        workbook.save(output)
+        return output.getvalue()

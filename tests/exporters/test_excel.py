@@ -1,6 +1,8 @@
 import json
+from io import BytesIO
 
 import pytest
+from openpyxl import load_workbook
 
 from bam_masterdata.datamodel import (
     Activity,
@@ -11,9 +13,18 @@ from bam_masterdata.datamodel import (
     Root,
     Simulation,
 )
-from bam_masterdata.exporters.excel import _excel_selection, _property_row
-from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
+from bam_masterdata.exporters.excel import (
+    _excel_selection,
+    _property_row,
+    export_schema,
+)
+from bam_masterdata.metadata.definitions import (
+    ObjectTypeDef,
+    PropertyTypeAssignment,
+    VocabularyDef,
+)
 from bam_masterdata.metadata.discovery import discover_schema
+from bam_masterdata.metadata.entities import Vocabulary
 from bam_masterdata.metadata.registry import SchemaRegistry
 from tests.schemas import ActivityStatus
 
@@ -194,3 +205,91 @@ def test_vocabulary_selection():
     selection = registry.select_schema(vocabularies=[ActivityStatus])
 
     assert _excel_selection(selection, include_dependencies=True) == selection
+
+
+def test_schema_workbook():
+    """Check both sheets, dependency expansion and inherited property values."""
+    selection = discover_schema("v1").select_schema(object_types=[Simulation])
+    workbook = load_workbook(BytesIO(export_schema(selection)))
+
+    assert workbook.sheetnames == ["Vocabularies", "Object Types"]
+    assert workbook["Vocabularies"]["A3"].value == "ACTIVITY_STATUS"
+
+    rows = list(workbook["Object Types"].values)
+    assert rows[0][0] == "SAMPLE_TYPE"
+    assert rows[1][:5] == (
+        "Code",
+        "Description",
+        "Auto generate codes",
+        "Validation script",
+        "Generated code prefix",
+    )
+    assert rows[2][:5] == (
+        "SIMULATION",
+        Simulation.defs.description,
+        True,
+        None,
+        "SIMUL",
+    )
+
+    end = 4 + len(Simulation.properties)
+    props = {row[0]: dict(zip(rows[3], row, strict=True)) for row in rows[4:end]}
+    assert list(props) == [prop.code for prop in Simulation.properties]
+    assert props["INPUT"]["Data type"] == "SAMPLE:ENTITY"
+    assert props["INPUT"]["MultiValued"] is True
+    assert props["SIMULATED_SYSTEM"]["Data type"] == "SAMPLE"
+    assert all(value is None for value in rows[end])
+    assert rows[end + 1][0] == "SAMPLE_TYPE"
+
+
+def test_vocabulary_workbook():
+    """Keep terms in order and separate blocks even when a vocabulary is empty."""
+
+    class Empty(Vocabulary):
+        defs = VocabularyDef(code="EMPTY", description="=1+2")
+
+    registry = SchemaRegistry(vocabularies=[Empty, ActivityStatus])
+    workbook = load_workbook(BytesIO(export_schema(registry.select_schema())))
+
+    assert workbook.sheetnames == ["Vocabularies"]
+    sheet = workbook.active
+    assert sheet["B3"].data_type == "s"
+    assert list(sheet.values) == [
+        ("VOCABULARY_TYPE", None, None),
+        ("Code", "Description", None),
+        ("EMPTY", "=1+2", None),
+        (None, None, None),
+        ("VOCABULARY_TYPE", None, None),
+        ("Code", "Description", None),
+        ("ACTIVITY_STATUS", "Activity status", None),
+        ("Code", "Label", "Description"),
+        ("PLANNED", "Planned", "The activity is planned."),
+        ("COMPLETED", "Completed", "The activity has finished."),
+    ]
+
+
+def test_object_only_workbook():
+    """Allow a partial workbook when referenced definitions already exist."""
+    selection = SchemaRegistry(object_types=[Activity]).select_schema()
+    content = export_schema(selection, include_dependencies=False)
+    workbook = load_workbook(BytesIO(content))
+
+    assert workbook.sheetnames == ["Object Types"]
+    assert workbook.active.max_row == 4 + len(Activity.properties)
+
+
+def test_empty_workbook():
+    """Reject an empty selection rather than creating a blank worksheet."""
+    with pytest.raises(ValueError, match="empty schema selection"):
+        export_schema(SchemaRegistry().select_schema())
+
+
+def test_oversized_cell():
+    """Fail before any description can be truncated silently."""
+
+    class Oversized(Vocabulary):
+        defs = VocabularyDef(code="LONG", description="x" * 32768)
+
+    selection = SchemaRegistry(vocabularies=[Oversized]).select_schema()
+    with pytest.raises(ValueError, match="LONG.*Description.*32767"):
+        export_schema(selection)
