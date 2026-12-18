@@ -13,11 +13,8 @@ from bam_masterdata.datamodel import (
     Root,
     Simulation,
 )
-from bam_masterdata.exporters.excel import (
-    _excel_selection,
-    _property_row,
-    export_schema,
-)
+from bam_masterdata.exporters import export
+from bam_masterdata.exporters.excel import _excel_selection, _property_row
 from bam_masterdata.metadata.definitions import (
     ObjectTypeDef,
     PropertyTypeAssignment,
@@ -207,10 +204,15 @@ def test_vocabulary_selection():
     assert _excel_selection(selection, include_dependencies=True) == selection
 
 
-def test_schema_workbook():
+def test_schema_workbook(tmp_path):
     """Check both sheets, dependency expansion and inherited property values."""
     selection = discover_schema("v1").select_schema(object_types=[Simulation])
-    workbook = load_workbook(BytesIO(export_schema(selection)))
+    path = tmp_path / "schemas" / "simulation.xlsx"
+    content = export(selection, format="openbis_excel", output=path)
+
+    assert isinstance(content, bytes)
+    assert path.read_bytes() == content
+    workbook = load_workbook(path)
 
     assert workbook.sheetnames == ["Vocabularies", "Object Types"]
     assert workbook["Vocabularies"]["A3"].value == "ACTIVITY_STATUS"
@@ -249,7 +251,8 @@ def test_vocabulary_workbook():
         defs = VocabularyDef(code="EMPTY", description="=1+2")
 
     registry = SchemaRegistry(vocabularies=[Empty, ActivityStatus])
-    workbook = load_workbook(BytesIO(export_schema(registry.select_schema())))
+    content = export(registry.select_schema(), format="openbis_excel")
+    workbook = load_workbook(BytesIO(content))
 
     assert workbook.sheetnames == ["Vocabularies"]
     sheet = workbook.active
@@ -271,7 +274,7 @@ def test_vocabulary_workbook():
 def test_object_only_workbook():
     """Allow a partial workbook when referenced definitions already exist."""
     selection = SchemaRegistry(object_types=[Activity]).select_schema()
-    content = export_schema(selection, include_dependencies=False)
+    content = export(selection, format="openbis_excel", include_dependencies=False)
     workbook = load_workbook(BytesIO(content))
 
     assert workbook.sheetnames == ["Object Types"]
@@ -281,7 +284,7 @@ def test_object_only_workbook():
 def test_empty_workbook():
     """Reject an empty selection rather than creating a blank worksheet."""
     with pytest.raises(ValueError, match="empty schema selection"):
-        export_schema(SchemaRegistry().select_schema())
+        export(SchemaRegistry().select_schema(), format="openbis_excel")
 
 
 def test_oversized_cell():
@@ -292,4 +295,36 @@ def test_oversized_cell():
 
     selection = SchemaRegistry(vocabularies=[Oversized]).select_schema()
     with pytest.raises(ValueError, match="LONG.*Description.*32767"):
-        export_schema(selection)
+        export(selection, format="openbis_excel")
+
+
+@pytest.mark.parametrize("format", ["json", "json_schema"])
+def test_excel_option_rejected_for_json(format):
+    """Reject Excel-specific options instead of silently ignoring them."""
+    selection = SchemaRegistry(object_types=[Root]).select_schema()
+
+    with pytest.raises(ValueError, match="include_dependencies"):
+        export(selection, format=format, include_dependencies=False)
+
+
+def test_invalid_dependency_flag():
+    """Reject strings such as 'false' that Python would treat as true."""
+    selection = SchemaRegistry(object_types=[Root]).select_schema()
+
+    with pytest.raises(TypeError, match="include_dependencies"):
+        export(selection, format="openbis_excel", include_dependencies="false")
+
+
+def test_failed_excel_export(tmp_path):
+    """Preserve the previous file when a required vocabulary is missing."""
+    registry = SchemaRegistry(object_types=[Activity, Entity, Person])
+    selection = registry.select_schema(object_types=[Activity])
+    path = tmp_path / "activity.xlsx"
+    path.write_bytes(b"previous")
+
+    with pytest.raises(KeyError, match="ACTIVITY_STATUS"):
+        export(
+            selection, format="openbis_excel", include_dependencies=True, output=path
+        )
+
+    assert path.read_bytes() == b"previous"
