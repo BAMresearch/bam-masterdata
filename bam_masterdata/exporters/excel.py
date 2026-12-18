@@ -77,6 +77,7 @@ def _property_row(prop: PropertyTypeAssignment) -> dict[str, str | bool | None]:
         "Vocabulary code": prop.vocabulary_code,
         "Description": _translated(prop.description, prop.description_de),
         "Metadata": metadata,
+        "Dynamic script": None,
         "Multivalued": prop.multivalued,
     }
 

@@ -239,6 +239,7 @@ def test_schema_workbook(tmp_path):
     assert list(props) == [
         "NAME" if prop.code == "$NAME" else prop.code for prop in Simulation.properties
     ]
+    assert all(prop["Dynamic script"] is None for prop in props.values())
     assert props["NAME"]["Internal"] == "TRUE"
     assert props["NAME"]["Internal Assignment"] == "FALSE"
     assert props["INPUT"]["Internal"] == "FALSE"

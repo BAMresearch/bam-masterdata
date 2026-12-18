@@ -173,9 +173,11 @@ cython_debug/
 pytest.xml
 pytest-coverage.txt
 
-# artifacts
-artifacts
-# and tmp files
+# Generated artifacts
+artifacts/
+/output/
+
+# Temporary files
 tmp/
 
 # testing python file
