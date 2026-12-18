@@ -2,9 +2,20 @@ import json
 
 import pytest
 
-from bam_masterdata.datamodel import Activity, Instrument, Location, Root, Simulation
-from bam_masterdata.exporters.excel import _property_row
-from bam_masterdata.metadata.definitions import PropertyTypeAssignment
+from bam_masterdata.datamodel import (
+    Activity,
+    Entity,
+    Instrument,
+    Location,
+    Person,
+    Root,
+    Simulation,
+)
+from bam_masterdata.exporters.excel import _excel_selection, _property_row
+from bam_masterdata.metadata.definitions import ObjectTypeDef, PropertyTypeAssignment
+from bam_masterdata.metadata.discovery import discover_schema
+from bam_masterdata.metadata.registry import SchemaRegistry
+from tests.schemas import ActivityStatus
 
 
 @pytest.mark.parametrize(
@@ -95,3 +106,91 @@ def test_conflicting_units(length, label):
     length.property_label = label
     with pytest.raises(ValueError, match="LENGTH.*units"):
         _property_row(length)
+
+
+def test_excel_dependencies():
+    """Follow inherited references while preserving explicit choices and order."""
+    registry = discover_schema("v1")
+    selection = registry.select_schema(
+        object_types=[Simulation], vocabularies=["SAMPLE_STATUS"]
+    )
+
+    result = _excel_selection(selection, include_dependencies=True)
+
+    assert result == registry.select_schema(
+        object_types=["SIMULATION", "ENTITY", "PERSON", "SOFTWARE"],
+        vocabularies=["ACTIVITY_STATUS", "SAMPLE_STATUS"],
+    )
+    assert selection.object_types == (Simulation,)
+    assert selection.vocabularies == (registry.get_vocabulary("SAMPLE_STATUS"),)
+
+
+def test_circular_dependencies():
+    """Follow Batch to Run and back, including dependencies declared only on Run."""
+
+    class Batch(Root):
+        defs = ObjectTypeDef(code="BATCH", description="Batch", code_prefix="B")
+
+        run = PropertyTypeAssignment(
+            code="RUN",
+            data_type="OBJECT",
+            object_code="RUN",
+            property_label="Run",
+            description="Producing run.",
+            mandatory=False,
+            section="General",
+        )
+
+    class Run(Root):
+        defs = ObjectTypeDef(code="RUN", description="Run", code_prefix="R")
+
+        batch = PropertyTypeAssignment(
+            code="BATCH",
+            data_type="OBJECT",
+            object_code="BATCH",
+            property_label="Batch",
+            description="Resulting batch.",
+            mandatory=False,
+            section="General",
+        )
+
+        inputs = Activity.inputs
+        status = Activity.activity_status
+
+    registry = SchemaRegistry(
+        object_types=[Run, Root, Batch, Entity], vocabularies=[ActivityStatus]
+    )
+    selection = registry.select_schema(object_types=[Batch])
+    result = _excel_selection(selection, include_dependencies=True)
+
+    assert result.object_types == (Run, Batch, Entity)
+    assert result.vocabularies == (ActivityStatus,)
+
+
+@pytest.mark.parametrize(
+    "registry, missing",
+    [
+        (SchemaRegistry(object_types=[Activity, Entity, Person]), "ACTIVITY_STATUS"),
+        (
+            SchemaRegistry(
+                object_types=[Activity, Entity], vocabularies=[ActivityStatus]
+            ),
+            "PERSON",
+        ),
+    ],
+)
+def test_missing_excel_dependencies(registry, missing):
+    """Only require referenced definitions when expansion is enabled."""
+    selection = registry.select_schema(object_types=[Activity])
+
+    assert _excel_selection(selection, include_dependencies=False) == selection
+    with pytest.raises(KeyError, match=missing):
+        _excel_selection(selection, include_dependencies=True)
+
+
+def test_vocabulary_selection():
+    """An empty object selection must never expand to the full registry."""
+    registry = SchemaRegistry(object_types=[Root], vocabularies=[ActivityStatus])
+    selection = registry.select_schema(vocabularies=[ActivityStatus])
+
+    assert _excel_selection(selection, include_dependencies=True) == selection

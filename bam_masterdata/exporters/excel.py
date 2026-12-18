@@ -6,6 +6,7 @@ from pint import Unit
 from pint.errors import PintError
 
 from bam_masterdata.metadata.definitions import DataType, PropertyTypeAssignment
+from bam_masterdata.metadata.selection import SchemaSelection
 
 
 def _translated(english: str, german: str | None) -> str:
@@ -65,3 +66,40 @@ def _property_row(prop: PropertyTypeAssignment) -> dict[str, str | bool | None]:
         "Metadata": metadata,
         "MultiValued": prop.multivalued,
     }
+
+
+def _excel_selection(
+    selection: SchemaSelection, *, include_dependencies: bool
+) -> SchemaSelection:
+    """
+    Expand an Excel selection through effective property assignments.
+
+    Follow declared object targets once and include their vocabularies.
+    Unrestricted references add no targets. Inheritance alone adds no types.
+
+    Raises:
+        KeyError: A required object type or vocabulary is missing.
+    """
+    if not include_dependencies:
+        return selection
+
+    registry = selection.registry
+    objects = set(selection.object_types)
+    vocabularies = set(selection.vocabularies)
+    pending = list(selection.object_types)
+
+    while pending:
+        cls = pending.pop()
+        for prop in cls.properties:
+            if prop.vocabulary_code is not None:
+                vocabularies.add(registry.get_vocabulary(prop.vocabulary_code))
+
+            if prop.object_code is None or prop.object_code == "(ALL)":
+                continue
+
+            target = registry.get_object_type(prop.object_code)
+            if target not in objects:
+                objects.add(target)
+                pending.append(target)
+
+    return registry.select_schema(object_types=objects, vocabularies=vocabularies)
