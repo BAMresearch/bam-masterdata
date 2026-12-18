@@ -63,8 +63,12 @@ def _property_row(prop: PropertyTypeAssignment) -> dict[str, str | bool | None]:
             prop.metadata, ensure_ascii=False, allow_nan=False, sort_keys=True
         )
 
+    is_name = prop.code == "$NAME"
+
     return {
-        "Code": prop.code,
+        "Code": "NAME" if is_name else prop.code,
+        "Internal": is_name,
+        "Internal Assignment": False,
         "Mandatory": prop.mandatory,
         "Show in edit views": prop.show_in_edit_views,
         "Section": prop.section,
@@ -73,7 +77,7 @@ def _property_row(prop: PropertyTypeAssignment) -> dict[str, str | bool | None]:
         "Vocabulary code": prop.vocabulary_code,
         "Description": _translated(prop.description, prop.description_de),
         "Metadata": metadata,
-        "MultiValued": prop.multivalued,
+        "Multivalued": prop.multivalued,
     }
 
 
@@ -129,6 +133,7 @@ def _write_table(
     """
     Write one header followed by its data rows, omitting empty tables.
 
+    Write booleans as uppercase text to match openBIS 7.0.0 exports.
     Keep strings literal even when Excel would interpret them as formulas
     or errors. Reject oversized text before openpyxl silently truncates it.
     """
@@ -138,6 +143,9 @@ def _write_table(
 
         cells = []
         for column, value in row.items():
+            if isinstance(value, bool):
+                value = "TRUE" if value else "FALSE"
+
             if isinstance(value, str) and len(value) > 32767:
                 raise ValueError(f"{row['Code']}: {column} exceeds 32767 characters.")
 

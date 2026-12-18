@@ -47,7 +47,7 @@ def test_property_types(prop, expected, multiple, vocabulary):
     row = _property_row(prop)
 
     assert row["Data type"] == expected
-    assert row["MultiValued"] is multiple
+    assert row["Multivalued"] is multiple
     assert row["Vocabulary code"] == vocabulary
     assert row["Metadata"] is None
 
@@ -229,16 +229,21 @@ def test_schema_workbook(tmp_path):
     assert rows[2][:5] == (
         "SIMULATION",
         Simulation.defs.description,
-        True,
+        "TRUE",
         None,
         "SIMUL",
     )
 
     end = 4 + len(Simulation.properties)
     props = {row[0]: dict(zip(rows[3], row, strict=True)) for row in rows[4:end]}
-    assert list(props) == [prop.code for prop in Simulation.properties]
+    assert list(props) == [
+        "NAME" if prop.code == "$NAME" else prop.code for prop in Simulation.properties
+    ]
+    assert props["NAME"]["Internal"] == "TRUE"
+    assert props["NAME"]["Internal Assignment"] == "FALSE"
+    assert props["INPUT"]["Internal"] == "FALSE"
     assert props["INPUT"]["Data type"] == "SAMPLE:ENTITY"
-    assert props["INPUT"]["MultiValued"] is True
+    assert props["INPUT"]["Multivalued"] == "TRUE"
     assert props["SIMULATED_SYSTEM"]["Data type"] == "SAMPLE"
     assert all(value is None for value in rows[end])
     assert rows[end + 1][0] == "SAMPLE_TYPE"
