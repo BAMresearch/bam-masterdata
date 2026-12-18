@@ -45,6 +45,7 @@ dev = [
   "pytest",
   "pytest-timeout",
   "pytest-cov",
+  "jsonschema>=4.18,<5",
   "pre-commit",
   "detect-secrets",
   "zensical>=0.0.41",
