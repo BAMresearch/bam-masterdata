@@ -28201,6 +28201,18 @@ class LaserType(VocabularyType):
         description="Disk-based solid state laser.",
     )
 
+    diode = VocabularyTerm(
+        code="DIODE",
+        label="Diode",
+        description="Diode laser.",
+    )
+
+    nd_yag = VocabularyTerm(
+        code="ND_YAG",
+        label="Nd:YAG",
+        description="Nd:YAG laser.",
+    )
+
 
 class LoadFrameOrientation(VocabularyType):
     defs = VocabularyTypeDef(

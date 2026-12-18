@@ -1,10 +1,12 @@
 """Object types for representing the v1 welding workflow in the v0 datamodel."""
 
+from bam_masterdata.datamodel.v0.instruments import LaserGeneral
 from bam_masterdata.datamodel.v0.object_types import (
     ExperimentalStep,
     GasBottle,
     Instrument,
     MaterialV1,
+    Named,
     ParameterSet,
     RawMaterialCode,
     Sample,
@@ -582,4 +584,563 @@ class CameraCalibrationParameters(ParameterSet):
         units="pixel",
         section="Calibration Details",
         mandatory=False,
+    )
+
+
+class LaserCTW(ExperimentalStep):
+    defs = ObjectTypeDef(
+        code="EXPERIMENTAL_STEP.LASER_CTW",
+        description="Laser welding with an externally applied strain.",
+        generated_code_prefix="EXP.LASER_CTW",
+    )
+
+    weld_travel_speed = PropertyTypeAssignment(
+        code="WELD_TRAVEL_SPEED",
+        data_type="REAL",
+        property_label="Welding travel speed",
+        description="Travel speed along the weld.",
+        units="cm/min",
+        section="Welding Parameters",
+        mandatory=False,
+    )
+
+    shielding_gas_flow = PropertyTypeAssignment(
+        code="SHIELDING_GAS_FLOW",
+        data_type="REAL",
+        property_label="Shielding gas flow rate",
+        description="Shielding gas flow rate.",
+        units="L/min",
+        section="Shielding Gas",
+        mandatory=False,
+    )
+
+    shielding_gas_angle = PropertyTypeAssignment(
+        code="SHIELDING_GAS_ANGLE",
+        data_type="REAL",
+        property_label="Shielding gas angle",
+        description="Nozzle angle relative to the horizontal.",
+        units="deg",
+        section="Shielding Gas",
+        mandatory=False,
+    )
+
+    backing_gas = PropertyTypeAssignment(
+        code="BACKING_GAS",
+        data_type="BOOLEAN",
+        property_label="Backing gas used",
+        description="Whether backing gas is used.",
+        section="Shielding Gas",
+        mandatory=False,
+    )
+
+    laser_power = LaserMagnet.laser_power.model_copy(
+        update={"section": "Laser Parameters"},
+    )
+
+    laser_focus = PropertyTypeAssignment(
+        code="LASER_FOCUS",
+        data_type="REAL",
+        property_label="Laser focus position",
+        description="Laser focus position.",
+        units="mm",
+        section="Laser Parameters",
+        mandatory=False,
+    )
+
+    laser_ramp_up = PropertyTypeAssignment(
+        code="LASER_RAMP_UP",
+        data_type="BOOLEAN",
+        property_label="Laser ramp-up used",
+        description="Whether a power ramp is used when turning on the laser.",
+        section="Laser Parameters",
+        mandatory=False,
+    )
+
+    laser_illumination_power = PropertyTypeAssignment(
+        code="LASER_ILLUMINATION_POWER",
+        data_type="REAL",
+        property_label="Illumination laser power",
+        description="Power of the illumination laser.",
+        units="W",
+        section="Illumination Parameters",
+        mandatory=False,
+    )
+
+    laser_illumination_spot_size = PropertyTypeAssignment(
+        code="LASER_ILLUMINATION_SPOT_SIZE",
+        data_type="REAL",
+        property_label="Illumination spot diameter",
+        description="Diameter of the illuminated spot.",
+        units="mm",
+        section="Illumination Parameters",
+        mandatory=False,
+    )
+
+    laser_illumination_spot_angle = PropertyTypeAssignment(
+        code="LASER_ILLUMINATION_SPOT_ANGLE",
+        data_type="REAL",
+        property_label="Illumination angle",
+        description="Illumination optics angle relative to the horizontal.",
+        units="deg",
+        section="Illumination Parameters",
+        mandatory=False,
+    )
+
+    laser_illumination_filter = PropertyTypeAssignment(
+        code="LASER_ILLUMINATION_FILTER",
+        data_type="VARCHAR",
+        property_label="Optical filters",
+        description="Optical filters used in front of the camera.",
+        section="Illumination Parameters",
+        mandatory=False,
+    )
+
+    strain_rate = PropertyTypeAssignment(
+        code="STRAIN_RATE",
+        data_type="REAL",
+        property_label="Strain rate",
+        description="Strain rate applied to the specimen.",
+        units="percent/s",
+        section="Strain Settings",
+        mandatory=False,
+    )
+
+    strain_max = PropertyTypeAssignment(
+        code="STRAIN_MAX",
+        data_type="REAL",
+        property_label="Maximum strain",
+        description="Maximum strain applied to the specimen.",
+        units="percent",
+        section="Strain Settings",
+        mandatory=False,
+    )
+
+    strain_direction = PropertyTypeAssignment(
+        code="STRAIN_DIRECTION",
+        data_type="REAL",
+        property_label="Strain direction",
+        description="Strain direction relative to the welding direction.",
+        units="deg",
+        section="Strain Settings",
+        mandatory=False,
+    )
+
+    strain_starting_point = PropertyTypeAssignment(
+        code="STRAIN_STARTING_POINT",
+        data_type="REAL",
+        property_label="Strain starting point",
+        description="Starting point of strain application along the weld.",
+        units="mm",
+        section="Strain Settings",
+        mandatory=False,
+    )
+
+    strain_preload = PropertyTypeAssignment(
+        code="STRAIN_PRELOAD",
+        data_type="REAL",
+        property_label="Preload strain",
+        description="Strain applied before the main loading.",
+        units="percent",
+        section="Strain Settings",
+        mandatory=False,
+    )
+
+    robot_program = PropertyTypeAssignment(
+        code="ROBOT_PROGRAM",
+        data_type="VARCHAR",
+        property_label="Robot program",
+        description="Robot control program.",
+        section="Control Programs",
+        mandatory=False,
+    )
+
+    laser_program = PropertyTypeAssignment(
+        code="LASER_PROGRAM",
+        data_type="VARCHAR",
+        property_label="Laser program",
+        description="Laser control program.",
+        section="Control Programs",
+        mandatory=False,
+    )
+
+
+class LaserSource(Instrument):
+    defs = ObjectTypeDef(
+        code="INSTRUMENT.LASER_SOURCE",
+        description="Laser beam generator.",
+        generated_code_prefix="INS.LASER_SRC",
+    )
+
+    laser_type = LaserGeneral.laser_type.model_copy(
+        update={"section": "Laser Specifications", "mandatory": False},
+    )
+
+    laser_gain_medium = LaserGeneral.laser_gain_medium.model_copy(
+        update={"section": "Laser Specifications", "mandatory": False},
+    )
+
+    wavelength = PropertyTypeAssignment(
+        code="WAVELENGTH",
+        data_type="REAL",
+        property_label="Wavelength",
+        description="Emission wavelength of the laser.",
+        units="nm",
+        section="Laser Specifications",
+        mandatory=False,
+    )
+
+    output_power_max = PropertyTypeAssignment(
+        code="OUTPUT_POWER_MAX",
+        data_type="REAL",
+        property_label="Maximum output power",
+        description="Maximum continuous-wave optical output power.",
+        units="kW",
+        section="Laser Specifications",
+        mandatory=False,
+    )
+
+    output_power_min = PropertyTypeAssignment(
+        code="OUTPUT_POWER_MIN",
+        data_type="REAL",
+        property_label="Minimum output power",
+        description="Minimum continuous-wave optical output power.",
+        units="kW",
+        section="Laser Specifications",
+        mandatory=False,
+    )
+
+    bpp = PropertyTypeAssignment(
+        code="BPP",
+        data_type="REAL",
+        property_label="Beam parameter product",
+        description="Measure of the quality and focusability of the laser beam.",
+        units="mm*mrad",
+        section="Laser Specifications",
+        mandatory=False,
+    )
+
+
+class Pyrometer(Instrument):
+    defs = ObjectTypeDef(
+        code="INSTRUMENT.PYROMETER",
+        description="A pyrometer.",
+        generated_code_prefix="INS.PYRO",
+    )
+
+    pyrometer_type = PropertyTypeAssignment(
+        code="PYROMETER_TYPE",
+        data_type="VARCHAR",
+        property_label="Pyrometer type",
+        description="Measuring principle, such as single-color or two-color.",
+        section="Pyrometer Specifications",
+        mandatory=False,
+    )
+
+    temperature_min = PropertyTypeAssignment(
+        code="TEMPERATURE_MIN",
+        data_type="REAL",
+        property_label="Minimum temperature",
+        description="Lower limit of the measurable temperature range.",
+        units="degC",
+        section="Pyrometer Specifications",
+        mandatory=False,
+    )
+
+    temperature_max = PropertyTypeAssignment(
+        code="TEMPERATURE_MAX",
+        data_type="REAL",
+        property_label="Maximum temperature",
+        description="Upper limit of the measurable temperature range.",
+        units="degC",
+        section="Pyrometer Specifications",
+        mandatory=False,
+    )
+
+    spectral_range_min = PropertyTypeAssignment(
+        code="SPECTRAL_RANGE_MIN",
+        data_type="REAL",
+        property_label="Minimum spectral range",
+        description="Lower wavelength limit used for measurement.",
+        units="µm",
+        section="Pyrometer Specifications",
+        mandatory=False,
+    )
+
+    spectral_range_max = PropertyTypeAssignment(
+        code="SPECTRAL_RANGE_MAX",
+        data_type="REAL",
+        property_label="Maximum spectral range",
+        description="Upper wavelength limit used for measurement.",
+        units="µm",
+        section="Pyrometer Specifications",
+        mandatory=False,
+    )
+
+    response_time = PropertyTypeAssignment(
+        code="RESPONSE_TIME",
+        data_type="REAL",
+        property_label="Response time",
+        description="Time required to respond to a temperature change.",
+        units="ms",
+        section="Pyrometer Specifications",
+        mandatory=False,
+    )
+
+    emissivity_range_min = PropertyTypeAssignment(
+        code="EMISSIVITY_RANGE_MIN",
+        data_type="REAL",
+        property_label="Minimum emissivity",
+        description="Lower limit of the adjustable emissivity range.",
+        units="percent",
+        section="Pyrometer Specifications",
+        mandatory=False,
+    )
+
+    emissivity_range_max = PropertyTypeAssignment(
+        code="EMISSIVITY_RANGE_MAX",
+        data_type="REAL",
+        property_label="Maximum emissivity",
+        description="Upper limit of the adjustable emissivity range.",
+        units="percent",
+        section="Pyrometer Specifications",
+        mandatory=False,
+    )
+
+
+class LoadCell(Instrument):
+    defs = ObjectTypeDef(
+        code="INSTRUMENT.LOAD_CELL",
+        description="An instrument for measuring force.",
+        generated_code_prefix="INS.LOAD_CELL",
+    )
+
+    sensor_principle = PropertyTypeAssignment(
+        code="SENSOR_PRINCIPLE",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="WELDING.SENSOR_PRINCIPLES",
+        property_label="Measurement principle",
+        description="Physical principle used to measure force.",
+        section="Load Cell Specifications",
+        mandatory=False,
+    )
+
+    nominal_force = PropertyTypeAssignment(
+        code="NOMINAL_FORCE",
+        data_type="REAL",
+        property_label="Nominal force",
+        description="Rated force the load cell is designed to measure.",
+        units="kN",
+        section="Load Cell Specifications",
+        mandatory=False,
+    )
+
+    force_direction = PropertyTypeAssignment(
+        code="FORCE_DIRECTION",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="WELDING.FORCE_DIRECTIONS",
+        property_label="Force direction",
+        description="Permissible force measurement direction.",
+        section="Load Cell Specifications",
+        mandatory=False,
+    )
+
+
+class LaserWeldOptic(Instrument):
+    defs = ObjectTypeDef(
+        code="INSTRUMENT.LASER_WELD_OPTIC",
+        description="Welding head optic used for laser welding or cutting.",
+        generated_code_prefix="INS.LASER_OPTIC",
+    )
+
+    collimation_focal_length = PropertyTypeAssignment(
+        code="COLLIMATION_FOCAL_LENGTH",
+        data_type="REAL",
+        property_label="Collimation focal length",
+        description="Focal length of the lens that collimates the beam from the fiber.",
+        units="mm",
+        section="Optical Specifications",
+        mandatory=False,
+    )
+
+    focus_focal_length = PropertyTypeAssignment(
+        code="FOCUS_FOCAL_LENGTH",
+        data_type="REAL",
+        property_label="Focusing focal length",
+        description="Focal length of the lens that focuses the beam onto the workpiece.",
+        units="mm",
+        section="Optical Specifications",
+        mandatory=False,
+    )
+
+    magnification_ratio = PropertyTypeAssignment(
+        code="MAGNIFICATION_RATIO",
+        data_type="REAL",
+        property_label="Magnification ratio",
+        description="Ratio of focusing to collimation focal length.",
+        section="Optical Specifications",
+        mandatory=False,
+    )
+
+    power_max = PropertyTypeAssignment(
+        code="POWER_MAX",
+        data_type="REAL",
+        property_label="Maximum laser power",
+        description="Maximum continuous optical power permitted for the optic.",
+        units="kW",
+        section="Optical Specifications",
+        mandatory=False,
+    )
+
+    wavelength_range_min = PropertyTypeAssignment(
+        code="WAVELENGTH_RANGE_MIN",
+        data_type="REAL",
+        property_label="Minimum wavelength",
+        description="Lower limit of the wavelength range for which the optic is optimized.",
+        units="nm",
+        section="Optical Specifications",
+        mandatory=False,
+    )
+
+    wavelength_range_max = PropertyTypeAssignment(
+        code="WAVELENGTH_RANGE_MAX",
+        data_type="REAL",
+        property_label="Maximum wavelength",
+        description="Upper limit of the wavelength range for which the optic is optimized.",
+        units="nm",
+        section="Optical Specifications",
+        mandatory=False,
+    )
+
+    protective_window = PropertyTypeAssignment(
+        code="PROTECTIVE_WINDOW",
+        data_type="BOOLEAN",
+        property_label="Protective window",
+        description="Whether a protective window is installed.",
+        section="Components and Connections",
+        mandatory=False,
+    )
+
+    protective_window_monitoring = PropertyTypeAssignment(
+        code="PROTECTIVE_WINDOW_MONITORING",
+        data_type="BOOLEAN",
+        property_label="Protective window monitoring",
+        description="Whether protective window monitoring is available.",
+        section="Components and Connections",
+        mandatory=False,
+    )
+
+    crossjet = PropertyTypeAssignment(
+        code="CROSSJET",
+        data_type="BOOLEAN",
+        property_label="Crossjet",
+        description="Whether a pneumatic crossjet is installed.",
+        section="Components and Connections",
+        mandatory=False,
+    )
+
+    camera_mount = PropertyTypeAssignment(
+        code="CAMERA_MOUNT",
+        data_type="VARCHAR",
+        property_label="Camera mount",
+        description="Type of camera connection, such as C-mount.",
+        section="Components and Connections",
+        mandatory=False,
+    )
+
+    fiber_connector_type = PropertyTypeAssignment(
+        code="FIBER_CONNECTOR_TYPE",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="WELDING.FIBER_CONNECTOR_TYPES",
+        property_label="Fiber connector type",
+        description="Type of laser fiber connector.",
+        section="Components and Connections",
+        mandatory=False,
+    )
+
+
+class LaserFiber(Instrument):
+    defs = ObjectTypeDef(
+        code="INSTRUMENT.LASER_FIBER",
+        description="Fiber for transporting a laser beam.",
+        generated_code_prefix="INS.LASER_FIBER",
+    )
+
+    fiber_diameter = PropertyTypeAssignment(
+        code="FIBER_DIAMETER",
+        data_type="REAL",
+        property_label="Fiber diameter",
+        description="Core diameter of the laser fiber.",
+        units="µm",
+        section="Fiber Specifications",
+        mandatory=False,
+    )
+
+    fiber_type = PropertyTypeAssignment(
+        code="FIBER_TYPE",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="WELDING.FIBER_TYPES",
+        property_label="Fiber type",
+        description="Type of laser fiber.",
+        section="Fiber Specifications",
+        mandatory=False,
+    )
+
+    connector_1 = PropertyTypeAssignment(
+        code="CONNECTOR_1",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="WELDING.FIBER_CONNECTOR_TYPES",
+        property_label="Input connector",
+        description="Type of the input connector.",
+        section="Connections",
+        mandatory=False,
+    )
+
+    connector_2 = PropertyTypeAssignment(
+        code="CONNECTOR_2",
+        data_type="CONTROLLEDVOCABULARY",
+        vocabulary_code="WELDING.FIBER_CONNECTOR_TYPES",
+        property_label="Output connector",
+        description="Type of the output connector.",
+        section="Connections",
+        mandatory=False,
+    )
+
+    numerical_aperture = PropertyTypeAssignment(
+        code="NUMERICAL_APERTURE",
+        data_type="REAL",
+        property_label="Numerical aperture",
+        description="Measure of the fiber's acceptance angle.",
+        section="Fiber Specifications",
+        mandatory=False,
+    )
+
+    attenuation = PropertyTypeAssignment(
+        code="ATTENUATION",
+        data_type="REAL",
+        property_label="Attenuation",
+        description="Optical power loss per unit length, in dB/km.",
+        section="Fiber Specifications",
+        mandatory=False,
+    )
+
+    material = Named.material.model_copy(
+        update={"section": "Fiber Specifications", "mandatory": False},
+    )
+
+    length = PropertyTypeAssignment(
+        code="LENGTH",
+        data_type="REAL",
+        property_label="Fiber length",
+        description="Length of the laser fiber.",
+        units="m",
+        section="Fiber Specifications",
+        mandatory=False,
+    )
+
+
+class HydraulicTable(Instrument):
+    defs = ObjectTypeDef(
+        code="INSTRUMENT.HYDRAULIC_TABLE",
+        description="Sample holder with hydraulic setup for strain application.",
+        generated_code_prefix="INS.HYDR_TBL",
     )
