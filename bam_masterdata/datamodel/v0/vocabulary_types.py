@@ -28189,6 +28189,30 @@ class LaserType(VocabularyType):
         description="""Quantum cascade laser//Quantenkaskadenlaser""",
     )
 
+    fiber = VocabularyTerm(
+        code="FIBER",
+        label="Fiber laser",
+        description="Fiber based solid-state laser.",
+    )
+
+    disk = VocabularyTerm(
+        code="DISK",
+        label="Disk laser",
+        description="Disk-based solid state laser.",
+    )
+
+    diode = VocabularyTerm(
+        code="DIODE",
+        label="Diode",
+        description="Diode laser.",
+    )
+
+    nd_yag = VocabularyTerm(
+        code="ND_YAG",
+        label="Nd:YAG",
+        description="Nd:YAG laser.",
+    )
+
 
 class LoadFrameOrientation(VocabularyType):
     defs = VocabularyTypeDef(
